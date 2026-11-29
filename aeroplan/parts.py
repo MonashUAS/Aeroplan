@@ -84,7 +84,10 @@ def skin_mesh(doc: Dict[str, Any], item: Dict[str, Any], root: Path) -> Optional
     return to_design(read_stl(path.read_bytes(), path.name), skin.get("units", "m"), skin["transform"])
 
 
-def part_meshes(doc: Dict[str, Any], root: Path) -> PartSet:
+def part_meshes(doc: Dict[str, Any], root: Path, generated_only: bool = False) -> PartSet:
+    """The parts of the aircraft. With `generated_only` no CAD mesh is read (a changed design does not match the CAD):
+    every part comes from the ADH shapes, a wing is cut at the hinge of its control surfaces, and the propeller is a
+    bar of the propeller diameter."""
     out = PartSet()
     entries = []
     for _, item, _ in adh_doc.iter_nodes(doc):
@@ -94,12 +97,12 @@ def part_meshes(doc: Dict[str, Any], root: Path) -> PartSet:
     for item, v in entries:
         inst = item["muas"]["instance"]
         if "mesh" in v:
-            tri = _cad(doc, v, root)
+            tri = None if generated_only else _cad(doc, v, root)
             if tri is not None:
                 out.parts[v["part"]] = Part(v["part"], inst, tri, v.get("hinge"), v.get("material"), v["source"],
                                             v.get("placeholder", False))
                 continue
-            fb = _fallback(doc, item)
+            fb = _fallback(doc, item, generated_only)
             if fb is None:
                 out.notes.append(f"{v['part']}: CAD mesh {mesh_name(doc, v['mesh'])} is not on this machine (or changed). "
                                  "No fallback shape: the part is left out")
@@ -118,7 +121,7 @@ def part_meshes(doc: Dict[str, Any], root: Path) -> PartSet:
             out.parts[v["part"]] = Part(v["part"], inst, tri, hinge, v.get("material"), v["source"], v.get("placeholder", False))
             continue
         if v["generator"] == "planform":
-            tri = _planform_part(item, out)
+            tri = _planform_part(item, out, _cuts(doc, item) if generated_only else None)
         elif v["generator"] == "body":
             tri = body_mesh(item["geometry"]["body"])
         elif v.get("shape") is not None:
@@ -131,16 +134,50 @@ def part_meshes(doc: Dict[str, Any], root: Path) -> PartSet:
     return out
 
 
-def _fallback(doc: Dict[str, Any], item: Dict[str, Any]):
+def _fallback(doc: Dict[str, Any], item: Dict[str, Any], generated_only: bool = False):
     """(triangles, note, hinge) of an item with no CAD mesh here, made from its ADH shape, or None."""
     cs = adh_doc.control_surface(item)
     if cs:
         return _control_surface(doc, cs)
     if has_planform(item):
+        if generated_only:
+            cuts = _cuts(doc, item)
+            tri = _cut_surface(item, cuts) if cuts else surface_mesh(item)
+            return _both_halves(item, tri), "lifting surface from the ADH planform, cut at the control surface hinges", None
         return surface_mesh(item), "full lifting surface from the ADH planform (no control surface cut)", None
+    if generated_only and (item.get("muas") or {}).get("propeller"):
+        prop = item["muas"]["propeller"]
+        d = float(prop["diameter"]["value"])
+        return box(prop["hub"]["xyz"], [0.012, d, 0.06 * d]), "propeller bar of the propeller diameter (no CAD)", None
     if "body" in (item.get("geometry") or {}):
         return body_mesh(item["geometry"]["body"]), "body lofted from the ADH body cross sections", None
     return None
+
+
+def _cuts(doc: Dict[str, Any], item: Dict[str, Any]) -> list:
+    """The control surfaces of a lifting surface item: (span fraction low, high, hinge x/c), sorted by span."""
+    inst, out = item["muas"].get("instance"), []
+    for _, other, _ in adh_doc.iter_nodes(doc):
+        cs = adh_doc.control_surface(other)
+        if cs and cs["parent"] == inst:
+            out.append((cs["eta_span"][0], cs["eta_span"][1], cs["hinge_x_over_c"]))
+    return sorted(set(out))
+
+
+def _cut_surface(item: Dict[str, Any], cuts: list) -> np.ndarray:
+    """The right half of a lifting surface with the part aft of each control surface hinge removed."""
+    wing = planform_wing(planform_of(item))
+    semi = wing.sections[-1].y
+    root = wing.sections[0].y
+    edges = sorted({root, semi, *(e * semi for lo, hi, _ in cuts for e in (lo, hi))})
+    tris = []
+    for lo, hi in zip(edges[:-1], edges[1:]):
+        if hi - lo < 1e-6:
+            continue
+        mid = 0.5 * (lo + hi) / semi
+        hinge = min([h for a, b, h in cuts if a <= mid <= b] or [1.0])
+        tris.append(lifting_surface(wing, foils_of(item), hinge, y_range=(lo, hi)))
+    return np.concatenate(tris)
 
 
 def _hinge_point(wing, h: float, y: float) -> np.ndarray:
@@ -181,9 +218,20 @@ def _control_surface(doc: Dict[str, Any], cs: Dict[str, Any]):
     return tri, note, hinge
 
 
-def _planform_part(item: Dict[str, Any], out: PartSet) -> np.ndarray:
-    """The lifting surface of an item. A fin stops at the rudder hinge when the rudder part has one."""
+def _both_halves(item: Dict[str, Any], tri: np.ndarray) -> np.ndarray:
+    """The right half and its mirror image for a mirrored surface. A fin keeps its triangles (its span stands up)."""
+    wing = planform_wing(planform_of(item))
+    if wing.mirrored and wing.kind != "FIN":
+        return np.concatenate([mirror_y(tri), tri])
+    return tri
+
+
+def _planform_part(item: Dict[str, Any], out: PartSet, cuts: Optional[list] = None) -> np.ndarray:
+    """The lifting surface of an item. A fin stops at the rudder hinge when the rudder part has one. `cuts` (a list from
+    _cuts, also an empty one) asks for both halves, cut at the control surface hinges."""
     rudder = out.parts.get("rudder")
+    if cuts is not None and item["muas"]["lifting_surface"]["kind"] != "FIN":
+        return _both_halves(item, _cut_surface(item, cuts) if cuts else surface_mesh(item))
     if item["muas"]["lifting_surface"]["kind"] != "FIN" or rudder is None or rudder.hinge is None:
         return surface_mesh(item)
     wing = planform_wing(planform_of(item))

@@ -9,6 +9,7 @@ of an aircraft (`aircraft/<aircraft>/`). The subpackage name is the spoke name i
     aeroplan/openvsp/       geometry to and from an OpenVSP model
     aeroplan/daveml/        a published DAVE-ML model (for example the NASA F-16)
     aeroplan/ardupilot/     flight events (log, firmware, segments) and flight files (.parm, .waypoints, geofence)
+    aeroplan/design/        design-space changes (named params of the geometry and the masses) from a settings file
     aeroplan/aerolink/      simulator export (the aerolink `.muas` package)
 
 Each subpackage holds `spoke.py` (the code), `README.md` and a `settings/` folder for tool settings (committed). The raw
@@ -42,7 +43,7 @@ from typing import Any, Dict, Iterable, List, Optional
 from . import REPO_ROOT
 from .assets import sha256_file  # noqa: F401  (spokes use it)
 
-SPOKES = ("AeroSandbox", "flow5", "SpecSheet", "Propalyser", "CREO", "OpenVSP", "DAVEML", "ArduPilot", "Aerolink")
+SPOKES = ("AeroSandbox", "flow5", "SpecSheet", "Propalyser", "CREO", "OpenVSP", "DAVEML", "ArduPilot", "Design", "Aerolink")
 
 
 def folder_name(spoke: str) -> str:

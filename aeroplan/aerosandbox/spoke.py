@@ -1323,8 +1323,7 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
         "mass": _q(roll["mass_kg"], "kg"), "cg": _pos(cg),
         "inertia": {"axes": "parallel_to_design", "products_convention": "+integral(xy dm)", "units": "kg*m^2", **roll["inertia"]},
         "source": "estimate", "placeholder": True,
-        "notes": [f"Roll-up of the {len(pms)} point masses of the {case} sizing result (mass_model.rollup). The sizing owns the "
-                  "mass model until a SpecSheet exists.",
+        "notes": [f"Roll-up of the {len(pms)} point masses of the {case} sizing result (mass_model.rollup).",
                   "Own inertia added for tail_boom, fuselage, battery and the two lift booms (the rules of model.QuadplaneModel). Every "
                   "other item is a point mass.",
                   f"The sizing result gives Ixx {rin['ixx']:.4f}, Iyy {rin['iyy']:.4f}, Izz {rin['izz']:.4f} kg m^2. Its Ixx is about "
