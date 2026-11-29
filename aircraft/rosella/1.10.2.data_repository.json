@@ -111,7 +111,7 @@
         "derived_from": [
           "asset:sha256:f8749418cf0a7e6d529a98e77f77f5a5e0910d55c5cc69f02e543a2729c98c0d"
         ],
-        "built_against": "rosella@0.1.23",
+        "built_against": "rosella@0.1.24",
         "dataset": {
           "form": "daveml-adh",
           "model_description": {
@@ -191,7 +191,7 @@
           }
         ],
         "derived_from": [],
-        "built_against": "rosella@0.1.23",
+        "built_against": "rosella@0.1.24",
         "dataset": {
           "form": "tables",
           "model_description": {
@@ -225,7 +225,7 @@
         "derived_from": [
           "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6"
         ],
-        "built_against": "rosella@0.1.23",
+        "built_against": "rosella@0.1.24",
         "dataset": {
           "form": "tables",
           "model_description": {
@@ -259,7 +259,7 @@
         "derived_from": [
           "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6"
         ],
-        "built_against": "rosella@0.1.23",
+        "built_against": "rosella@0.1.24",
         "dataset": {
           "form": "tables",
           "model_description": {
@@ -278,13 +278,13 @@
         "dataset_role": "other"
       },
       {
-        "id": "asset:sha256:589c896a98832d62ff97cdfce1096c8a01875fdfe715faad509ebe1603d63e10",
+        "id": "asset:sha256:de02eca48226d8bb505985c61612940741012a25a0ca9fab6fc64911d850b4e6",
         "kind": "file",
         "name": "visual.propeller_cruise_rotor",
         "role": "rotor mesh of Currawong_V1 (blades and hub)",
         "tool": "AeroSandbox",
         "media_type": "application/octet-stream",
-        "size": 117484,
+        "size": 123684,
         "locations": [
           {
             "repo": "work/aerosandbox/rosella/visual/propeller_cruise_rotor.stl"

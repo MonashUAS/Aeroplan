@@ -36,10 +36,10 @@
     ],
     "visual": [
       {
-        "part": "propeller_cruise",
+        "part": "propeller",
         "mesh": {
           "tool": "AeroSandbox",
-          "asset": "asset:sha256:589c896a98832d62ff97cdfce1096c8a01875fdfe715faad509ebe1603d63e10",
+          "asset": "asset:sha256:de02eca48226d8bb505985c61612940741012a25a0ca9fab6fc64911d850b4e6",
           "role": "rotor mesh (blades and hub)"
         },
         "generator": "blade",
@@ -58,7 +58,7 @@
           "spin": "cw"
         },
         "material": "rotor",
-        "source": "Proptimiser Currawong_V1 (scale 1, 2 blades and hub). The blade solid has the tip diameter 0.4885 m, the propeller diameter of the package is 0.5080 m.",
+        "source": "Proptimiser Currawong_V1 (scale 1, 2 blades and hub). The blade solid has the tip diameter 0.5080 m, the propeller diameter of the package is 0.5080 m.",
         "placeholder": true
       }
     ],
