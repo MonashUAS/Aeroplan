@@ -36,6 +36,12 @@ ANGULAR_DEFLECTION_RAD = 0.5
 #: and still show the chord, the twist and the airfoil of the blade (checked on MAD_FLUXER_22x6_6_jung and Currawong_V1).
 SECTIONS = 10
 POINTS_PER_SIDE = 30
+#: The tip rule of the view mesh: the blade ends at the last design station (chord fraction 0). Design decision (2026-11-30):
+#: the Proptimiser default (geometry.TIP_MIN_CHORD_FRACTION, 0.25) ends a Creo or mould solid where the chord falls to 25 % of the
+#: largest aero chord. That cut gave Currawong_V1 a tip diameter of 0.4885 m, but the BEMT, the package and the user give
+#: 0.508 m. A view mesh shows the aero blade, so it keeps the full radius. The Fluxer blade does not change (its chord stays
+#: above 25 %). The tip section of Currawong_V1 has a chord of 4.3 mm, which meshes with no fault.
+TIP_CHORD_FRACTION = 0.0
 #: The triangle limit of one rotor mesh (a view mesh, not a CAD part).
 MAX_TRIANGLES = 3000
 MM = 1.0e-3
@@ -129,7 +135,7 @@ def rotor_mesh(home, design: str, scale: float, n_blades: int, linear_mm: float 
         for ext, f in files.items():
             shutil.copyfile(f, Path(tmp) / f"{design}{ext}")
         prop = init.Propeller.load(Path(tmp) / design)
-    stations = np.unique(np.concatenate([r for _, r in geometry.standard_stations(prop).zones]))
+    stations = np.unique(np.concatenate([r for _, r in geometry.standard_stations(prop, fraction=TIP_CHORD_FRACTION).zones]))
     stations = stations[np.unique(np.round(np.linspace(0, len(stations) - 1, SECTIONS)).astype(int))]
     surface = geometry.from_propeller(prop, stations=stations, n_points_per_side=POINTS_PER_SIDE)
     solid, _ = geometry.blade_solid_named(surface)

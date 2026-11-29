@@ -1319,7 +1319,8 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
     cm["propulsion_system"] = ps
     # A quadplane names the propulsion system of each propeller (Aerolink: aerolink.model._quadplane_systems).
     cm["propeller"]["system"] = ps["system_id"]
-    cm["visual"] = [{"part": "propeller_cruise", "generator": "disc", "material": "rotor",
+    # The part name is `propeller`, as on the Currawong: Aerolink turns the part of that name about the thrust axis.
+    cm["visual"] = [{"part": "propeller", "generator": "disc", "material": "rotor",
                      "shape": {"centre": hub, "axis": list(cm["propeller"]["thrust_axis"]),
                                "radius_m": 0.5 * cm["propeller"]["diameter"]["value"],
                                "thickness_m": DISC_THICKNESS_M, "alpha": DISC_ALPHA},
@@ -1330,7 +1331,7 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
         changes.append(f"cruise propeller stays a disc (no rotor mesh): {cruise_mesh}")
     else:
         d_mesh, d_pkg = 2.0 * cruise_mesh.tip_radius_m, float(cm["propeller"]["diameter"]["value"])
-        cm["visual"] = [{"part": "propeller_cruise", "generator": "blade", "material": "rotor", "mesh": cruise_ref,
+        cm["visual"] = [{"part": "propeller", "generator": "blade", "material": "rotor", "mesh": cruise_ref,
                          "shape": {"centre": hub, "axis": list(cm["propeller"]["thrust_axis"]), "spin": cm["propeller"]["spin"]},
                          "source": f"Proptimiser {cruise_design} (scale 1, {cruise_mesh.n_blades} blades and hub). The blade "
                                    f"solid has the tip diameter {d_mesh:.4f} m, the propeller diameter of the package is {d_pkg:.4f} m.",
