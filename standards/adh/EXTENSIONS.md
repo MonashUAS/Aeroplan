@@ -4,7 +4,7 @@ This register lists every key under `muas`. For each key it gives what ADH has, 
 this file before you add a `muas` key. A new key needs a row here. `tests/test_adh_compat.py` stops the build when a
 key of the models has no row, or when a row names a key that does not exist.
 
-The rule (CLAUDE.md, ADR 0027): ADH decides the design. Store each fact once. Add a MUAS key only where ADH is silent
+The rule (CLAUDE.md): ADH decides the design. Store each fact once. Add a MUAS key only where ADH is silent
 or broken. When ADH has the field, store the value in ADH and keep only the rest under `muas`.
 
 ADH means the vendored Boeing ADH, commit `96179ca`, with the patches in `patches/`. The class paths are relative to
@@ -28,17 +28,17 @@ ADH means the vendored Boeing ADH, commit `96179ca`, with the patches in `patche
 | `initial_conditions` | `airframe_parameters.FlightConditions` defines an analysis sweep (DATCOM), not a start state | The trim state at the start of a simulation. |
 | `datasets` | Nothing (`DataRepository`, node 1.10.2, has no fields) | The datasets of the item by role: pointers into the asset register. |
 | `aero_settings` | Nothing | The settings of the aero model build, for example the stall values. |
-| `lifting_surface` | `airframe_geometry.LiftingSurface` holds the shape (edge splines and airfoils). MUAS stores the shape there only (ADR 0027). | The section frame of the tools (position, rx, ry in rad), the tool name and role of the surface, the foil names, the symmetry and the structural mass. |
+| `lifting_surface` | `airframe_geometry.LiftingSurface` holds the shape (edge splines and airfoils). MUAS stores the shape there only. | The section frame of the tools (position, rx, ry in rad), the tool name and role of the surface, the foil names, the symmetry and the structural mass. |
 | `point_masses` | Nothing | The point masses of the mass model. |
-| `visual` | `airframe_geometry.Mesh` holds mesh points in the document | The view parts: a reference to a CAD mesh asset, the transform and the material. Large meshes stay out of the source tree (ADR 0003). |
-| `skin` | Nothing | A reference to the CAD skin of a body (the input of the body fit, ADR 0016). |
+| `visual` | `airframe_geometry.Mesh` holds mesh points in the document | The view parts: a reference to a CAD mesh asset, the transform and the material. Large meshes stay out of the source tree. |
+| `skin` | Nothing | A reference to the CAD skin of a body (the input of the body fit). |
 | `tube` | `airframe_geometry.Body` holds the shape of the tube. MUAS stores the shape there. | The inputs of a tube body (radius, wall, ends), its material and source. ADH has no material model. |
 | `propulsion_system` | `propulsion.Propulsion` and `PropulsionCycle` model a gas turbine cycle | The electric propulsion: motor, ESC, battery and the propulsion tables. |
 | `sources` | Nothing | The raw files that a spoke read: pointers into the asset register. |
-| `geometry_tool` | Nothing | The spoke that wrote the geometry last (the changed file wins, ADR 0009). |
-| `assets` | Nothing (`DataRepository`, node 1.10.2, has no fields) | The asset register: one entry for each file and dataset, by content hash (ADR 0004). Node 1.10.2 only. |
+| `geometry_tool` | Nothing | The spoke that wrote the geometry last (the changed file wins). |
+| `assets` | Nothing (`DataRepository`, node 1.10.2, has no fields) | The asset register: one entry for each file and dataset, by content hash. Node 1.10.2 only. |
 | `software_releases` | The node 1.2.9 exists with no fields | The flight software releases. Node 1.2.9 only. |
-| `flight_tests` | The node 1.8.1.4 exists with no fields | The flight events (ADR 0021). Node 1.8.1.4 only. |
+| `flight_tests` | The node 1.8.1.4 exists with no fields | The flight events. Node 1.8.1.4 only. |
 | `build` | `behavior.FileHeader` is the header of one DAVE-ML file | The build record of the aircraft: the AeroPlan commit, the author, the version, the spoke changes and the placeholder list. |
 
 ## Requirement keys (`muas` of an ADH `Requirement`: `aeroplan.muas.requirement.RequirementExt`)
@@ -53,7 +53,7 @@ ADH means the vendored Boeing ADH, commit `96179ca`, with the patches in `patche
 
 | Key | What ADH has | Why MUAS adds it |
 |---|---|---|
-| `package` | Nothing | The kind (aircraft or flight-record) and the consumers (packing profiles) of the source tree. The reader moves it out of the ADH document, and the package keeps it in its manifest (ADR 0026). |
+| `package` | Nothing | The kind (aircraft or flight-record) and the consumers (packing profiles) of the source tree. The reader moves it out of the ADH document, and the package keeps it in its manifest. |
 
 ## Values that MUAS stores in ADH fields
 

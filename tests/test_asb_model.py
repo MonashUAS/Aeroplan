@@ -1,6 +1,6 @@
 """The AeroSandbox model files (aeroplan/aerosandbox: component.py, mission.py, model.py, optimise.py, result.py). Every number is synthetic.
 
-The sizing runs in the AeroSandbox Python (`pip install -e ".[sizing]"`, ADR 0030). That Python has no pytest. So each check is a plain
+The sizing runs in the AeroSandbox Python (`pip install -e ".[sizing]"`). That Python has no pytest. So each check is a plain
 function (`check_*`) and each test runs it in one of two ways:
   - the Python that runs pytest has aerosandbox: the test calls the check directly;
   - it has not, but the AeroSandbox Python exists: the test runs this file there (`python tests/test_asb_model.py NAME`);
@@ -758,6 +758,16 @@ def check_the_panel_guard_names_the_derivative_that_differs():
     assert [m.split()[0] for m in model.panel_mismatch(good, dict(good, Cma=float("nan")))] == ["Cma"]
 
 
+@check
+def check_the_slope_guard_finds_one_failed_deflected_solve():
+    _, _, model, _, _ = tool()
+    step = math.radians(2.0)
+    cm = -1.72 * step                                           # Cm change of a sound elevator solve over one step
+    assert model.slope_mismatch(0.10 - cm, 0.10, 0.10 + 1.01 * cm, step) is None
+    assert model.slope_mismatch(0.10 - cm, 0.10, 0.10 + cm + 1.0, step) is not None       # one solve 1.0 off
+    assert model.slope_mismatch(0.0, 0.0, float("nan"), step) is not None
+
+
 # --------------------------------------------------------------------------------------------------------- pytest hooks
 def run_check(name):
     if HAS_ASB:
@@ -794,7 +804,8 @@ if pytest is not None:
                   "check_flap_effectiveness_of_the_bent_camber_is_the_thin_airfoil_value",
                   "check_an_antisymmetric_surface_rolls_the_other_way_and_the_rates_turn_about_the_reference",
                   "check_the_vortex_lattice_keeps_its_lift_slope_at_the_panel_counts_that_broke_the_library_default",
-                  "check_the_panel_guard_names_the_derivative_that_differs"):
+                  "check_the_panel_guard_names_the_derivative_that_differs",
+                  "check_the_slope_guard_finds_one_failed_deflected_solve"):
         globals()["test_" + _name[len("check_"):]] = _make(_name)
 
 

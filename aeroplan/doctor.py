@@ -37,7 +37,7 @@ def items() -> List[Item]:
                     "install Python 3.10 or newer"))
     in_venv = sys.prefix != sys.base_prefix
     out.append(Item("a venv", in_venv, sys.prefix if in_venv else "this Python is not a venv",
-                    "python -m venv .venv, then activate it (docs/tutorials/first-day.md)"))
+                    "python -m venv .venv, then activate it (INSTALL.md)"))
     out.append(Item("git", shutil.which("git") is not None, shutil.which("git") or "not on the PATH",
                     "install git: the ADH build applies its patches with git"))
     adh = REPO_ROOT / "standards" / "adh" / "build" / "src"

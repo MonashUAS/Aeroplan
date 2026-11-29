@@ -1,7 +1,7 @@
 """AeroSandbox spoke: the initial sizing -> ADH performance record of the air vehicle, the ADH aircraft -> an AeroSandbox model
 with the propulsion chain (generate), and the sized quadplane (settings/<aircraft>.json) -> the ADH aircraft.
 
-Files of the tool folder (ADR 0024): `component.py` (components and level functions), `model.py` (one model class for each class of
+Files of the tool folder: `component.py` (components and level functions), `model.py` (one model class for each class of
 aircraft, and the jobs of this spoke), `mission.py`, `optimise.py` (solver driver), `result.py`, `plot.py` and `window.py`. They run in
 the AeroSandbox Python (aeroplan/aerosandbox/.venv). This file runs in the AeroPlan Python. It does not import aerosandbox. It sends a
 job to `model.py` and reads the result, the way the OpenVSP spoke does.
@@ -90,7 +90,7 @@ VENV = HERE / ".venv"
 SETTINGS = HERE / "settings"
 WORKER = HERE / "model.py"
 WORKER_MODULE = "aeroplan.aerosandbox.model"
-INSTALL = 'pip install -e ".[sizing]"'      # the packages are the `sizing` extra of pyproject.toml (ADR 0030)
+INSTALL = 'pip install -e ".[sizing]"'      # the packages are the `sizing` extra of pyproject.toml
 
 
 class AeroSandboxError(RuntimeError):
@@ -98,7 +98,7 @@ class AeroSandboxError(RuntimeError):
 
 
 def python() -> Path:
-    """The Python that runs the model files (ADR 0030): AEROSANDBOX_PYTHON, else this Python when aerosandbox imports
+    """The Python that runs the model files: AEROSANDBOX_PYTHON, else this Python when aerosandbox imports
     (the repository .venv with the `sizing` extra), else an old aeroplan/aerosandbox/.venv."""
     env = os.environ.get("AEROSANDBOX_PYTHON")
     if env:
@@ -1063,7 +1063,7 @@ def _aero_dataset(air: Dict[str, Any], doc: Dict[str, Any], ctx: Context, mf: Mo
 
 
 def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
-    """Write the Rosella quadplane from the sizing result and the Currawong base (ADR 0022).
+    """Write the Rosella quadplane from the sizing result and the Currawong base.
 
     Writes: copies of the Currawong wing, ailerons and empennage (stabilizer, tail boom). The new fuselage 1.2.2.2 (body
     from the rule of component.Fuselage). Two lift booms as subcomponents of 1.2.2 (`muas.tube`). 1.2.2: three ground
@@ -1324,7 +1324,7 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
         "inertia": {"axes": "parallel_to_design", "products_convention": "+integral(xy dm)", "units": "kg*m^2", **roll["inertia"]},
         "source": "estimate", "placeholder": True,
         "notes": [f"Roll-up of the {len(pms)} point masses of the {case} sizing result (mass_model.rollup). The sizing owns the "
-                  "mass model until a SpecSheet exists (ADR 0022).",
+                  "mass model until a SpecSheet exists.",
                   "Own inertia added for tail_boom, fuselage, battery and the two lift booms (the rules of model.QuadplaneModel). Every "
                   "other item is a point mass.",
                   f"The sizing result gives Ixx {rin['ixx']:.4f}, Iyy {rin['iyy']:.4f}, Izz {rin['izz']:.4f} kg m^2. Its Ixx is about "
@@ -1540,7 +1540,7 @@ def _tree_hash(tree: Path) -> str:
 
 def _write_neutral_point(doc: Dict[str, Any], ctx: Context, st: Dict[str, Any], spec: Dict[str, Any]) -> Path:
     """work/aerosandbox/<aircraft>/neutral_point.json: the neutral point of the tree (job neutral_point), the wing root leading edge
-    x (ADR 0023: it must be 0), a hash of the tree files and the date. The SpecSheet spoke reads this file for the battery trim.
+    x (it must be 0), a hash of the tree files and the date. The SpecSheet spoke reads this file for the battery trim.
     Run generate again after a change of the wing, tail or c_ref."""
     res = run({"job": "neutral_point", "spec": spec})["neutral_point"]
     # the job runs in the AeroSandbox frame (x aft): the file holds the design frame (FRD, x forward)
@@ -1551,15 +1551,15 @@ def _write_neutral_point(doc: Dict[str, Any], ctx: Context, st: Dict[str, Any], 
     path.write_text(json.dumps({"aircraft": ctx.aircraft, **res, "wing_root_le_x_m": wing_le_x,
                                 "tree_sha256": _tree_hash(source_tree.aircraft_dir(ctx.aircraft, ctx.root)), "date": date.today().isoformat()},
                                indent=2) + chr(10), encoding="utf-8")
-    print(f"AeroSandbox: wing root leading edge x = {wing_le_x:+.4f} m (must be 0, ADR 0023)")
+    print(f"AeroSandbox: wing root leading edge x = {wing_le_x:+.4f} m (must be 0)")
     print(f"AeroSandbox: neutral point x_np = {res['x_np_m']:+.4f} m, mac = {res['mac_m']:.4f} m -> {path.relative_to(ctx.root).as_posix()}")
     return path
 
 
 def setup(ctx: Context, proptimiser: Optional[str] = None) -> Dict[str, str]:
-    """AeroSandbox runs in the repository Python (ADR 0030): give the install line. A Proptimiser checkout goes in with pip."""
+    """AeroSandbox runs in the repository Python: give the install line. A Proptimiser checkout goes in with pip."""
     line = INSTALL if not proptimiser else f"{INSTALL} && pip install {Path(proptimiser).resolve()}"
-    print(f"AeroSandbox runs in the repository .venv (ADR 0030). Run: {line}")
+    print(f"AeroSandbox runs in the repository .venv. Run: {line}")
     return {"install": line, "python": str(python()), "available": str(available())}
 
 

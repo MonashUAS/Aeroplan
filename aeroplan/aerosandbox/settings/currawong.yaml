@@ -6,7 +6,7 @@
 #   ESC and battery.
 # proptimiser_design: the Proptimiser design of the propeller (designs/<name>.yaml and propellers/<name>.state.json).
 #   Copy both files by hand into work/aerosandbox/<aircraft>/proptimiser/designs and .../propellers.
-# Proptimiser itself comes from the `sizing` extra of pyproject.toml (ADR 0030).
+# Proptimiser itself comes from the `sizing` extra of pyproject.toml.
 # cruise_speed_output: the name of the sizing output (node 1.2 performance "sizing") that gives the cruise speed.
 # alpha_deg: the angles of attack of the polar job.
 wings: [wing_main, htail, fin]

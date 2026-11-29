@@ -1,7 +1,8 @@
-"""Shared helpers of the architecture checks (ADR 0031).
+"""Shared helpers of the architecture checks.
 
-Each check has a rule ID (`AP001`...). `RULES` gives the text and the ADR of each rule, read from the `## Rules` section of
-the ADRs. A failure message names the rule, its ADR, each file and line, and the fix. `ratchet` compares the violations with `allowlist.py`: a file on the list
+Each check has a rule ID (`AP001`...). The rule text lives once, in the docstring of its test module, one line
+`APnnn: <text>` for each rule (an indented line continues the rule). `RULES` reads them. A failure message names the rule,
+each file and line, and the fix. `ratchet` compares the violations with `allowlist.py`: a file on the list
 may keep its old violations, a file that is not on the list may have none, and a file on the list with no violation left
 is a stale entry. So the list can only get shorter.
 """
@@ -9,18 +10,29 @@ from __future__ import annotations
 
 import ast
 import functools
+import re
 from pathlib import Path
 from typing import Dict, Iterable, Iterator, List, Optional, Tuple
 
 from aeroplan import REPO_ROOT
-from aeroplan.rules import rule_index
 from aeroplan.spokes import SPOKES, folder_name
 
 ROOT = REPO_ROOT
 PKG = ROOT / "aeroplan"
 
-#: rule ID -> (the rule text, (its ADR,)). The text lives once, in the `## Rules` section of its ADR (ADR 0031).
-RULES: Dict[str, Tuple[str, Tuple[str, ...]]] = {k: (text, (adr,)) for k, (text, adr) in rule_index().items()}
+
+def _rules() -> Dict[str, str]:
+    """Rule ID -> rule text, from the docstrings of tests/architecture/test_*.py."""
+    out: Dict[str, str] = {}
+    for p in sorted(Path(__file__).parent.glob("test_*.py")):
+        doc = ast.get_docstring(ast.parse(p.read_text(encoding="utf-8"))) or ""
+        for m in re.finditer(r"^(AP\d{3}): (.+(?:\n[ \t]+.+)*)", doc, re.M):
+            out[m.group(1)] = " ".join(m.group(2).split())
+    return out
+
+
+#: rule ID -> the rule text (see the module docstring)
+RULES: Dict[str, str] = _rules()
 
 TOOLS = tuple(folder_name(s) for s in SPOKES)
 
@@ -83,8 +95,7 @@ def imports(path: Path) -> List[Tuple[str, Optional[str], int]]:
 def fail(rule: str, lines: Iterable[str], fix: str) -> None:
     lines = list(lines)
     if lines:
-        title, adrs = RULES.get(rule, ("(no ADR states this rule: AP013 fails)", ()))
-        head = f"{rule} ({', '.join('ADR ' + a for a in adrs)}): {title}"
+        head = f"{rule}: {RULES.get(rule, '(no test module docstring states this rule)')}"
         raise AssertionError("\n".join([head, *("  " + x for x in lines), f"Fix: {fix}"]))
 
 

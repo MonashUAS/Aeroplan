@@ -3,7 +3,7 @@
     aeroplan build <aircraft> [--author NAME]  run the spokes and write the source tree aircraft/<aircraft>/
     aeroplan check <aircraft>                  every check: ADH tree, datasets (DAVE-ML), datums, consumers
     aeroplan show <aircraft>                   print the ADH tree and the asset register
-    aeroplan show <aircraft> --md <file>       write the one-page summary of the aircraft (docs/reference/aircraft/<aircraft>.md)
+    aeroplan show <aircraft> --md <file>       write the one-page summary of the aircraft as Markdown
     aeroplan pack <aircraft> --profile P       write dist/<aircraft>-<version>-<P>.muas (a ZIP package)
     aeroplan unpack <file.muas> <folder>       check a package and write its source tree into <folder>
     aeroplan verify <file.muas>                check a package: mimetype, every hash, the package hash
@@ -16,8 +16,6 @@
     aeroplan doctor                            what this computer lacks, with the fix for each item
     aeroplan codemap [--write]                 print the code map (CLAUDE.md holds a copy)
     aeroplan new-spoke <Name>                  write the skeleton of a new spoke
-    aeroplan rules <path>                      print the ADR rules that apply to a file
-    aeroplan rules --index [--write]           print (or write) the index of docs/decisions
 """
 from __future__ import annotations
 
@@ -252,21 +250,6 @@ def _codemap(args) -> int:
     return 0
 
 
-def _rules(args) -> int:
-    from . import rules
-
-    if args.index:
-        if args.write:
-            print("docs/decisions/README.md updated" if rules.write_index() else "docs/decisions/README.md is current")
-        else:
-            print(rules.index())
-        return 0
-    if not args.path:
-        raise ValueError("give a path, or --index")
-    print(rules.text_for(args.path))
-    return 0
-
-
 def _new_spoke(args) -> int:
     from .spokes import SPOKES, new_spoke
 
@@ -348,11 +331,6 @@ def main(argv=None) -> int:
     cm = sub.add_parser("codemap", help="print the code map (one row for each module, from its docstring)")
     cm.add_argument("--write", action="store_true", help="update the copy in CLAUDE.md")
     cm.set_defaults(fn=_codemap)
-    ru = sub.add_parser("rules", help="print the ADR rules for a file, or the ADR index")
-    ru.add_argument("path", nargs="?", help="a repository path, for example aeroplan/flow5/spoke.py")
-    ru.add_argument("--index", action="store_true", help="print the index of docs/decisions (with --write: update README.md)")
-    ru.add_argument("--write", action="store_true")
-    ru.set_defaults(fn=_rules)
     ns = sub.add_parser("new-spoke", help="write the skeleton of a new spoke: aeroplan/<name>/")
     ns.add_argument("name", help="the spoke name as SPOKES will hold it, for example MyTool")
     ns.set_defaults(fn=_new_spoke)

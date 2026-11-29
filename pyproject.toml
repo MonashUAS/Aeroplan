@@ -13,7 +13,7 @@ requires-python = ">=3.10"
 dependencies = ["pydantic>=2", "pyyaml", "pint", "numpy", "pandas", "pyarrow", "h5py", "lxml", "graphviz", "tabulate", "IPython", "openpyxl"]
 
 [project.optional-dependencies]
-# One Python for AeroPlan, AeroSandbox and the notebooks (ADR 0030). The install: pip install -e ".[all]"
+# One Python for AeroPlan, AeroSandbox and the notebooks. The install: pip install -e ".[all]"
 # sizing: the AeroSandbox model files and the notebooks (public packages).
 sizing = [
     "aerosandbox==4.2.9", "matplotlib", "plotly", "pandas",
@@ -50,7 +50,7 @@ extend-exclude = ["aeroplan/*/.venv", "standards/adh/upstream", "standards/adh/b
 
 [tool.ruff.lint]
 # E9 and F: syntax errors and pyflakes. W: warnings. B: bugbear (likely bugs). PT: pytest style.
-# The architecture rules are tests (tests/architecture, ADR 0031), not ruff rules.
+# The architecture rules are tests (tests/architecture), not ruff rules.
 select = ["E9", "F", "W", "B", "PT"]
 # PT018 (split composite asserts), B905 (zip strict) and PT011 (raises without match): many hits of low value today.
 # The test clean-up of the roadmap (Phase 3) removes PT011 from this list.

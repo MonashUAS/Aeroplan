@@ -1,6 +1,6 @@
 """Control-surface extension (brief D13). A control surface is a subcomponent of the surface that carries it
 (ADH has no Elevator or Rudder class). It holds no WBS number of its own. Its span fractions and hinge are ADH data:
-`parameters.asymmetric_control` or `parameters.symmetric_flap` (ADR 0027, read them with adh_doc.control_surface)."""
+`parameters.asymmetric_control` or `parameters.symmetric_flap` (read them with adh_doc.control_surface)."""
 from __future__ import annotations
 
 from typing import Literal, Optional

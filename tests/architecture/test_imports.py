@@ -1,9 +1,19 @@
-"""AP001 to AP004: the import rules of the hub and the spokes. The tool list comes from `spokes.SPOKES`."""
+"""The import rules of the hub and the spokes. The tool list comes from `spokes.SPOKES`.
+
+AP001: The core (`aeroplan/*.py`, `aeroplan/muas/`) imports no tool package.
+AP002: A tool package imports no other tool package.
+AP003: AeroPlan imports no sibling repository (Aerolink, Propalyser). Only the AeroSandbox model files import Proptimiser.
+AP004: The AeroSandbox model files read the source tree only in `component.base_document` and never import
+    `aeroplan.spokes`.
+AP020: `aeroplan/openvsp/vsp_worker.py` imports only openvsp, numpy and the standard library. It runs in the OpenVSP
+    Python (`aeroplan/openvsp/.venv`, made by `python -m aeroplan setup OpenVSP`), because the compiled OpenVSP module
+    fixes the Python version.
+"""
 from archlib import PKG, TOOLS, core_files, fail, imports, py_files, rel, tool_of
 
 SIBLINGS = ("aerolink", "propalyser", "proptimiser")
 ASB = PKG / "aerosandbox"
-#: The AeroSandbox model files: every module of the tool but the spoke (ADR 0028)
+#: The AeroSandbox model files: every module of the tool but the spoke
 ASB_MODEL = [p for p in py_files(ASB) if p.parent == ASB and p.name not in ("spoke.py", "__init__.py")]
 
 
@@ -33,7 +43,7 @@ def test_ap003_no_import_of_a_sibling_repository():
         allowed = {"proptimiser"} if p in ASB_MODEL else set()
         bad += [f"{rel(p)}:{line} imports {name}" for name, _, line in imports(p)
                 if name.split(".")[0] in SIBLINGS and name.split(".")[0] not in allowed]
-    fail("AP003", bad, "copy the data by hand (ADR 0036). AeroPlan imports no sibling repository.")
+    fail("AP003", bad, "copy the data by hand. AeroPlan imports no sibling repository.")
 
 
 def test_ap004_the_aerosandbox_model_reads_the_tree_in_one_place():
@@ -55,4 +65,4 @@ def test_ap020_the_openvsp_worker_imports_only_openvsp_numpy_and_the_standard_li
     allowed = {"openvsp", "numpy", "__future__"} | set(sys.stdlib_module_names)
     bad = [f"{rel(worker)}:{line} imports {name}" for name, _, line in imports(worker)
            if name.split(".")[0] not in allowed]
-    fail("AP020", bad, "the worker runs in the OpenVSP Python, which has no other package (ADR 0011).")
+    fail("AP020", bad, "the worker runs in the OpenVSP Python, which has no other package.")

@@ -4,13 +4,10 @@ AeroPlan is the ADH-based single source of truth (SSOT) for aircraft data. Each 
 `aircraft/<aircraft>/`: one JSON file for each ADH node and each dataset. Tool spokes in `aeroplan/<tool>/` move data between
 their tool and the source tree. `aeroplan pack` makes a `.muas` package (a ZIP archive) from a tree. Aerolink reads it.
 
-The rules live in the ADRs (`docs/decisions/`), one rule for each line of a `## Rules` section. Checks enforce most of them.
-This file holds only what you need to find the rules, and the rules that no check can see.
-
 ## Before you write code
 
-1. Find the module for the job in the code map below (`python -m aeroplan codemap`). Extend it. Do not write a second copy.
-2. Read the rules for each file you change: `python -m aeroplan rules <path>`. The agent hook shows them before an edit.
+1. Find the module for the job in the code map below. Extend it. Do not write a second copy.
+2. Read the rules that the checks enforce: the docstrings of `tests/architecture/test_*.py` (one `APnnn` line for each rule).
 3. Read the facts that live in ADH fields only through their helpers: `adh_doc.FACTS` names them.
 4. A new tool: `python -m aeroplan new-spoke <Name>`, then add the name to `spokes.SPOKES`.
 
@@ -18,7 +15,7 @@ This file holds only what you need to find the rules, and the rules that no chec
 
 ```
 ruff check .
-python -m pytest tests/architecture      # the rules: each failure names its rule (APnnn) and its ADR
+python -m pytest tests/architecture      # each failure names its rule (APnnn)
 python -m pytest
 ```
 
@@ -26,29 +23,46 @@ Fix the code when a rule fails. Add an entry to `tests/architecture/allowlist.py
 
 ## Rules that no check can see
 
-- ADH decides the design. A fact that ADH has a field for goes in that field, and only there (ADR 0027).
+Data:
+- ADH decides the design. A fact that ADH has a field for goes in that field, and only there.
 - Ask the user before you add a `muas` key. Then add its row to `standards/adh/EXTENSIONS.md`.
 - Never invent a WBS number. A part with no WBS number of its own is a `subcomponent` of its ADH node.
-- Never type an unsourced number. A stand-in value has `placeholder: true` and names its source (ADR 0032).
-- Nobody edits `aircraft/` by hand. Only spokes and code write it (ADR 0008).
-- Never edit `standards/adh/upstream/`. A fix is a patch in `standards/adh/patches/` (ADR 0034).
+- Never type an unsourced number. Every quantity carries its unit. A stand-in value has `placeholder: true` and names its source.
+- The source tree holds the FRD design frame only: x forward, y right, z down, metres, origin at the `wing_main` root
+  leading edge. A spoke flips at the edge of its tool with `aeroplan/frame.py`.
+- Store the MRP once (node 1.2). A dataset may hold the MRP of its own model in its metadata.
+- An item names an asset by its ID, never by a path.
+
+Ownership:
+- Nobody edits `aircraft/` by hand. Only spokes and code write it. A one-time migration is a script that reads and writes
+  the tree through `source_tree`. Delete the script in the next commit.
+- The changed file wins: a geometry spoke writes an item only when its input file differs from the asset that the item names.
+- Only the SpecSheet spoke writes the mass roll-up of node 1.2. Exceptions: the Rosella sizing (the AeroSandbox spoke, until
+  a SpecSheet exists) and the CSV mode of a multirotor.
+- A sizing notebook never writes the source tree. The AeroSandbox spoke writes it from the model file
+  `aeroplan/aerosandbox/settings/<aircraft>.json` (one model file for each aircraft).
+- Never edit `standards/adh/upstream/`. A fix is a patch in `standards/adh/patches/`.
+- Never edit a package in `dist/`. `aeroplan unpack` gives the source tree back.
+- AeroPlan imports no sibling repository. Copy data between repositories by hand. A change of the package format needs a
+  change of the Aerolink hand copy.
+
+Code and repository:
+- A new runtime dependency goes in an extra of `pyproject.toml`, never in a setup command.
+- A design decision lives in the code (a docstring or a comment at the place it applies), not in a separate note.
 - Write prose in ASD-STE100 style.
 - Move tracked files with `git mv`. Never `git add -A`. Do not commit unless the user asks.
 
-## Install and commands
+## Commands
 
-`docs/tutorials/first-day.md` gives the install. `python -m aeroplan --help` gives every command. The common ones:
+`INSTALL.md` gives the install. `python -m aeroplan --help` gives every command. The common ones:
 
 ```
 python -m aeroplan doctor                    # what is missing on this computer, with the fix for each item
 python -m aeroplan check currawong
 python -m aeroplan build currawong           # author: git config user.name
 python -m aeroplan pack currawong --profile aerolink review archive
-python -m aeroplan show currawong --md docs/reference/aircraft/currawong.md
 python -m aeroplan schema --out standards/schema   # after a model change, with a new MUAS_SCHEMA_VERSION
-python -m aeroplan rules --index --write     # after a change of an ADR front matter
 python -m aeroplan codemap --write           # after a new module or a changed module docstring
-python -m aeroplan setup OpenVSP             # once per computer: OpenVSP has its own Python (ADR 0011)
 ```
 
 ## Code map
@@ -93,7 +107,7 @@ Made from the first line of each module docstring. Do not edit it by hand: run `
 | `flow5/polar.py` | flow5 polar reader: one flow5 7.57 polar text file (`*.csv`, fixed-width text, no commas). |
 | `flow5/spoke.py` | flow5 spoke: the flow5 sweep -> ADH geometry, reference, mass model, aero model and trim. The ADH document -> a |
 | `flow5/sweep.py` | flow5 sweep runner: write the flow5 script and the polar XML files, run flow5 headless in two passes, check the runs |
-| `frame.py` | The design frame: FRD (x forward, y right, z down, metres) with its origin at the wing root leading edge (ADR 0029). |
+| `frame.py` | The design frame: FRD (x forward, y right, z down, metres) with its origin at the wing root leading edge. |
 | `geometry.py` | Shape helpers between the ADH geometry classes and the tool shapes (flow5 wings and bodies, meshes). |
 | `gltf.py` | glTF 2.0 binary (GLB): the 3D view of the aircraft in a `.muas` package (`preview/aircraft.glb`). |
 | `h5json.py` | JSON <-> HDF5: the data files of a `.muas` package (`data/<name>.h5`). |
@@ -125,7 +139,6 @@ Made from the first line of each module docstring. Do not edit it by hand: run `
 | `parts.py` | Part meshes of the aircraft in the design frame, made from the `muas.visual` entries of the ADH document. |
 | `propalyser/spoke.py` | Propalyser spoke: a contract B file (`propulsion-system` schema version 2) -> the propulsion system of the |
 | `propulsion_sizing.py` | First sizing of a quadplane propulsion system from the maximum take-off mass (MTOW). Pure functions, SI units. |
-| `rules.py` | The rules of the repository, read from the ADRs in docs/decisions/ (ADR 0031): front matter, `## Rules`, the index. |
 | `schema_export.py` | Export one JSON Schema file per MUAS type, committed per version (brief D15). |
 | `skin_body.py` | Flow5-style body frames from a closed outer skin mesh (the Creo shrinkwrap of the fuselage). |
 | `source_tree.py` | The source tree of an aircraft: `aircraft/<name>/`, committed to git. It is the single source of truth. |

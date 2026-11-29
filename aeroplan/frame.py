@@ -1,4 +1,4 @@
-"""The design frame: FRD (x forward, y right, z down, metres) with its origin at the wing root leading edge (ADR 0029).
+"""The design frame: FRD (x forward, y right, z down, metres) with its origin at the wing root leading edge.
 
 The tools flow5, OpenVSP and AeroSandbox work in x aft, y right, z up. The map between the two frames is
 P = diag(-1, 1, -1), a turn of 180 degrees about y. P is its own inverse, so each function here converts in both
@@ -152,7 +152,7 @@ def main(argv: Iterable[str] = None) -> int:
 
     from .build import aircraft_dir
 
-    ap = argparse.ArgumentParser(description="Migrate source trees from x aft, z up to the FRD design frame (ADR 0029).")
+    ap = argparse.ArgumentParser(description="Migrate source trees from x aft, z up to the FRD design frame.")
     ap.add_argument("aircraft", nargs="+")
     args = ap.parse_args(argv)
     for name in args.aircraft:

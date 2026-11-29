@@ -20,7 +20,7 @@ This file imports numpy at the top and aerosandbox, casadi, proptimiser and aero
 So the AeroPlan Python (no aerosandbox) can read and write the JSON of a model.
 
 Frame: x aft, y right, z up (the AeroSandbox frame), metres, kilograms, seconds, radians. The ADH tree is FRD (x forward,
-z down, ADR 0029): `AirframeModel` and `surface_spec` flip what they read, the spoke flips what it writes. Quantities are SI. Angles in names ending _deg are degrees.
+z down): `AirframeModel` and `surface_spec` flip what they read, the spoke flips what it writes. Quantities are SI. Angles in names ending _deg are degrees.
 """
 from __future__ import annotations
 
@@ -52,7 +52,7 @@ def work_dir(aircraft: str) -> Path:
 
 def base_document(name: str, root: Path = ROOT) -> Dict[str, Any]:
     """The ADH document of a base aircraft (aircraft/<name>/). This is the only place where the model files read the
-    source tree (ADR 0028): a split of the model files into their own repository reads a .muas package here."""
+    source tree: a split of the model files into their own repository reads a .muas package here."""
     from aeroplan import source_tree
 
     return source_tree.read(source_tree.aircraft_dir(name, root)).doc

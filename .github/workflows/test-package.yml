@@ -1,10 +1,10 @@
-# The CI of AeroPlan (ADR 0030, ADR 0031). Five jobs:
+# The CI of AeroPlan. Five jobs:
 #   lint         ruff and the architecture rules (tests/architecture): fast, and the first to fail on a broken rule
 #   test         the full test run in the one-.venv install (pip install -e ".[all]"), Linux and Windows
-#   fresh-clone  the install of docs/tutorials/first-day.md on Linux, exactly as a new user runs it
+#   fresh-clone  the install of INSTALL.md on Linux, exactly as a new user runs it
 #   notebook     runs the Rosella sizing notebook (weekly, by hand, and on a change of aeroplan/aerosandbox/)
 #   duplicates   the duplicate-code report of pylint (report only)
-# The ADH steps mirror Boeing/aircraft-data-hierarchy: build the patched ADH, run the upstream ADH tests on it (ADR 0034).
+# The ADH steps mirror Boeing/aircraft-data-hierarchy: build the patched ADH, run the upstream ADH tests on it.
 
 name: Test Package
 
@@ -35,7 +35,7 @@ jobs:
           python -m pip install -e ".[dev]"
       - name: Ruff
         run: ruff check .
-      - name: The architecture rules (each failure names its rule and ADR)
+      - name: The architecture rules (each failure names its rule)
         run: python -m pytest tests/architecture -q
 
   test:
@@ -76,7 +76,7 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: '3.12'
-      - name: The install of docs/tutorials/first-day.md
+      - name: The install of INSTALL.md
         run: |
           python -m venv .venv
           source .venv/bin/activate

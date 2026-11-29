@@ -643,6 +643,23 @@ def panel_mismatch(fine: Dict[str, Any], coarse: Dict[str, Any]) -> List[str]:
     return out
 
 
+#: the main term of each control for `slope_mismatch` (body axes, as the vortex lattice gives them)
+MAIN_TERM = {"elevator": "Cm", "aileron": "Cl", "rudder": "Cn"}
+#: tolerance of `slope_mismatch`: relative, absolute floor (per rad). The vortex lattice is linear in the camber, so the two
+#: one-sided slopes of a sound solve agree to about 1 %. A failed solve changes CL by 1 or more (see `vlm`).
+SLOPE_TOL = (0.25, 0.05)
+
+
+def slope_mismatch(lo: float, mid: float, hi: float, step_rad: float) -> Optional[str]:
+    """The two one-sided slopes (mid - lo) / step and (hi - mid) / step, as text when they differ by more than SLOPE_TOL, else
+    None. A failed vortex lattice solve at one of the three points shows here."""
+    s_lo, s_hi = (mid - lo) / step_rad, (hi - mid) / step_rad
+    rel, floor = SLOPE_TOL
+    if abs(s_hi - s_lo) <= max(rel * max(abs(s_lo), abs(s_hi)), floor):   # a nan fails here
+        return None
+    return f"{s_lo:.4g} below the trim, {s_hi:.4g} above it"
+
+
 def at_origin(plane, xyz):
     """The airplane moved so that the point `xyz` is the origin, with the moment reference there (y stays: a mirrored wing needs
     the plane y = 0). The vortex lattice turns the air about the origin of the geometry axes and not about `xyz_ref`, so the
@@ -808,7 +825,8 @@ class FixedWingModel(AircraftModel):
         derivatives and the control derivatives. It has the downwash of the wing on the tail. The AeroBuildup body model gives the
         fuselage and tail boom terms (`surfaces_and_bodies`, as in `neutral_point`). It has no wing-body interference.
         The vortex lattice reads no asb.ControlSurface: `camber_deflected` bends the camber. `spanwise` and `chordwise` are its panels.
-        It runs again at 3/4 of the spanwise and 2/3 of the chordwise panels. ValueError if CLa, Cma, CYb or Cnb differ more than `GUARD`.
+        It runs again at 3/4 of the spanwise and 2/3 of the chordwise panels. ValueError if CLa, Cma, CYb or Cnb differ more than `GUARD`,
+        or if the two one-sided slopes of a control differ more than SLOPE_TOL (`slope_mismatch`).
         method "aerobuildup": AeroBuildup of the whole airplane gives every derivative. It has no downwash.
         CD and CDde are always from AeroBuildup (drag and stall stay with AeroBuildup). CL and Cm at the trim come from the method
         itself, so that CL0 = CL - CLa alpha - CLde de and Cm0 = Cm - Cma alpha - Cmde de keep the downwash of the method.
@@ -894,6 +912,12 @@ class FixedWingModel(AircraftModel):
         for name, sign in CONTROL_SIGNS.items():
             lo, hi = (forces({**trim, name: trim[name] + k * step_deg}) for k in (-1.0, 1.0))
             slope = {k: sign * (_f(hi[k]) - _f(lo[k])) / (2.0 * step) for k in ("CL", "CY", "Cl", "Cm", "Cn")}
+            if point:                                           # combined: the deflected solves get a guard too
+                k = MAIN_TERM[name]
+                bad = slope_mismatch(_f(lo[k]), _f(lat[k]), _f(hi[k]), step)
+                if bad:
+                    raise ValueError(f"the vortex lattice is not converged at {spanwise} x {chordwise} panels: {name} {k} slope "
+                                     f"{bad}. Change `spanwise` and `chordwise`")
             if name == "elevator":
                 lo, hi = (ab_run({**trim, name: trim[name] + k * step_deg}) for k in (-1.0, 1.0))
                 rise = (_f(hi["D_profile"]) + _f(lo["D_profile"]) - 2.0 * _f(base["D_profile"])) / qS
@@ -947,8 +971,8 @@ class FixedWingModel(AircraftModel):
         wider than the overlap. `chordwise_spacing_function` is linspace too: with cosine spacing the panels at the leading and
         trailing edges follow the camber line of the airfoil coordinates closely, and on Rosella CL at alpha 0 went 0.59, 0.69,
         0.94 for 8, 12, 16 chordwise panels (spanwise 12). With linspace: 0.50, 0.54, 0.56, and Cma -0.68 to -0.70. CL0 still
-        rises by about 5 % for each doubling of the chordwise panels. `vortex_core_radius` is `VLM_CORE_M`, which removes a hit of a filament that remains
-        (a fin wake that passes in line with the tail). A larger core (1e-3 to 1e-2) made the solve worse. `stability` also runs
+        rises by about 5 % for each doubling of the chordwise panels. `vortex_core_radius` is `VLM_CORE_M`, which removes a hit
+        of a filament that remains (a fin wake that passes in line with the tail). A larger core (1e-3 to 1e-2) made the solve worse. `stability` also runs
         the lattice at coarser panels and raises when the results differ (`panel_mismatch`)."""
         import aerosandbox as asb
         import aerosandbox.numpy as anp

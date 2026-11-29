@@ -52,7 +52,7 @@ def test_mrp_is_nominal_cg():
 
 
 def test_reference_values_are_adh_data_with_the_adh_aliases():
-    """ADR 0027: S, b and c are the ADH reference_data of node 1.2. ADH reads only its aliases (Sref, BLref, Cbar): a field
+    """S, b and c are the ADH reference_data of node 1.2. ADH reads only its aliases (Sref, BLref, Cbar): a field
     name passes the ADH validation as an unknown extra key and the value is lost, so validate_document refuses it."""
     doc = adh_doc.new_document("T", "synthetic")
     adh_doc.set_reference(doc, 1.0, 2.0, 0.5)

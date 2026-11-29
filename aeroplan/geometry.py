@@ -5,7 +5,7 @@ ADH forms used (upstream airframe_geometry.py):
     airfoil_sections (one `Airfoil` per section, root first, named by `muas.lifting_surface.foils`). An airfoil spline
     holds the normalised foil contour: x = x/c, y = 0, z = z/c (Selig order: upper surface from the trailing edge to the
     leading edge, then the lower surface back to the trailing edge), degree 1. It is the only stored shape of a
-    lifting surface (ADR 0027). The planform (the tool section form, flow5 convention, degrees) is made from it in
+    lifting surface. The planform (the tool section form, flow5 convention, degrees) is made from it in
     memory: `planform_of`. A spoke stores a planform with `set_planform`.
   - `Body`: reference_axis (the body axis, design frame) and cross_sections. A cross section holds one flow5 frame:
     station = (x_nose - x) / length (x falls from the nose to the tail), upper_curve = the frame points from the top to the widest point, lower_curve =

@@ -119,7 +119,7 @@ def _uv() -> List[str]:
     except (subprocess.CalledProcessError, FileNotFoundError):
         if sys.prefix == sys.base_prefix:
             raise RuntimeError("uv is missing and this Python is not a venv: activate the repository .venv "
-                               "(docs/tutorials/first-day.md), then run the command again") from None
+                               "(INSTALL.md), then run the command again") from None
         subprocess.run([sys.executable, "-m", "pip", "install", "--quiet", "uv"], check=True)
     return [sys.executable, "-m", "uv"]
 

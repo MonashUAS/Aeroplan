@@ -80,7 +80,7 @@ def node(doc: Dict[str, Any], wbs: str, create: bool = False) -> Dict[str, Any]:
     return cur
 
 
-#: The facts that live in ADH fields (ADR 0027), each with the only functions that read and write it. A fact is a list of
+#: The facts that live in ADH fields, each with the only functions that read and write it. A fact is a list of
 #: (parent key, key) pairs: the ADH field `<parent>.<key>` of a node. Only the modules in `owners` touch these fields
 #: (rule AP008). CLAUDE.md points here: this dict is the only list of the fact helpers.
 FACTS: Dict[str, Dict[str, Any]] = {
@@ -119,7 +119,7 @@ def set_reference(doc: Dict[str, Any], s_ref: float, b_ref: float, c_ref: float)
 
 def control_surface(item: Dict[str, Any]) -> Optional[Dict[str, Any]]:
     """The control surface of an item: `muas.control_surface` with `eta_span` and `hinge_x_over_c` from the ADH
-    parameters (ADR 0027). A left or right surface is an `AsymmetricControl`, a surface on both halves a `SymmetricFlap`.
+    parameters. A left or right surface is an `AsymmetricControl`, a surface on both halves a `SymmetricFlap`.
     The ADH chord ratio is the control chord over the local chord: hinge_x_over_c = 1 - chord ratio. None when the item
     is not a control surface."""
     cs = (item.get("muas") or {}).get("control_surface")

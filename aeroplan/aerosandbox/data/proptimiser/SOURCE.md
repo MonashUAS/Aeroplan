@@ -7,7 +7,7 @@ The design file (`designs/<name>.yaml`) and the state file (`propellers/<name>.s
 models use. `component.proptimiser_home` reads a blade from `work/aerosandbox/<aircraft>/proptimiser/` first. When that
 file is missing (a new clone: git ignores `work/`), it reads the copy here.
 
-These are hand copies (ADR 0036). Copy a changed blade here by hand, and update the table.
+These are hand copies. Copy a changed blade here by hand, and update the table.
 
 | File | Source | sha256 |
 |---|---|---|

@@ -1,4 +1,20 @@
-"""AP006 to AP012 and AP016 to AP019: the rules about code, data, schema and notebooks."""
+"""The rules about code, data, schema and notebooks.
+
+AP006: The repository root is `aeroplan.REPO_ROOT`. Never compute it from `parents[n]` or `.parent.parent`.
+AP007: Each `muas` key has a row in `standards/adh/EXTENSIONS.md`. ADH decides the design: a `muas` key holds only what
+    ADH has no field for.
+AP008: Only the helpers in `adh_doc.FACTS` read or write the ADH fact fields. Each fact is stored once.
+AP009: Only `source_tree.py` makes a path into `aircraft/` (`source_tree.aircraft_dir`).
+AP010: The core converts no angle to or from degrees. Angles are radians, and a spoke converts at the edge of its tool.
+AP011: A physical constant is written once, in `aeroplan/constants.py`.
+AP012: Tests read no committed aircraft data. The exception is `tests/test_aircraft_files.py`.
+AP015: Each module of `aeroplan/` has a docstring and a row in the `CLAUDE.md` code map.
+AP016: The committed JSON Schema equals the export. A changed schema needs a new `MUAS_SCHEMA_VERSION`.
+AP017: A notebook is committed with its outputs, under 5 MB, with no widget state and the python3 kernel of the `.venv`.
+AP018: Each number param of a model file (`aeroplan/aerosandbox/settings/<aircraft>.json`) names its source.
+AP019: No file in `aircraft/` is larger than 1 MB. A large tool file stays in `work/<tool>/<aircraft>/`, and the asset
+    register names it by its hash.
+"""
 from __future__ import annotations
 
 import ast
@@ -250,4 +266,16 @@ def test_ap018_each_model_param_names_its_source():
 def test_ap019_no_big_file_in_the_source_tree():
     bad = [f"{rel(p)} is {p.stat().st_size / 1e6:.1f} MB" for p in sorted((ROOT / "aircraft").rglob("*"))
            if p.is_file() and p.stat().st_size > 1_000_000]
-    fail("AP019", bad, "keep the big file in work/<tool>/<aircraft>/ and register it as an asset (ADR 0003).")
+    fail("AP019", bad, "keep the big file in work/<tool>/<aircraft>/ and register it as an asset.")
+
+
+def test_ap015_each_module_has_a_docstring_and_the_code_map_is_current():
+    from aeroplan.codemap import block, modules, render, summary
+
+    bad = [f"{p.relative_to(ROOT).as_posix()} has no module docstring" for p in modules() if summary(p) is None]
+    copy = block((ROOT / "CLAUDE.md").read_text(encoding="utf-8").replace("\r\n", "\n"))
+    if copy is None:
+        bad.append("CLAUDE.md has no <!-- codemap:start --> ... <!-- codemap:end --> block")
+    elif copy != render():
+        bad.append("the code map in CLAUDE.md differs from the module docstrings")
+    fail("AP015", bad, "write the module docstring (first line: the job), then run `python -m aeroplan codemap --write`.")

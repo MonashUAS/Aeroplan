@@ -172,7 +172,7 @@ def ingest(doc: Dict[str, Any], ctx: Context) -> Optional[List[str]]:
     """Read work/{folder}/<aircraft>/ and change the ADH document. Return the change lines, or None (no input)."""
     if not ctx.work.is_dir():
         return None
-    raise NotImplementedError("write the ingest of the {name} spoke (read the rules: python -m aeroplan rules <file>)")
+    raise NotImplementedError("write the ingest of the {name} spoke (the rules: CLAUDE.md and tests/architecture)")
 '''
 
 _README_TEMPLATE = """# {name} spoke

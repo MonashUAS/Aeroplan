@@ -46,8 +46,7 @@ into `work/flow5/currawong/sweeps/`, name it in `aeroplan/flow5/settings/currawo
 
 ## Known limits
 
-- Payload and water are not in the nominal configuration (the weight log has none). `aeroplan/aerosandbox/lab.py` makes the tank
-  configurations from the `tanks` rows of the CG sheets.
+- Payload and water are not in the nominal configuration (the weight log has none).
 - The CG sheets are for two nose layouts. The position sheet in the settings is the one that agrees with the ADH fuselage.
 
 ## CSV mode (Redback)

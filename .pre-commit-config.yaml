@@ -1,4 +1,4 @@
-# pre-commit: the fast checks before each commit (ADR 0031). Install once: pre-commit install
+# pre-commit: the fast checks before each commit. Install once: pre-commit install
 # The hooks run in the active .venv (language: system), so they use the same ruff and pytest as CI.
 repos:
   - repo: https://github.com/pre-commit/pre-commit-hooks

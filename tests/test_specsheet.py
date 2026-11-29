@@ -32,7 +32,7 @@ def q(value, units):
 def make_full_doc():
     """The test aircraft of the OpenVSP tests with a valid 1.2 reference (MRP at x = 0.2 m)."""
     doc = make_doc()
-    move_surface(doc, "wing_main", 0.0)                                                 # ADR 0023: wing root LE at x = 0
+    move_surface(doc, "wing_main", 0.0)                                                 # wing root LE at x = 0
     air = adh_doc.node(doc, "1.2")
     adh_doc.set_reference(doc, 0.9, 2.8, 0.33)
     air["muas"]["reference"] = {
@@ -170,7 +170,7 @@ def test_the_mrp_gap_is_a_warning_and_stops_aerolink(tmp_path):
 def test_a_datum_other_than_zero_is_refused(tmp_path):
     write_book(tmp_path / "sheet.xlsx")
     d = sheet.read_workbook(tmp_path / "sheet.xlsx", SETTINGS)
-    with pytest.raises(ValueError, match="ADR 0023"):
+    with pytest.raises(ValueError, match="must be 0"):
         sheet.build_point_masses(d, {**SETTINGS, "datum_x_m": -0.08}, planform_of(make_full_doc()))
 
 
@@ -181,7 +181,7 @@ def test_a_wing_not_at_x_zero_is_refused(tmp_path):
     doc = make_full_doc()
     move_surface(doc, "wing_main", 0.1)
     assert sheet._root_le_x(doc, SETTINGS) == pytest.approx(0.1)
-    with pytest.raises(ValueError, match="ADR 0023"):
+    with pytest.raises(ValueError, match="must be 0"):
         sheet.ingest(doc, Context("test", tmp_path, "SpecSheet", SimpleNamespace(doc=doc)))
 
 
@@ -247,7 +247,7 @@ def test_trim_needs_the_tag_and_the_file(tmp_path):
     assert sheet.trim_inputs(doc, SETTINGS, tmp_path) is None            # no key: the old behaviour
 
 
-# ------------------------------------------------------------------------------------ origin check (ADR 0023)
+# ------------------------------------------------------------------------------------ origin check
 def origin_rows(doc, tmp_path):
     return [c for c in datum_checks(doc, tmp_path).checks if c.name.startswith("origin:")]
 

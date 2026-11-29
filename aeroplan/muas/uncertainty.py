@@ -116,7 +116,7 @@ class Uncertainty(MuasModel):
     @field_validator("effect")
     @classmethod
     def _adh_effect(cls, v):
-        """The ADH enum checks the value (ADR 0027: no copy of it here). The import waits until a value comes, so the MUAS
+        """The ADH enum checks the value (no copy of it here). The import waits until a value comes, so the MUAS
         models load without the ADH package."""
         if v is None:
             return v

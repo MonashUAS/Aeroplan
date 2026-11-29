@@ -1,9 +1,9 @@
 """Reference data: frames, MRP and signs (brief D05; user answer 7). The reference values (S, b, c) are ADH data: the
-`parameters.reference_data` of node 1.2 (Sref, BLref, Cbar in SI by patch 0004, ADR 0027). Read them with
+`parameters.reference_data` of node 1.2 (Sref, BLref, Cbar in SI by patch 0004). Read them with
 `aeroplan.adh_doc.reference`.
 
 MRP definition: the nominal-configuration CG, stored as a FIXED point in the
-design frame. It is not the instantaneous CG. See docs/decisions.md section "MRP".
+design frame. It is not the instantaneous CG. A dataset may hold the MRP of its own model in its metadata.
 """
 from __future__ import annotations
 

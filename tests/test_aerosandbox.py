@@ -1,7 +1,7 @@
 """The AeroSandbox spoke: the ADH aircraft -> the spec -> the AeroSandbox model, and the quadplane ingest. Every number
 is synthetic. The quadplane ingest tests are different: they read the committed model file and base tree, and type no number.
 
-The tests that run the worker need AeroSandbox in this Python (`pip install -e ".[sizing]"`, ADR 0030).
+The tests that run the worker need AeroSandbox in this Python (`pip install -e ".[sizing]"`).
 Without it they skip (CI has none). The other tests run everywhere.
 """
 import json

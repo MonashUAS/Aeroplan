@@ -1,6 +1,6 @@
 """Datum checks of the ADH document: every geometry source must agree in the one design frame.
 
-The design frame is FRD: x forward, y right, z down, metres, origin = the root leading edge of the main wing (ADR 0029). The sources are the
+The design frame is FRD: x forward, y right, z down, metres, origin = the root leading edge of the main wing. The sources are the
 flow5 planforms, the reference dimensions, the mass model, the propeller installation, the ground contacts, the
 contract B propeller and, when they are on this machine, the CAD meshes of the CREO spoke. Each check has a
 tolerance. A failed check stops the build. An `info` row records a value with no second source to compare against.
@@ -180,16 +180,16 @@ def _multirotor_checks(rep: DatumReport, doc: Dict) -> None:
 
 
 def _origin_check(rep: DatumReport, doc: Dict, pf: Optional[Dict]) -> None:
-    """ADR 0023 and 0029: the design frame starts at the root leading edge of `wing_main`. A wing at x other than 0 fails."""
+    """The design frame starts at the root leading edge of `wing_main`. A wing at x other than 0 fails."""
     from .consumers import vehicle_kind
 
     if pf is None:
-        why = ("a multirotor has no main wing, ADR 0018 applies" if vehicle_kind(doc) == "multirotor" else
+        why = ("a multirotor has no main wing" if vehicle_kind(doc) == "multirotor" else
                "no wing_main: a published reference model (units_system as-source) or an aircraft with no main wing")
-        rep.add("origin: skipped (ADR 0023)", 0.0, None, None, "-", why)
+        rep.add("origin: skipped", 0.0, None, None, "-", why)
         return
     x_le = planform_le_x(pf["position"]["xyz"][0], pf["sections"][0]["x_offset"])
-    rep.add("origin: main wing root LE x (ADR 0023)", x_le, 0.0, MM, "m",
+    rep.add("origin: main wing root LE x", x_le, 0.0, MM, "m",
             "wing_main planform position less first section x_offset (x_offset is aft); the origin is the wing root LE")
 
 

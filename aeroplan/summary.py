@@ -1,7 +1,7 @@
 """One-page summary of an aircraft as Markdown (`aeroplan show <aircraft> --md <out>`).
 
-The source tree `aircraft/<aircraft>/` is the SSOT and only spokes write it. The summary is a generated view and goes
-to `docs/reference/aircraft/<aircraft>.md`. Nothing in it is typed by hand.
+The source tree `aircraft/<aircraft>/` is the SSOT and only spokes write it. The summary is a generated view, written to
+the file that `--md` names. Nothing in it is typed by hand.
 """
 from __future__ import annotations
 

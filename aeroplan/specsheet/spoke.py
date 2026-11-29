@@ -206,7 +206,7 @@ def build_point_masses(data: Dict[str, Any], st: Dict[str, Any],
     ws_name, pos_name = st["weights_sheet"], st["positions_sheet"]
     datum = float(st["datum_x_m"])
     if abs(datum) > DATUM_TOL_M:
-        raise ValueError(f"settings datum_x_m is {datum:+.4f} m. ADR 0023: it must be 0.0 (the wing root leading edge)")
+        raise ValueError(f"settings datum_x_m is {datum:+.4f} m. It must be 0.0 (the wing root leading edge)")
     stands_in: Dict[str, float] = {}
     out = []
     for gname, cfg in st["subassemblies"].items():
@@ -300,7 +300,7 @@ def trim_inputs(doc: Dict[str, Any], st: Dict[str, Any], root: Path) -> Optional
 def apply_battery_trim(subs: List[Dict[str, Any]], st: Dict[str, Any], trim: Dict[str, Any]) -> Dict[str, Any]:
     """Move the battery point mass fore or aft so that the mass CG sits at the best flight CG
     x_best = x_np + SM_goal c_ref (FRD: the CG is ahead of the neutral point). SM_goal is the middle of the requirement band. The move is clamped to +/- travel_m.
-    Only the mass CG moves: the MRP is a fixed point (ADR 0033). Raises ValueError for a missing tag or a margin outside the band."""
+    Only the mass CG moves: the MRP is a fixed point. Raises ValueError for a missing tag or a margin outside the band."""
     bt = st["battery_trim"]
     pms = [p for s in subs for p in s["point_masses"]]
     bat = [p for p in pms if p["tag"] == bt["move"]]
@@ -462,7 +462,7 @@ def ingest(doc: Dict[str, Any], ctx: Context):
     if le is not None and abs(le - float(st["datum_x_m"])) > DATUM_TOL_M:
         raise ValueError(f"the sheet datum (wing root leading edge) is x = {float(st['datum_x_m']):+.4f} m in the "
                          f"settings, but the wing_main root leading edge is at x = {le:+.4f} m in the document. "
-                         "ADR 0023: the wing root leading edge is x = 0 in every aircraft. Fix the wing, not the datum")
+                         "In every aircraft, x must be 0 at the wing root leading edge. Fix the wing, not the datum")
     for s in subs:
         pms = s["point_masses"]
         roll = mass_model.rollup(pms)

@@ -1,44 +1,27 @@
 # AeroSandbox spoke
 
-Two jobs in the AeroPlan Python (`spoke.py`): the initial sizing and the sized quadplane go into the source tree (`ingest`). The AeroSandbox model of an aircraft with its propulsion chain runs from the tree (`generate`). The models, the solver and the plots run in the repository Python ([ADR 30](../../docs/decisions/0030-one-python-for-aeroplan-and-aerosandbox.md), [ADR 24](../../docs/decisions/0024-aircraft-models-in-code.md)).
+The AeroSandbox models of an aircraft and the jobs that run on them. `ingest` writes the sizing result into the source
+tree. `generate` runs the jobs on the tree.
 
-## Where to start
-
-| You want to | Open |
+| Item | Place |
 |---|---|
-| See the Rosella sizing result (H4 12S, bought boom tube) | [notebooks/rosella_sizing.ipynb](notebooks/rosella_sizing.ipynb) |
-| Change a few params and watch the design | the last cell of that notebook (`window.Window`) |
-| See how the quadplane model works (methods, data, limits) | [Quadplane modelling report](../../docs/reports/quadplane_model/README.md) |
-| Read the saved model of the Rosella | [settings/rosella.json](settings/rosella.json) |
-| Read the Currawong gap study (old) | git history: the notebooks `notebooks/deprecated/01` to `04` before their removal (they run on commit 3851d80) |
+| Settings | `settings/<aircraft>.yaml` (the jobs of `generate`) and `settings/<aircraft>.json` (the model file of a sized quadplane) |
+| Input | `work/aerosandbox/<aircraft>/athena_outputs.txt` (the Athena sizing printout of a fixed wing), the blade files |
+| Writes (ingest) | node 1.2 `performance` ("sizing"). A sized quadplane also gets its parts, masses, limits and the aero dataset |
+| Writes (generate) | `work/aerosandbox/<aircraft>/asb/`: `report.md`, `results.json`, `polar.csv`, the plots, and `neutral_point.json` |
 
-## The files
+| File | Job |
+|---|---|
+| `spoke.py` | `ingest`, `generate`, `setup`. Runs in the AeroPlan Python. The other files run in the AeroSandbox Python |
+| `component.py` | `Param` and the components (tube, rotor, motor, ESC, battery, fuselage, airframe). The level functions |
+| `model.py` | `QuadplaneModel`, `FixedWingModel`, `MultirotorModel`, and the jobs. `python model.py job.json result.json` |
+| `mission.py`, `optimise.py`, `result.py` | The flight conditions, the `asb.Opti` problem and the fidelity ladder, the result |
+| `plot.py`, `window.py` | Plots (they never solve), and the window of the notebook (Evaluate, Optimise, a live 3D view) |
 
-| File | Job | Runs in |
-|---|---|---|
-| `spoke.py` | `ingest`, `generate`, `setup`. Builds the spec of a job from the ADH document. Reads `settings/<aircraft>.json` into the tree. Makes the AeroSandbox Python | AeroPlan Python |
-| `component.py` | `Param` and the components (`Material`, `Tube`, `Rotor`, `Motor`, `ESC`, `Battery`, `Cables`, `Fuselage`, `PointMass`, `Airframe`, `Control`, `Spec`). The level functions `rotor_model`, `airframe_model`, `motor_model`. The Jung 2021 blade check | AeroSandbox Python (and AeroPlan Python for the JSON) |
-| `model.py` | One class for each class of aircraft: `QuadplaneModel`, `FixedWingModel`, `MultirotorModel`. The jobs of the spoke. `python model.py job.json result.json` | AeroSandbox Python |
-| `mission.py` | `FlightCondition`, `Segment`, `Mission` (the conditions and the energy of the segments) | AeroSandbox Python |
-| `optimise.py` | `Problem` (one `asb.Opti` problem), `solve_level`, `ladder`, `evaluate`, `optimise` | AeroSandbox Python |
-| `result.py` | `Result`, `Snapshot` (one iterate), the margin of a limit | AeroSandbox Python |
-| `plot.py` | Static plots (PNG, shown on GitHub) and the plotly `LiveView`. It reads results and snapshots. It never solves | AeroSandbox Python |
-| `window.py` | The window: one row for each param, Evaluate, Optimise, a live 3D view | AeroSandbox Python (notebook) |
+## Size a quadplane (Rosella)
 
-## How a model works
-
-A model is made from components in code (a notebook). A component is a set of `Param`. A param has a value, units, a source and a `placeholder` flag. A param that is `free` is a design variable. A fixed param is a parameter of the problem.
-
-```python
-boom.fix(r_o=0.0175, t=0.001)                  # the bought tube
-model = QuadplaneModel("rosella", components, layout="H4")
-run = ladder(model, "L0..L4")                  # L0 momentum ... L4 blade element theory in every state
-result = run["reports"]["L4"]
-model.result_summary = result.compact()
-model.save()                                   # settings/rosella.json
-```
-
-A model evaluates one flight condition at a time (`add_to(problem, condition)`), like the Proptimiser `PropellerModel`. It calls the level functions of `component.py`. The level says which rotor model is used and which limits are on.
+The notebook `notebooks/rosella_sizing.ipynb` builds the model from components and runs the fidelity ladder. It saves
+the model file `settings/rosella.json`. It never writes the source tree.
 
 | Level | Rotor model | Limits on |
 |---|---|---|
@@ -48,82 +31,81 @@ A model evaluates one flight condition at a time (`add_to(problem, condition)`),
 | L3 | BEMT in the take-off hover states, table elsewhere | all |
 | L4 | BEMT in every state (Proptimiser, NeuralFoil sections) | all |
 
-Each level has an elastic feasibility phase. It adds a slack to each limit and minimises the sum. A limit with a slack above the tolerance is named in the report. The optimality phase then starts from that point.
+A param has a value, units, a source and a `placeholder` flag. A free param is a design variable. `model.fix(...)` fixes
+a bought part, and `model.free(...)` frees it again. Each level starts with an elastic feasibility phase: the report
+names each limit with a slack above the tolerance, and you must relax those limits. `result.active()` lists the
+limits that set the design. `cost_Wh_per_unit` gives the energy that one unit of relaxation saves.
 
-The model file `settings/<aircraft>.json` holds the components and the last result (`Result.compact`). `python -m aeroplan build rosella` reads it into the tree: the booms (with `muas.tube.material_data`), the rotors, the masses, the `sizing` record and the limits as `muas.target` requirements of node 1.2.
+To check your own parts, run the last cell (`Window(model, "L1").show()`). Type the values, then press Evaluate.
 
-## Set up (once for each computer)
+Then build the tree: `python -m aeroplan build rosella`. The spoke reads the model file and writes the booms, rotors,
+masses, the `sizing` record and the limits as `muas.target` requirements of node 1.2.
 
-AeroSandbox runs in the repository `.venv` ([ADR 30](../../docs/decisions/0030-one-python-for-aeroplan-and-aerosandbox.md)).
-Do the install of [First day](../../docs/tutorials/first-day.md): `pip install -e ".[all]"`. The `sizing` extra holds
-aerosandbox, casadi, JupyterLab, ipywidgets and anywidget. The `prop` extra holds Proptimiser (no JAX, a private
-repository). Select the `.venv` Python as the notebook
-kernel. `python -m aeroplan setup AeroSandbox` prints the install line and does nothing else.
+## The aero dataset of a quadplane
 
-To use a local Proptimiser checkout instead of the pinned commit, run `pip install <checkout>` in the `.venv`.
+1. `python -m aeroplan build rosella`
+2. `python -m aeroplan generate AeroSandbox rosella` (about 2.5 minutes)
+3. `python -m aeroplan build rosella`
 
-The model reads a blade file from `work/aerosandbox/<aircraft>/proptimiser/{designs,propellers}/` first, then from
-`data/proptimiser/<aircraft>/` (`data/proptimiser/SOURCE.md`). Git ignores both places today.
+`generate` runs the fixed-wing jobs on the tree and the job `stability` at the cruise trim. The next build writes the
+aero dataset (contract C, DAVE-ML in ADH form) and the ground contacts. It writes the dataset only when the sha256 of
+the model file and the CG of the job agree with the tree. Else the build gives one change line and removes the old dataset.
 
-## Load a custom propeller
+The settings key `aero_method` selects the method of `stability`:
 
-A blade is a Proptimiser design: `designs/<name>.yaml` and `propellers/<name>.state.json`. The BEMT reads chord and twist from the state file at 25 stations from the hub radius to the tip.
-
-1. Make the design in the Proptimiser checkout. Use one of these three ways:
-   - Measured chord and twist (a scan or a maker drawing): write a shape CSV with the columns `blade,r_over_R,c_over_R,beta_rad`. Then run `.venv/Scripts/python -m proptimiser.fit_prop --shape <csv> --no-fit --name <name> --save`.
-   - A maker bench table only: run `.venv/Scripts/python -m proptimiser.fit_prop --table <csv> --name <name> --save`. Add `--shape <csv>` to fit a scale of a known shape. The Rosella lift blade `MAD_FLUXER_22x6_6_jung` uses the Jung 2021 T-motor shape.
-   - A new blade: use the Proptimiser optimiser.
-2. Copy the two files by hand into `work/aerosandbox/<aircraft>/proptimiser/{designs,propellers}/`.
-3. Set the rotor params in the notebook model cell: `design`, `design_aircraft`, `reference_radius_m` (the tip radius of the design file), `blade_diameter_m` and `blade_pitch_m`. For a bought prop, also set `mass_kg` and `pitch_m`.
-4. Run the notebook again.
-
-A copy in the aircraft folder that differs from its source is replaced (sha256). The CT/CP table cache key holds the sha256 of the design, so a changed blade with the same name makes new samples.
-
-Limit: the `fit_prop` command line targets the FLUXER (22 in, 6.6 in, 2 blades, hub 0.025 m, hover 22.4 N). A prop of another size needs a new `Target` and a new setup function in `fit_prop.py`.
-
-## Fixed-wing and multirotor models (`generate`)
-
-| Item | Place |
-|---|---|
-| Sizing input | `work/aerosandbox/<aircraft>/athena_outputs.txt` (the printout of the Athena sizing scripts) |
-| Model input | the ADH document, and the Proptimiser design and state file in `work/aerosandbox/<aircraft>/proptimiser/` |
-| Settings | `settings/<aircraft>.yaml` (`currawong.yaml`, `redback.yaml`) |
-| Writes (ingest) | node 1.2 `performance` (Discipline "sizing"), `muas.sources` |
-| Writes (generate) | `work/aerosandbox/<aircraft>/asb/`: `report.md`, `results.json`, `three_view.png`, `airplane_3d.html`, `polar.csv`, `polar.png`, and `work/aerosandbox/<aircraft>/neutral_point.json` (the SpecSheet spoke reads it). No ADH data changes |
-
-Run the model with `python -m aeroplan generate AeroSandbox currawong`.
-
-| Part | Model | Source |
+| Method | Derivatives from | Use |
 |---|---|---|
-| Airframe | `asb.AeroBuildup` on the wing, tail, fuselage and tail boom of the ADH (settings `bodies`). Control surfaces split the sections at their ends | `FixedWingModel`, `component.surface_spec` |
-| Propeller | Proptimiser BEMT (Nahon 2015, NeuralFoil sections) as constraints of the `asb.Opti` problem. Axial flow, `n_psi = 1` | `proptimiser.casadi_prop` |
-| Motor and ESC | Drela first-order motor behind an ESC chopper: `d*V_bus = omega/(kappa*Kv) + R_tot*I`, `I = I0 + (Q + Q0)*Kv`, `I_bat = d*I` | Propalyser `estimate/chain.py`, constants in contract B `/motor` |
-| Battery | Nominal voltage. No internal resistance (no sourced value) | contract B `/battery` |
-| Mass | The mass model of node 1.2 (placeholder today) | ADH `muas.mass_properties` |
+| `combined` (default) | Vortex lattice of the surfaces (with the downwash on the tail) plus the AeroBuildup bodies | The aero dataset |
+| `aerobuildup` | AeroBuildup of the whole airplane (no downwash: Cma 2.5 to 3.4 times too stable) | A comparison only |
 
-AeroSandbox 4.2.9 has `motor_electric_performance` (no kappa, no ESC) and an actuator-disc propeller with a fixed efficiency. The jobs do not use the actuator disc. At kappa = 1 and Q0 = 0 the chain gives the library motor (`tests/test_aerosandbox.py`).
+CD0 and K always come from the AeroBuildup polar. The sizing drag areas of the lift booms, nacelles and stopped props
+go into CD0.
+
+Two guards stop the job with an error when the vortex lattice fails. The lattice runs again at coarser panels
+(`panel_mismatch`). For each control, the slope below the trim must agree with the slope above it (`slope_mismatch`).
+The `vlm` docstring gives the faults of AeroSandbox 4.2.9 and the fixes.
+
+Validation against the Navion and a high-wing light aircraft: `AEROPLAN_VALIDATION=1 python -m pytest
+tests/test_asb_validation.py` (about 4 minutes). The sources and the bands are in that file.
+
+## Fixed-wing and multirotor jobs
 
 | Job | What it does |
 |---|---|
 | `geometry` | Area, span and MAC of AeroSandbox against the ADH reference. Three-view and 3D view |
-| `polar` | CL, CD and Cm of AeroBuildup against the flow5 aero model (DAVE-ML in the ADH) |
-| `cruise_trim` | One Opti problem: level flight at the sizing cruise speed. Unknowns: alpha, elevator, shaft speed, duty. Gives power, chain efficiency, endurance |
-| `static_check` | Full command at V = 0 against the Propalyser Ct/Cp table and shaft power. The alignment check |
-| `neutral_point` | Vortex lattice neutral point plus the body term. Written to `neutral_point.json` |
+| `polar` | CL, CD and Cm of AeroBuildup against the flow5 aero model |
+| `cruise_trim` | Level flight at the sizing cruise speed. Unknowns: alpha, elevator, shaft speed, duty. Gives the power and the endurance |
+| `static_check` | Full command at V = 0 against the Propalyser Ct/Cp table and the shaft power |
+| `neutral_point` | Vortex lattice neutral point plus the body term. The SpecSheet spoke reads `neutral_point.json` |
 
-`report.md` lists every placeholder that the results use. The SHA-256 of the Proptimiser files go in it.
+The propeller is the Proptimiser BEMT. The motor is the Drela first-order model behind an ESC chopper (Propalyser
+`estimate/chain.py`). The battery has no internal resistance (no sourced value). `report.md` lists every placeholder.
 
-Multirotor (settings `kind: multirotor`): the settings seed the aircraft (`aeroplan.multirotor`) and enable the jobs `multirotor_drag`, `emst_segments`, `emst_endurance` and `emst_sensitivity` (`MultirotorModel`, Bershadsky, Haviland, Johnson, AIAA 2016-0581, section III.A). Order: build, `generate AeroSandbox <aircraft>`, build. The output is `work/<aircraft>/asb/multirotor_results.json` and `report.md`. The EMST jobs need the Propalyser propulsion system.
+A multirotor (settings `kind: multirotor`) gets its seed from the settings and the jobs `multirotor_drag`,
+`emst_segments`, `emst_endurance` and `emst_sensitivity` (Bershadsky, Haviland, Johnson, AIAA 2016-0581). The settings
+keys `proptimiser_design` and `proptimiser_compare` add the job `emst_live` (about 40 s).
 
-Live propeller: the settings keys `proptimiser_design` and `proptimiser_compare` (a list) switch on the job `emst_live`. It solves hover and vertical climb with the Proptimiser BEMT (`static_and_axial`) in place of the CT/CP table. Each rotor has its own `Propeller`. The table result stays in the same file as the maker check. The design yaml and the state json of each design must be in `work/<aircraft>/proptimiser/designs/` and `.../propellers/`. Copy them by hand. Each BEMT call takes about 0.8 s, so the job runs for about 40 s.
+## Blade files
+
+A blade is a Proptimiser design: `designs/<name>.yaml` and `propellers/<name>.state.json`. The model reads them from
+`work/aerosandbox/<aircraft>/proptimiser/` first, then from `data/proptimiser/<aircraft>/`. Copy them there by hand.
+`data/proptimiser/SOURCE.md` names the source of each file. The Rosella needs `MAD_FLUXER_22x6_6_jung` (lift) and
+`Currawong_V1` (cruise).
+
+To make a new blade, use the Proptimiser checkout:
+- Measured chord and twist: `python -m proptimiser.fit_prop --shape <csv> --no-fit --name <name> --save`.
+- A maker bench table: `python -m proptimiser.fit_prop --table <csv> --name <name> --save`.
+
+Then set `design`, `design_aircraft`, `reference_radius_m`, `blade_diameter_m` and `blade_pitch_m` of the rotor in the
+notebook. The CT/CP table cache holds the sha256 of the design, so a changed blade makes new samples.
 
 ## Known limits
 
-- The propeller sees axial inflow V cos(alpha). The in-plane inflow is not in the model.
-- A control surface section that the spoke inserts takes the foil of the inner section.
-- AeroSandbox ignores the trailing edge point of a section. The spec carries the pitch incidence of a surface (`ry_deg`, the tail has -2.6 deg) in the section twist.
-- AeroBuildup has no interference between components (no wing downwash on the tail) and the VLM has no fuselage.
-- AeroBuildup and LiftingLine take the section lift from NeuralFoil. At Re 2e5 it gives the NACA 0012 tail a 2D slope of about 8 per rad near zero alpha, so these two methods give too much tail and too much static margin. Use the VLM for the neutral point ([Currawong AeroSandbox methods](../../docs/reports/currawong_aero_methods/README.md)).
-- The tail boom (`tail_boom`) is a placeholder tube of the CREO spoke. It adds CD 0.0005 and almost no lift or moment.
-- The sizing printout gives no units: see `UNITS` in `spoke.py` and `units_basis`.
-- The Rosella model assumes a rigid clamp and a rigid wing for the boom frequency. The clamp and the wing are softer, so the real first mode is lower.
+- The propeller sees the axial inflow V cos(alpha) only.
+- AeroBuildup has no interference between parts. The vortex lattice has no fuselage.
+- AeroBuildup takes the section lift from NeuralFoil. At Re 2e5 the NACA 0012 tail gets a 2D slope of about 8 per rad,
+  so AeroBuildup gives too much static margin. Use the vortex lattice for the neutral point.
+- The bent camber of a control surface has no gap loss and no viscous loss. CLde and Cmde are about twice the
+  published values in the validation.
+- The sizing printout gives no units: see `UNITS` in `spoke.py`.
+- The boom frequency assumes a rigid clamp and a rigid wing. The real first mode is lower.

@@ -7,7 +7,7 @@
 #   motor, ESC and battery (copied from the Currawong, placeholder).
 # proptimiser_design: the Proptimiser design of the propeller (designs/<name>.yaml and propellers/<name>.state.json).
 #   Copy both files by hand into work/aerosandbox/<aircraft>/proptimiser/designs and .../propellers.
-# Proptimiser itself comes from the `sizing` extra of pyproject.toml (ADR 0030).
+# Proptimiser itself comes from the `sizing` extra of pyproject.toml.
 # cruise_speed_output: the name of the sizing output (node 1.2 performance "sizing") that gives the cruise speed.
 # alpha_deg: the angles of attack of the polar job.
 # aero_method: the method of the stability job for the aero dataset (quadplane only): combined (vortex lattice of the surfaces plus the

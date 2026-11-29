@@ -353,7 +353,7 @@ def test_propalyser_reads_contract_b(tmp_path):
 @pytest.mark.parametrize(("rx", "ry", "y0", "x0"), [(0.0, 0.0, 0.0, 0.0), (0.0, 1.5, 0.0, 0.0), (-90.0, 0.0, 0.0, 0.0),
                                             (-5.0, -2.0, 0.1, 0.03)])
 def test_the_planform_comes_back_from_the_adh_shape(rx, ry, y0, x0):
-    """ADR 0027: the ADH lifting surface is the only stored shape. A wing with dihedral and twist, a fin (rx -90), a
+    """the ADH lifting surface is the only stored shape. A wing with dihedral and twist, a fin (rx -90), a
     pitch incidence and a root away from the origin of the section frame each come back to 1e-9."""
     pf = {"surface_name": "S", "kind": "FIN" if rx == -90.0 else "MAINWING", "position": {"xyz": [0.1, 0.02, -0.03]},
           "rx_deg": rx, "ry_deg": ry, "symmetric": True, "two_sided": True, "source": "synthetic", "placeholder": False,
