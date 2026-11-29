@@ -406,7 +406,10 @@ def test_the_lift_system_has_the_tables_and_end_points_that_aerolink_reads(quadp
     doc, _ = quadplane
     ps = adh_doc.node(doc, "1.2.3")["muas"]["propulsion_system"]
     assert ps["motor"]["r_tot"]["value"] > ps["motor"]["r"]["value"] and ps["esc"]["pwm_low"]["value"] < ps["esc"]["pwm_high"]["value"]
-    assert any(d["role"] == "propulsion" for d in adh_doc.node(doc, "1.2.3")["muas"]["datasets"])
+    if (REPO_ROOT / "work" / "aerosandbox" / "rosella" / "tables" / "lift_samples.json").is_file():
+        assert any(d["role"] == "propulsion" for d in adh_doc.node(doc, "1.2.3")["muas"]["datasets"])
+    else:                                            # a clean checkout (CI): no sizing run, so the build names the gap
+        assert any(w.startswith("No BEMT table of the lift blade") for w in ps["warnings"])
     outs = adh_doc.node(doc, "1.2.5.10")["muas"]["autopilot"]["outputs"]
     motors = [o for o in outs if o["function"].startswith("motor")]
     assert [(o["function"], o["channel"]) for o in motors] == [(f"motor{n}", 4 + n) for n in (1, 2, 3, 4)]
