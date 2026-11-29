@@ -2,7 +2,7 @@
   "wbs_no": "1.2.5.10",
   "name": "AutomaticFlightControl",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.1",
     "instance": "autopilot",
     "autopilot": {
       "firmware": "ArduPlane",
@@ -51,43 +51,51 @@
         },
         {
           "channel": 5,
-          "function": "motor5",
+          "function": "motor1",
           "targets": [
-            "prop_lift_5"
+            "prop_lift_1"
           ],
-          "source": "ArduPlane quadplane (Q_ENABLE): output 5 drives lift motor 5 (SERVO5_FUNCTION 37). The ESC end points come with the maker part: the lift motors and ESCs are sized values.",
+          "pwm_min_us": 1000,
+          "pwm_max_us": 2000,
+          "source": "ArduPlane quadplane (Q_ENABLE): output 5 drives lift motor 1 (SERVO5_FUNCTION 33). ESC end points 1000 to 2000 us: ArduPilot defaults Q_M_PWM_MIN and Q_M_PWM_MAX (the lift ESCs are sized values).",
           "placeholder": true
         },
         {
           "channel": 6,
-          "function": "motor6",
+          "function": "motor2",
           "targets": [
-            "prop_lift_6"
+            "prop_lift_2"
           ],
-          "source": "ArduPlane quadplane (Q_ENABLE): output 6 drives lift motor 6 (SERVO6_FUNCTION 38). The ESC end points come with the maker part: the lift motors and ESCs are sized values.",
+          "pwm_min_us": 1000,
+          "pwm_max_us": 2000,
+          "source": "ArduPlane quadplane (Q_ENABLE): output 6 drives lift motor 2 (SERVO6_FUNCTION 34). ESC end points 1000 to 2000 us: ArduPilot defaults Q_M_PWM_MIN and Q_M_PWM_MAX (the lift ESCs are sized values).",
           "placeholder": true
         },
         {
           "channel": 7,
-          "function": "motor7",
+          "function": "motor3",
           "targets": [
-            "prop_lift_7"
+            "prop_lift_3"
           ],
-          "source": "ArduPlane quadplane (Q_ENABLE): output 7 drives lift motor 7 (SERVO7_FUNCTION 39). The ESC end points come with the maker part: the lift motors and ESCs are sized values.",
+          "pwm_min_us": 1000,
+          "pwm_max_us": 2000,
+          "source": "ArduPlane quadplane (Q_ENABLE): output 7 drives lift motor 3 (SERVO7_FUNCTION 35). ESC end points 1000 to 2000 us: ArduPilot defaults Q_M_PWM_MIN and Q_M_PWM_MAX (the lift ESCs are sized values).",
           "placeholder": true
         },
         {
           "channel": 8,
-          "function": "motor8",
+          "function": "motor4",
           "targets": [
-            "prop_lift_8"
+            "prop_lift_4"
           ],
-          "source": "ArduPlane quadplane (Q_ENABLE): output 8 drives lift motor 8 (SERVO8_FUNCTION 40). The ESC end points come with the maker part: the lift motors and ESCs are sized values.",
+          "pwm_min_us": 1000,
+          "pwm_max_us": 2000,
+          "source": "ArduPlane quadplane (Q_ENABLE): output 8 drives lift motor 4 (SERVO8_FUNCTION 36). ESC end points 1000 to 2000 us: ArduPilot defaults Q_M_PWM_MIN and Q_M_PWM_MAX (the lift ESCs are sized values).",
           "placeholder": true
         }
       ],
       "notes": [
-        "Quadplane H4: outputs 1 to 4 are the Currawong surfaces and throttle (copied). Lift motors 5 to 8 on the outputs of the same number. Frame class and motor order: see the warnings of the lift propulsion system."
+        "Quadplane H4: outputs 1 to 4 are the Currawong surfaces and throttle (copied). Lift motors 1 to 4 on the outputs 5 to 8. Frame class and motor order: see the warnings of the lift propulsion system."
       ]
     }
   }

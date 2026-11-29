@@ -3,19 +3,23 @@
   "name": "Propulsion",
   "description": "Rosella propulsion: the Currawong nose propeller (cruise) and the sized lift rotors",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.1",
     "instance": "propulsion",
     "datasets": [
       {
         "role": "other",
         "ref": "asset:sha256:68380cd2ec12d1dcf8a16891cd6f2d663f3dec4a752efdedaa2fe0844a9724db"
+      },
+      {
+        "role": "propulsion",
+        "ref": "asset:sha256:e46d3ff617a422add710c98fd84655f657829181838413749e3aa6e4401d2e29"
       }
     ],
     "propulsion_system": {
       "system_id": "rosella_lift",
       "basis": "sizing estimate",
       "p_max": {
-        "value": 1423.1159550614398,
+        "value": 1468.4714818508808,
         "units": "W"
       },
       "diameter": {
@@ -42,6 +46,10 @@
           "value": 1.1,
           "units": "A"
         },
+        "r_tot": {
+          "value": 0.10881617760526588,
+          "units": "ohm"
+        },
         "mass": {
           "value": 0.3,
           "units": "kg"
@@ -53,19 +61,27 @@
       },
       "esc": {
         "model": "T-Motor V80A 14S",
+        "pwm_low": {
+          "value": 0.001,
+          "units": "s"
+        },
+        "pwm_high": {
+          "value": 0.002,
+          "units": "s"
+        },
         "imax_continuous": {
           "value": 40.0,
           "units": "A"
         },
         "vmax": {
-          "value": 50.400000000000006,
+          "value": 60.0,
           "units": "V"
         }
       },
       "battery": {
         "model": "sized pack (not a maker part)",
         "cells_s": 12,
-        "cells_p": 1,
+        "cells_p": 2,
         "capacity": {
           "value": 32400.0,
           "units": "A * s"
@@ -84,13 +100,17 @@
         "Propeller inertia: a rod of the propeller mass and length D (stand-in).",
         "Blade count 2: from the Proptimiser design MAD_FLUXER_22x6_6_jung.",
         "Each lift rotor tilts about its radial axis (CG to hub) by the cant. The tilt sign follows the spin, so the tilts cancel in hover. the sizing gives the cant size only.",
-        "H4: motors 5 to 8 follow the ArduPilot Quad X order (front right, rear left, front left, rear right).",
+        "H4: motors 1 to 4 follow the ArduPilot Quad X order (front right, rear left, front left, rear right).",
         "Motor imax_continuous is the largest motor current of the sizing (54.0 A at full throttle), not a maker rating.",
-        "ESC imax_continuous is the maker continuous rating. The sizing needs 64.8 A at full throttle (peak factor times the motor current). The maker peak rating is 80 A."
+        "ESC imax_continuous is the maker continuous rating. The sizing needs 64.8 A at full throttle (peak factor times the motor current). The maker peak rating is 80 A.",
+        "P_max 1468 W is the shaft power of the static chain at ESC command 1 (motor current 55.0 A, battery current 52.2 A, bus 42.8 V). The sizing peak is 1423 W. The throttle map is the chain model, not a bench measurement.",
+        "Throttle map placeholders until bench data: duty_max 0.95 (the ESC command 1 gives this duty, model file esc.duty_max), R_pack 30.0 mohm (12 cells in series, 2 strings, cell resistance model file battery.cell_resistance_mohm), and I_cap 55.0 A (the motor peak current: I0 + q_cap Kv, maker rating). The motor current stays at I_cap above that point.",
+        "Motor r_tot 0.1088 ohm = motor resistance 0.080 + ESC resistance (model file esc.re_ohm, stand-in) + the mean lead resistance of the front and rear runs (sizing). The motor is first order (kappa 1, no friction torque).",
+        "ESC end points 1000 to 2000 us: the ArduPilot QuadPlane defaults (Q_M_PWM_MIN, Q_M_PWM_MAX). They change when the maker ESC is calibrated."
       ],
       "source": {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+        "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
         "role": "Rosella model file and sizing result H4_12S"
       },
       "placeholder": true
@@ -98,7 +118,7 @@
     "sources": [
       {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+        "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
         "role": "Rosella model file and sizing result H4_12S"
       }
     ]

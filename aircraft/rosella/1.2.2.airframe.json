@@ -2,7 +2,7 @@
   "wbs_no": "1.2.2",
   "name": "Airframe",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.1",
     "instance": "airframe",
     "ground_contacts": [
       {
@@ -60,7 +60,7 @@
     "sources": [
       {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+        "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
         "role": "Rosella model file and sizing result H4_12S"
       }
     ]
@@ -70,7 +70,7 @@
       "name": "Lift boom left",
       "description": "Lift boom, left side: a carbon tube clamped to the wing, a rotor at each end",
       "muas": {
-        "ext_version": "0.6.0",
+        "ext_version": "0.6.1",
         "instance": "boom_left",
         "fidelity": "L1",
         "visual": [
@@ -147,7 +147,7 @@
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+            "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]
@@ -157,7 +157,7 @@
       "name": "Lift boom right",
       "description": "Lift boom, right side: a carbon tube clamped to the wing, a rotor at each end",
       "muas": {
-        "ext_version": "0.6.0",
+        "ext_version": "0.6.1",
         "instance": "boom_right",
         "fidelity": "L1",
         "visual": [
@@ -234,7 +234,7 @@
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+            "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]

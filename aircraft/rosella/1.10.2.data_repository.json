@@ -2,17 +2,77 @@
   "wbs_no": "1.10.2",
   "name": "DataRepository",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.1",
     "instance": "data_repository",
     "assets": [
       {
-        "id": "asset:sha256:008270de9a264578479d3c6f84bcd3c2bfcc8abadc4f1ca6cbc176aa2fa199a0",
+        "id": "asset:sha256:6d1c0ba65bd4185bd2ca4467315325c2d52a442099b200cad567bfb7b8eb192c",
+        "kind": "file",
+        "name": "AeroSandbox.Currawong_V1.state.json",
+        "role": "Proptimiser state file of Currawong_V1",
+        "tool": "AeroSandbox",
+        "media_type": "application/json",
+        "size": 3365,
+        "locations": [
+          {
+            "repo": "work/aerosandbox/rosella/proptimiser/propellers/Currawong_V1.state.json"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "asset:sha256:e0c7d4353b7b6c5af75f9b254c5c6dcb203cd94f5ec50f8d0cf627fc85ca0339",
+        "kind": "file",
+        "name": "AeroSandbox.Currawong_V1.yaml",
+        "role": "Proptimiser design file of Currawong_V1",
+        "tool": "AeroSandbox",
+        "media_type": "application/octet-stream",
+        "size": 3353,
+        "locations": [
+          {
+            "repo": "work/aerosandbox/rosella/proptimiser/designs/Currawong_V1.yaml"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "asset:sha256:00f942535debf2cf53c6057041aa4390c4387d304a6af16ae5d7499aab506137",
+        "kind": "file",
+        "name": "AeroSandbox.MAD_FLUXER_22x6_6_jung.state.json",
+        "role": "Proptimiser state file of MAD_FLUXER_22x6_6_jung",
+        "tool": "AeroSandbox",
+        "media_type": "application/json",
+        "size": 3681,
+        "locations": [
+          {
+            "repo": "work/aerosandbox/rosella/proptimiser/propellers/MAD_FLUXER_22x6_6_jung.state.json"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "asset:sha256:91a5e66fc99c6e59934c1db931f5a4da24d42321a950022b6dd2df6e7306a69e",
+        "kind": "file",
+        "name": "AeroSandbox.MAD_FLUXER_22x6_6_jung.yaml",
+        "role": "Proptimiser design file of MAD_FLUXER_22x6_6_jung",
+        "tool": "AeroSandbox",
+        "media_type": "application/octet-stream",
+        "size": 3781,
+        "locations": [
+          {
+            "repo": "work/aerosandbox/rosella/proptimiser/designs/MAD_FLUXER_22x6_6_jung.yaml"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "asset:sha256:f8749418cf0a7e6d529a98e77f77f5a5e0910d55c5cc69f02e543a2729c98c0d",
         "kind": "file",
         "name": "AeroSandbox.results.json",
         "role": "AeroSandbox jobs: stability derivatives, AeroBuildup polar and cruise trim",
         "tool": "AeroSandbox",
         "media_type": "application/json",
-        "size": 5959,
+        "size": 5113,
         "locations": [
           {
             "repo": "work/aerosandbox/rosella/asb/results.json"
@@ -21,13 +81,13 @@
         "derived_from": []
       },
       {
-        "id": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+        "id": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
         "kind": "file",
         "name": "AeroSandbox.rosella.json",
         "role": "Rosella model file and sizing result H4_12S",
         "tool": "AeroSandbox",
         "media_type": "application/json",
-        "size": 55443,
+        "size": 55818,
         "locations": [
           {
             "repo": "aeroplan/aerosandbox/settings/rosella.json"
@@ -36,28 +96,28 @@
         "derived_from": []
       },
       {
-        "id": "asset:sha256:796759ac53c1bf90f01ba56833980b6bbb66610a341a54cf8d04deffb3302f40",
+        "id": "asset:sha256:f2f85a81f63c572d30c007c268a9ba8445af2eb23db1d064a7c33a9bfc69ae6e",
         "kind": "dataset",
         "name": "aero.rosella",
         "role": "aero model (DAVE-ML in ADH form)",
         "tool": "AeroSandbox",
         "media_type": "application/json",
-        "size": 18621,
+        "size": 18620,
         "locations": [
           {
             "repo": "aircraft/rosella/datasets/aero.rosella.json"
           }
         ],
         "derived_from": [
-          "asset:sha256:008270de9a264578479d3c6f84bcd3c2bfcc8abadc4f1ca6cbc176aa2fa199a0"
+          "asset:sha256:f8749418cf0a7e6d529a98e77f77f5a5e0910d55c5cc69f02e543a2729c98c0d"
         ],
-        "built_against": "rosella@0.1.16",
+        "built_against": "rosella@0.1.23",
         "dataset": {
           "form": "daveml-adh",
           "model_description": {
             "generation_tool": "AeroSandbox + AeroPlan aero build-up",
             "model_name": "rosella aero build-up",
-            "description": "AeroSandbox combined stability job (2026-11-27), model file sha256 a0ce7b226b6f"
+            "description": "AeroSandbox combined stability job (2026-11-30), model file sha256 f55671a07b51"
           },
           "fidelity": "L1",
           "mrp": {
@@ -98,7 +158,7 @@
             "source": "estimate",
             "placeholder": true,
             "notes": [
-              "Roll-up of the 44 point masses of the H4_12S sizing result (mass_model.rollup). The sizing owns the mass model until a SpecSheet exists (ADR 0022).",
+              "Roll-up of the 44 point masses of the H4_12S sizing result (mass_model.rollup).",
               "Own inertia added for tail_boom, fuselage, battery and the two lift booms (the rules of model.QuadplaneModel). Every other item is a point mass.",
               "The sizing result gives Ixx 3.2341, Iyy 4.1351, Izz 7.3382 kg m^2. Its Ixx is about y = 0 and z = 0, not about the CG height. This roll-up is about the CG.",
               "The sizing CG x is -0.138996 m (FRD: the static margin target ahead of the neutral point)."
@@ -131,7 +191,7 @@
           }
         ],
         "derived_from": [],
-        "built_against": "rosella@0.1.16",
+        "built_against": "rosella@0.1.23",
         "dataset": {
           "form": "tables",
           "model_description": {
@@ -150,6 +210,40 @@
         "note": "Copy of the dataset of aircraft/currawong (Currawong nose propeller)."
       },
       {
+        "id": "asset:sha256:e46d3ff617a422add710c98fd84655f657829181838413749e3aa6e4401d2e29",
+        "kind": "dataset",
+        "name": "propulsion.rosella_lift",
+        "role": "Ct/Cp table and throttle map",
+        "tool": "AeroSandbox",
+        "media_type": "application/json",
+        "size": 1096,
+        "locations": [
+          {
+            "repo": "aircraft/rosella/datasets/propulsion.rosella_lift.json"
+          }
+        ],
+        "derived_from": [
+          "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6"
+        ],
+        "built_against": "rosella@0.1.23",
+        "dataset": {
+          "form": "tables",
+          "model_description": {
+            "generation_tool": "AeroPlan AeroSandbox spoke (lift_ctcp, lift_throttle_map)",
+            "model_name": "rosella_lift",
+            "description": "Ct/Cp table from the BEMT samples of the scaled lift blade, and a throttle map from the static electric chain (design phase: no bench data)"
+          },
+          "fidelity": "L1",
+          "units_system": "SI",
+          "placeholder": true,
+          "notes": [
+            "prop_ctcp: the BEMT samples at the table scale nearest to 1.1818.",
+            "throttle_map: duty = ESC command x duty_max, pack voltage with the sag of R_pack, motor current capped at I_cap, first-order motor, static blade point (lift_throttle_map). duty_max, R_pack and I_cap are placeholders. A model value, not a measurement."
+          ]
+        },
+        "dataset_role": "propulsion"
+      },
+      {
         "id": "asset:sha256:68380cd2ec12d1dcf8a16891cd6f2d663f3dec4a752efdedaa2fe0844a9724db",
         "kind": "dataset",
         "name": "propulsion.rosella_lift_bemt",
@@ -163,9 +257,9 @@
           }
         ],
         "derived_from": [
-          "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944"
+          "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6"
         ],
-        "built_against": "rosella@0.1.16",
+        "built_against": "rosella@0.1.23",
         "dataset": {
           "form": "tables",
           "model_description": {
@@ -178,10 +272,48 @@
           "placeholder": true,
           "notes": [
             "Sea-level density 1.225 kg/m3. CT = T/(rho n^2 D^4), CP = Q omega/(rho n^3 D^5), n in rev/s, D = 2 R_ref scale. A scaled copy of a measured blade: a model value, not a measurement.",
-            "Not the Aerolink propulsion table (no throttle map): the dataset role is other."
+            "Not the Aerolink propulsion table (no throttle map): the dataset role is other. The role propulsion dataset of this node derives from it."
           ]
         },
         "dataset_role": "other"
+      },
+      {
+        "id": "asset:sha256:589c896a98832d62ff97cdfce1096c8a01875fdfe715faad509ebe1603d63e10",
+        "kind": "file",
+        "name": "visual.propeller_cruise_rotor",
+        "role": "rotor mesh of Currawong_V1 (blades and hub)",
+        "tool": "AeroSandbox",
+        "media_type": "application/octet-stream",
+        "size": 117484,
+        "locations": [
+          {
+            "repo": "work/aerosandbox/rosella/visual/propeller_cruise_rotor.stl"
+          }
+        ],
+        "derived_from": [
+          "asset:sha256:6d1c0ba65bd4185bd2ca4467315325c2d52a442099b200cad567bfb7b8eb192c",
+          "asset:sha256:e0c7d4353b7b6c5af75f9b254c5c6dcb203cd94f5ec50f8d0cf627fc85ca0339"
+        ],
+        "note": "Triangles of the Proptimiser blade solid (OpenCascade, linear deflection 1.0 mm, angular deflection 0.5 rad), 2 blades copied about the thrust axis, and the hub, times the scale 1.0000. Spin cw (the design turns cw). A view mesh."
+      },
+      {
+        "id": "asset:sha256:c6228c49ff153861c1cf281d240a3ab79b42b860218740cba5c207a440d9be7e",
+        "kind": "file",
+        "name": "visual.rosella_lift_rotor",
+        "role": "rotor mesh of MAD_FLUXER_22x6_6_jung (blades and hub)",
+        "tool": "AeroSandbox",
+        "media_type": "application/octet-stream",
+        "size": 117684,
+        "locations": [
+          {
+            "repo": "work/aerosandbox/rosella/visual/rosella_lift_rotor.stl"
+          }
+        ],
+        "derived_from": [
+          "asset:sha256:00f942535debf2cf53c6057041aa4390c4387d304a6af16ae5d7499aab506137",
+          "asset:sha256:91a5e66fc99c6e59934c1db931f5a4da24d42321a950022b6dd2df6e7306a69e"
+        ],
+        "note": "Triangles of the Proptimiser blade solid (OpenCascade, linear deflection 1.0 mm, angular deflection 0.5 rad), 2 blades copied about the thrust axis, and the hub, times the scale 1.1818. Spin cw (the design turns cw). A view mesh."
       }
     ]
   }

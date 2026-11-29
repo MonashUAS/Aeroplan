@@ -9,7 +9,7 @@
     }
   },
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.1",
     "instance": "rosella_airvehicle",
     "mass_properties": {
       "mass": {
@@ -40,7 +40,7 @@
       "source": "estimate",
       "placeholder": true,
       "notes": [
-        "Roll-up of the 44 point masses of the H4_12S sizing result (mass_model.rollup). The sizing owns the mass model until a SpecSheet exists (ADR 0022).",
+        "Roll-up of the 44 point masses of the H4_12S sizing result (mass_model.rollup).",
         "Own inertia added for tail_boom, fuselage, battery and the two lift booms (the rules of model.QuadplaneModel). Every other item is a point mass.",
         "The sizing result gives Ixx 3.2341, Iyy 4.1351, Izz 7.3382 kg m^2. Its Ixx is about y = 0 and z = 0, not about the CG height. This roll-up is about the CG.",
         "The sizing CG x is -0.138996 m (FRD: the static margin target ahead of the neutral point)."
@@ -101,7 +101,7 @@
     "datasets": [
       {
         "role": "aero",
-        "ref": "asset:sha256:796759ac53c1bf90f01ba56833980b6bbb66610a341a54cf8d04deffb3302f40"
+        "ref": "asset:sha256:f2f85a81f63c572d30c007c268a9ba8445af2eb23db1d064a7c33a9bfc69ae6e"
       }
     ],
     "aero_settings": {
@@ -907,12 +907,12 @@
     "sources": [
       {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+        "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
         "role": "Rosella model file and sizing result H4_12S"
       },
       {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:008270de9a264578479d3c6f84bcd3c2bfcc8abadc4f1ca6cbc176aa2fa199a0",
+        "asset": "asset:sha256:f8749418cf0a7e6d529a98e77f77f5a5e0910d55c5cc69f02e543a2729c98c0d",
         "role": "AeroSandbox jobs: stability derivatives, AeroBuildup polar and cruise trim"
       }
     ]
