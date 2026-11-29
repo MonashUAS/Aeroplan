@@ -397,6 +397,13 @@ def test_the_quadplane_view_draws_the_control_surfaces_with_their_hinges(quadpla
     got = parts.part_meshes(doc, REPO_ROOT).parts
     for name in ("aileron_l", "aileron_r", "elevator", "rudder"):
         assert len(got[name].tri) > 0 and got[name].hinge is not None, name
+    for name in ("wing", "htail"):                   # a mirrored surface has both halves in the package view too
+        y = got[name].tri[..., 1]
+        assert y.min() == pytest.approx(-y.max(), rel=1e-9) and y.max() > 0, name
+    from aeroplan.visual import signed_volume
+
+    inward = [n for n, p in got.items() if signed_volume(p.tri) <= 0.0]
+    assert not inward, f"parts with inward normals (glTF draws them dark): {inward}"
 
 
 def test_the_lift_system_has_the_tables_and_end_points_that_aerolink_reads(quadplane):

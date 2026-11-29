@@ -248,7 +248,9 @@ def _planform_part(item: Dict[str, Any], out: PartSet, cuts: Optional[list] = No
     rudder = out.parts.get("rudder")
     if cuts is not None and item["muas"]["lifting_surface"]["kind"] != "FIN":
         return _both_halves(item, _cut_surface(item, cuts, detail) if cuts else surface_mesh(item, detail=detail))
-    if item["muas"]["lifting_surface"]["kind"] != "FIN" or rudder is None or rudder.hinge is None:
+    if item["muas"]["lifting_surface"]["kind"] != "FIN":
+        return _both_halves(item, surface_mesh(item, detail=detail))   # surface_mesh gives the right half only
+    if rudder is None or rudder.hinge is None:
         return surface_mesh(item, detail=detail)
     wing = planform_wing(planform_of(item))
     h0, h1 = (np.array(p) for p in rudder.hinge)

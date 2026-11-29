@@ -227,7 +227,12 @@ def mirror_y(tri: np.ndarray) -> np.ndarray:
 
 
 def _loft(rings: np.ndarray) -> np.ndarray:
-    """Triangles of a closed solid through rings (stations, points, 3), with flat end caps."""
+    """Triangles of a closed solid through rings (stations, points, 3), with flat end caps. The normals point out.
+
+    Design decision (2026-11-30): the winding of the loft follows the ring direction and the station order of the caller.
+    The tube rings gave outward normals, the wing and body rings gave inward normals (a negative signed volume), so a
+    glTF viewer drew the wing, the tails and the fuselage dark. The loft now reverses every triangle when the signed
+    volume is negative. The caller does not need to know the direction of its rings."""
     n_st, n_pt = rings.shape[:2]
     tri = []
     for i in range(n_st - 1):
@@ -240,7 +245,14 @@ def _loft(rings: np.ndarray) -> np.ndarray:
         for j in range(n_pt):
             a, b = ring[j], ring[(j + 1) % n_pt]
             tri.append((c, b, a) if flip else (c, a, b))
-    return np.array(tri)
+    tri = np.array(tri)
+    return tri[:, ::-1] if signed_volume(tri) < 0.0 else tri
+
+
+def signed_volume(tri: np.ndarray) -> float:
+    """The signed volume (m^3) of a closed triangle mesh (T, 3, 3): positive when the normals point out."""
+    t = np.asarray(tri, float)
+    return float(np.einsum("ij,ij->i", t[:, 0], np.cross(t[:, 1], t[:, 2])).sum() / 6.0)
 
 
 def tube(p0: np.ndarray, p1: np.ndarray, radius: float, sides: int = 16) -> np.ndarray:
