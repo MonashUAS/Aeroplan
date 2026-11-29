@@ -948,6 +948,41 @@ def _lift_table(ctx: Context, st: Dict[str, Any]):
     return {"lift_bemt": {"columns": cols, "units": units}}, path
 
 
+def _rotor_mesh(ctx: Context, design: str, source_aircraft: str, scale: float, system: str):
+    """(SourceRef of the rotor mesh, RotorMesh) of a Proptimiser design, or (None, why) when the mesh cannot be made.
+
+    Design decision: the mesh is the Proptimiser Creo solid (blade and hub, aerosandbox/blade.py), written as one binary STL to
+    work/aerosandbox/<aircraft>/visual/<system>_rotor.stl. It is a file asset named `visual.<system>_rotor`. It derives from the
+    design file and the state file of the design (their sha256 are the asset IDs). A part that names it gets the generator
+    `blade` (aeroplan.parts). A rotor that stays a disc is an error path: the caller says so in `changes`."""
+    import yaml
+
+    from aeroplan.visual import write_stl
+
+    from . import blade
+
+    try:
+        home = component.proptimiser_home(ctx.aircraft, [(design, source_aircraft)])
+        files = [home / "designs" / f"{design}.yaml", home / "propellers" / f"{design}.state.json"]
+        n = int((yaml.safe_load(files[0].read_text(encoding="utf-8")).get("blade") or {}).get("N", 2))
+        mesh = blade.rotor_mesh(home, design, scale, n)
+    except (RuntimeError, OSError, ValueError, KeyError) as err:
+        return None, str(err)
+    data = write_stl(mesh.tri, f"AeroPlan rotor mesh {design} scale {scale:.4f} {n} blades spin cw, m")
+    path = ctx.work / "visual" / f"{system}_rotor.stl"
+    if not path.is_file() or path.read_bytes() != data:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    kinds = ("Proptimiser design file", "Proptimiser state file")
+    ids = [ctx.source_ref(f, f"{k} of {design}")["asset"] for f, k in zip(files, kinds)]
+    aid = assets.register_file(ctx.acft.doc, path, ctx.root, tool=NAME, role=f"rotor mesh of {design} (blades and hub)",
+                               derived_from=ids, name=f"visual.{system}_rotor",
+                               note=f"Triangles of the Proptimiser blade solid (OpenCascade, linear deflection {mesh.linear_mm} mm, "
+                                    f"angular deflection {mesh.angular_rad} rad), {n} blades copied about the thrust axis, and the "
+                                    f"hub, times the scale {scale:.4f}. Spin cw (the design turns {mesh.design_spin}). A view mesh.")
+    return {"tool": NAME, "asset": aid, "role": "rotor mesh (blades and hub)"}, mesh
+
+
 def _blade_count(ctx: Context, st: Dict[str, Any]) -> int:
     """N of the Proptimiser design file in work/<aircraft>/proptimiser/designs/, else 2 (the Redback FLUXER blade)."""
     import yaml
@@ -1289,6 +1324,19 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
                                "radius_m": 0.5 * cm["propeller"]["diameter"]["value"],
                                "thickness_m": DISC_THICKNESS_M, "alpha": DISC_ALPHA},
                      "source": "Demo disc of the cruise propeller diameter (no CAD).", "placeholder": True}]
+    cruise_design = str(mf.v("cruise_rotor", "design"))
+    cruise_ref, cruise_mesh = _rotor_mesh(ctx, cruise_design, str(mf.v("cruise_rotor", "design_aircraft")), 1.0, "propeller_cruise")
+    if cruise_ref is None:
+        changes.append(f"cruise propeller stays a disc (no rotor mesh): {cruise_mesh}")
+    else:
+        d_mesh, d_pkg = 2.0 * cruise_mesh.tip_radius_m, float(cm["propeller"]["diameter"]["value"])
+        cm["visual"] = [{"part": "propeller_cruise", "generator": "blade", "material": "rotor", "mesh": cruise_ref,
+                         "shape": {"centre": hub, "axis": list(cm["propeller"]["thrust_axis"]), "spin": cm["propeller"]["spin"]},
+                         "source": f"Proptimiser {cruise_design} (scale 1, {cruise_mesh.n_blades} blades and hub). The blade "
+                                   f"solid has the tip diameter {d_mesh:.4f} m, the propeller diameter of the package is {d_pkg:.4f} m.",
+                         "placeholder": True}]
+        changes.append(f"cruise propeller mesh {cruise_design}: {len(cruise_mesh.tri)} triangles, tip diameter {d_mesh:.4f} m "
+                       f"(package diameter {d_pkg:.4f} m)")
     prop_node.clear()
     prop_node.update(cruise)
     bref = assets.item_dataset(base_cruise, "propulsion")
@@ -1301,6 +1349,13 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
         assets.set_item_dataset(prop_node, "propulsion", aid)
     rotors = _rotors(rep, st)
     D = 2.0 * rep["R_m"]
+    lift_ref, lift_mesh = _rotor_mesh(ctx, st["proptimiser_design"], str(mf.v("rotor", "design_aircraft")), float(d["scale"]),
+                                      LIFT_SYSTEM)
+    if lift_ref is None:
+        changes.append(f"lift rotors stay discs (no rotor mesh): {lift_mesh}")
+    else:
+        changes.append(f"lift rotor mesh {st['proptimiser_design']}: {len(lift_mesh.tri)} triangles, tip diameter "
+                       f"{2.0 * lift_mesh.tip_radius_m:.4f} m (rotor diameter {D:.4f} m)")
     for r in rotors:
         item = {"name": f"Lift rotor {r['motor']}",
                 "description": f"Lift rotor, ArduPilot motor {r['motor']}, {r['position'].replace('_', ' ')}"
@@ -1314,6 +1369,11 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
                                   "alpha": DISC_ALPHA},
                         "source": "Demo rotor disc of the sized diameter (no CAD). Turns about the thrust axis through the hub.",
                         "placeholder": True}]
+        if lift_ref is not None:
+            m["visual"] = [{"part": f"rotor_{r['motor']}", "generator": "blade", "material": "rotor", "mesh": lift_ref,
+                            "shape": {"centre": r["hub"], "axis": r["axis"], "spin": r["spin"]},
+                            "source": f"Proptimiser {st['proptimiser_design']} scaled to {D:.4f} m, {lift_mesh.n_blades} blades "
+                                      "and hub. Turns about the thrust axis through the hub.", "placeholder": True}]
         set_sources(item, NAME, [ref])
         adh_doc.put_subcomponent(prop_node, item)
     changes.append(f"rotors: cruise prop + {len(rotors)} lift ({cfg}), D {D:.4f} m ({1000 * D:.1f} mm), motors "

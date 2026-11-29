@@ -30,7 +30,7 @@ ADH means the vendored Boeing ADH, commit `96179ca`, with the patches in `patche
 | `aero_settings` | Nothing | The settings of the aero model build, for example the stall values. |
 | `lifting_surface` | `airframe_geometry.LiftingSurface` holds the shape (edge splines and airfoils). MUAS stores the shape there only. | The section frame of the tools (position, rx, ry in rad), the tool name and role of the surface, the foil names, the symmetry and the structural mass. |
 | `point_masses` | Nothing | The point masses of the mass model. |
-| `visual` | `airframe_geometry.Mesh` holds mesh points in the document | The view parts: a reference to a CAD mesh asset, the transform and the material. Large meshes stay out of the source tree. |
+| `visual` | `airframe_geometry.Mesh` holds mesh points in the document | The view parts: a reference to a CAD mesh asset, the transform and the material. Large meshes stay out of the source tree. The generator `blade` (a rotor) names its STL asset in `mesh` and gives `shape` (hub, thrust axis, spin). |
 | `skin` | Nothing | A reference to the CAD skin of a body (the input of the body fit). |
 | `tube` | `airframe_geometry.Body` holds the shape of the tube. MUAS stores the shape there. | The inputs of a tube body (radius, wall, ends), its material and source. ADH has no material model. |
 | `propulsion_system` | `propulsion.Propulsion` and `PropulsionCycle` model a gas turbine cycle | The electric propulsion: motor, ESC, battery and the propulsion tables. |

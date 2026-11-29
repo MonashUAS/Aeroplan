@@ -70,9 +70,10 @@ class VisualPart(MuasModel):
 
     part: str = Field(min_length=1, description="Part name, for example 'aileron_l'")
     mesh: Optional[SourceRef] = Field(None, description="The CAD mesh, when the part comes from CAD")
-    generator: Optional[Literal["planform", "tube", "box", "cylinder", "disc", "body"]] = Field(
+    generator: Optional[Literal["planform", "tube", "box", "cylinder", "disc", "body", "blade"]] = Field(
         None, description="How a tool makes the mesh when no CAD mesh exists. planform, tube (boom), body: from the ADH "
-        "items (body: the lofted ADH `geometry.body` of the same item). box, tube, cylinder, disc with `shape`: demo shapes from numbers (no CAD)")
+        "items (body: the lofted ADH `geometry.body` of the same item). box, tube, cylinder, disc with `shape`: demo shapes from numbers (no CAD). "
+        "blade: a rotor mesh (a Proptimiser blade and hub, STL file asset in `mesh`, made with spin cw) placed with `shape`")
     units: str = Field("m", description="Units of the CAD mesh")
     transform: Optional[Transform] = None
     hinge: Optional[List[List[float]]] = Field(None, description="Two points of the hinge axis, design frame, m")
@@ -81,23 +82,28 @@ class VisualPart(MuasModel):
     shape: Optional[Dict[str, Any]] = Field(
         None, description="The numbers of a demo shape, design frame, metres. box: centre [x, y, z], size [lx, ly, lz]. "
         "tube: p0, p1, radius_m. cylinder: centre, axis (unit vector), length_m, radius_m. disc: centre, axis, "
-        "radius_m, thickness_m, alpha (0 to 1: the view draws it semi-transparent)")
+        "radius_m, thickness_m, alpha (0 to 1: the view draws it semi-transparent). "
+        "blade: centre (the hub), axis (unit thrust axis), spin (cw or ccw, as muas.propeller.spin)")
     material: Optional[str] = None
     source: str = Field(min_length=1)
     placeholder: bool = False
 
     @model_validator(mode="after")
     def _one_shape(self):
-        if (self.mesh is None) == (self.generator is None):
+        if self.generator == "blade":
+            if self.mesh is None:
+                raise ValueError(f"visual part {self.part}: the blade generator needs a `mesh` (the rotor STL asset)")
+        elif (self.mesh is None) == (self.generator is None):
             raise ValueError(f"visual part {self.part}: give a CAD mesh or a generator, not both and not neither")
         if self.hinge is not None and (len(self.hinge) != 2 or any(len(p) != 3 for p in self.hinge)):
             raise ValueError(f"visual part {self.part}: hinge must be two points of three numbers")
         need = {"box": {"centre", "size"}, "tube": {"p0", "p1", "radius_m"},
                 "cylinder": {"centre", "axis", "length_m", "radius_m"},
-                "disc": {"centre", "axis", "radius_m", "thickness_m"}}
+                "disc": {"centre", "axis", "radius_m", "thickness_m"},
+                "blade": {"centre", "axis", "spin"}}
         if self.shape is not None:
             if self.generator not in need:
-                raise ValueError(f"visual part {self.part}: `shape` needs the generator box, tube, cylinder or disc")
+                raise ValueError(f"visual part {self.part}: `shape` needs the generator box, tube, cylinder, disc or blade")
             keys = set(self.shape) - ({"alpha"} if self.generator == "disc" else set())
             if keys != need[self.generator]:
                 raise ValueError(f"visual part {self.part}: the {self.generator} shape needs exactly "
@@ -105,6 +111,8 @@ class VisualPart(MuasModel):
             for k in ("centre", "size", "axis", "p0", "p1"):
                 if k in self.shape and (not isinstance(self.shape[k], list) or len(self.shape[k]) != 3):
                     raise ValueError(f"visual part {self.part}: shape.{k} must be three numbers")
+            if self.generator == "blade" and self.shape["spin"] not in ("cw", "ccw"):
+                raise ValueError(f"visual part {self.part}: shape.spin must be cw or ccw")
         elif self.generator in need and not (self.generator == "tube" and self.tube is not None):
             raise ValueError(f"visual part {self.part}: the {self.generator} generator needs `shape`")
         return self

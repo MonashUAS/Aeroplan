@@ -10,6 +10,12 @@ For each entry:
   - generator "body": the lofted ADH `geometry.body` of the item (a fuselage with no CAD, for example the Rosella fuselage).
   - generators box, tube, cylinder, disc with `shape`: demo shapes from numbers (the body, arms, motors and rotor
     discs of a multirotor). No CAD. A disc part carries `alpha` in its node extras (semi-transparent view).
+  - generator "blade" with `mesh` and `shape` (centre, axis, spin): a rotor, the blades and the hub of a Proptimiser design.
+    The mesh is an STL file asset that the AeroSandbox spoke made (aeroplan.aerosandbox.blade). It is in the CAD frame of
+    Proptimiser (spin axis and thrust axis +Z, hub at the origin, metres) and has the spin cw. The part mirrors it in x
+    for a ccw rotor, turns +Z onto `axis` and moves it to `centre`. It is opaque. The mesh is not a CAD part of the
+    aircraft, so `generated_only` reads it too. When the file is not on this machine, the part is a disc of the
+    propeller diameter and the note says so.
 
 Fallback when a CAD mesh is missing: an item with a planform gets its full lifting surface, an item with an ADH body
 gets the lofted body. The note says so. A part with no fallback is left out.
@@ -26,6 +32,9 @@ from . import adh_doc, assets
 from .geometry import body_mesh, foils_of, has_planform, planform_of, planform_wing, surface_mesh
 from .frame import planform_le_x
 from .visual import COARSE, PIVOT, Detail, _wing_to_design, box, cylinder, disc, lifting_surface, mirror_y, read_stl, to_design, tube
+
+#: The thickness of the disc that stands in for a rotor mesh that is not on this machine (a view value, not aircraft data).
+BLADE_FALLBACK_THICKNESS_M = 0.004
 
 
 @dataclass
@@ -96,6 +105,13 @@ def part_meshes(doc: Dict[str, Any], root: Path, generated_only: bool = False, d
     generated = []
     for item, v in entries:
         inst = item["muas"]["instance"]
+        if v.get("generator") == "blade":
+            tri, note = _blade_part(doc, item, v, root)
+            if note:
+                out.notes.append(f"{v['part']}: {note}")
+            out.parts[v["part"]] = Part(v["part"], inst, tri, None, v.get("material"), v["source"] if not note else note,
+                                        bool(v.get("placeholder", False)) or bool(note))
+            continue
         if "mesh" in v:
             tri = None if generated_only else _cad(doc, v, root)
             if tri is not None:
@@ -243,6 +259,37 @@ def _planform_part(item: Dict[str, Any], out: PartSet, cuts: Optional[list] = No
         return min(1.0, (le_x - hx) / chord)      # x falls from the leading edge to the trailing edge
 
     return surface_mesh(item, cut, detail)
+
+
+def place_blade(tri: np.ndarray, centre, axis, spin: str) -> np.ndarray:
+    """A rotor mesh (CAD frame, +Z the thrust axis, spin cw) placed in the design frame: mirrored in x for `spin` ccw (the
+    vertex order flips, so the normals stay out), +Z turned onto the unit vector `axis`, moved to `centre`."""
+    tri = np.asarray(tri, float)
+    if spin == "ccw":
+        tri = (tri * np.array([-1.0, 1.0, 1.0]))[:, ::-1, :]
+    elif spin != "cw":
+        raise ValueError(f"spin {spin!r} is not cw or ccw")
+    a = np.asarray(axis, float)
+    a = a / np.linalg.norm(a)
+    z = np.array([0.0, 0.0, 1.0])
+    v, c = np.cross(z, a), float(z @ a)
+    if np.linalg.norm(v) < 1e-12:                          # +Z or -Z: turn by pi about x for -Z
+        r = np.eye(3) if c > 0 else np.diag([1.0, -1.0, -1.0])
+    else:
+        k = np.array([[0.0, -v[2], v[1]], [v[2], 0.0, -v[0]], [-v[1], v[0], 0.0]])
+        r = np.eye(3) + k + k @ k / (1.0 + c)             # Rodrigues: the shortest turn of +Z onto the axis
+    return tri @ r.T + np.asarray(centre, float)
+
+
+def _blade_part(doc: Dict[str, Any], item: Dict[str, Any], v: Dict[str, Any], root: Path):
+    """(triangles, note) of a `blade` part. The note is None, or says that the part is a disc (the mesh file is missing)."""
+    s = v["shape"]
+    path = _local(doc, v["mesh"], root)
+    if path is None:
+        p = item["muas"]["propeller"]
+        return (disc(s["centre"], s["axis"], 0.5 * float(p["diameter"]["value"]), BLADE_FALLBACK_THICKNESS_M),
+                f"the rotor mesh {mesh_name(doc, v['mesh'])} is not on this machine (or changed): disc of the propeller diameter")
+    return place_blade(read_stl(path.read_bytes(), path.name), s["centre"], s["axis"], s["spin"]), None
 
 
 def _shape_part(v: Dict[str, Any]) -> np.ndarray:

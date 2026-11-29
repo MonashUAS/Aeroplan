@@ -19,9 +19,10 @@ sizing = [
     "aerosandbox==4.2.9", "matplotlib", "plotly", "pandas",
     "jupyterlab", "ipykernel", "ipywidgets", "anywidget", "nbformat", "nbclient", "nbconvert",
 ]
-# prop: Proptimiser, commit 711ef86 (the geometric scale). A public repository: pip needs no sign-in.
-# Proptimiser needs Python 3.12 or newer.
-prop = ["proptimiser @ git+https://github.com/MonashUAS/Propcalc-2_prop-er_faster_stronger.git@711ef86 ; python_version >= '3.12'"]
+# prop: Proptimiser, commit fbef09c7d49286fc584fd1ebaf2713fe7244d009 (the geometric scale and the Creo solid export). A public
+# repository: pip needs no sign-in. The cad extra of Proptimiser adds OpenCascade (cadquery-ocp), which the rotor mesh needs
+# (aeroplan/aerosandbox/blade.py). Proptimiser needs Python 3.12 or newer.
+prop = ["proptimiser[cad] @ git+https://github.com/MonashUAS/Propcalc-2_prop-er_faster_stronger.git@fbef09c7d49286fc584fd1ebaf2713fe7244d009 ; python_version >= '3.12'"]
 # dev: the checks that CI runs (ruff, the tests, the duplicate-code report)
 dev = ["pytest", "ruff", "pylint", "pre-commit"]
 test = ["pytest"]

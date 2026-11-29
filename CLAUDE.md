@@ -75,6 +75,7 @@ Made from the first line of each module docstring. Do not edit it by hand: run `
 | `adh_doc.py` | The nested ADH document: one `AircraftSystem` tree, as upstream ADH defines it. |
 | `aero_buildup.py` | The aero build-up of contract C (`dml/aero.dml`): coefficients from flow5, written as DAVE-ML 2.0. |
 | `aerolink/spoke.py` | Aerolink spoke: the `.muas` package that Aerolink flies. |
+| `aerosandbox/blade.py` | Rotor mesh: the Proptimiser blade solid and hub, as triangles in metres (the visual part `blade` of a rotor). |
 | `aerosandbox/component.py` | Components of an aircraft model, and the functions that give a component at a chosen fidelity level. |
 | `aerosandbox/design.py` | The AeroSandbox side of a live design: the fixed-wing model of an aircraft in memory, and its aero dataset. |
 | `aerosandbox/mission.py` | The mission of a quadplane: the flight conditions the model evaluates, and the segments that add up to the energy. |
