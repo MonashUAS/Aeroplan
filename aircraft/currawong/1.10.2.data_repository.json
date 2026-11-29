@@ -235,7 +235,7 @@
           "asset:sha256:495fec23b481867035055f78d7d9c231bf84f50b540d65f290c3fb5248b2758f",
           "asset:sha256:c9aa30bbc540103c6cbb6c31cb70f2551d38cfe02d418e8f05271f7aeabef666"
         ],
-        "built_against": "currawong@0.2.21",
+        "built_against": "currawong@0.2.22",
         "dataset": {
           "form": "daveml-adh",
           "model_description": {
@@ -294,6 +294,83 @@
             "No uncertainty estimate exists in the source (sigma not given).",
             "Trim point of the T7 analysis: V 18.6757 m/s, alpha 0.256741 deg, CL 0.458926.",
             "The T7 point is inviscid. CD0 and K come from the viscous alpha polar instead (M-09)."
+          ]
+        },
+        "dataset_role": "other"
+      },
+      {
+        "id": "asset:sha256:e9adf6d2db2a1a4d5c2b716bee5e2b50c53cf84613b9fca7ad316f78078004f1",
+        "kind": "dataset",
+        "name": "aero.currawong.asb",
+        "role": "aero model (DAVE-ML in ADH form)",
+        "tool": "AeroSandbox",
+        "media_type": "application/json",
+        "size": 18619,
+        "locations": [
+          {
+            "repo": "aircraft/currawong/datasets/aero.currawong.asb.json"
+          }
+        ],
+        "derived_from": [],
+        "dataset": {
+          "form": "daveml-adh",
+          "model_description": {
+            "generation_tool": "AeroSandbox + AeroPlan aero build-up",
+            "model_name": "currawong asb aero build-up",
+            "description": "AeroSandbox combined stability, 16 x 12 panels"
+          },
+          "fidelity": "L1",
+          "mrp": {
+            "frame": "design",
+            "xyz": [
+              -0.13762104874820252,
+              -9.67917624537586e-18,
+              -0.001997467570199184
+            ],
+            "units": "m"
+          },
+          "analysis_mass_model": {
+            "mass": {
+              "value": 10.753333333333334,
+              "units": "kg"
+            },
+            "cg": {
+              "frame": "design",
+              "xyz": [
+                -0.13762104874820252,
+                -9.67917624537586e-18,
+                -0.001997467570199184
+              ],
+              "units": "m"
+            },
+            "inertia": {
+              "axes": "parallel_to_design",
+              "products_convention": "+integral(xy dm)",
+              "ixx": 2.4118630076363896,
+              "iyy": 3.2958136740909563,
+              "izz": 5.698109509177507,
+              "ixy": 1.5408256830212274e-17,
+              "ixz": -0.06949230091480242,
+              "iyz": 4.33078030702925e-21,
+              "units": "kg*m^2",
+              "unverified_products": []
+            },
+            "source": "estimate",
+            "placeholder": true,
+            "notes": [
+              "Configuration measured_no_payload: the weight log of the Master Specification Sheet (1st Airframe), positions from CG Calcs 1 forward tank. No payload and no water tanks.",
+              "The mass is the sum of the weighed subassembly totals. The CG x comes from the position sheet. y = 0 and z = 0 for every point mass: the sheet has no vertical positions (stand-in).",
+              "The inertia is the parallel-axis sum of the point masses. A part has no inertia of its own in it."
+            ]
+          },
+          "units_system": "SI",
+          "placeholder": true,
+          "notes": [
+            "No uncertainty estimate exists in the source (sigma not given).",
+            "Method combined. Trim point of the cruise_trim job (AeroBuildup of the tree): V 17.5 m/s, alpha -2.0721 deg, elevator 3.2796 deg.",
+            "Trim check: the method has the CL and Cm of that trim at alpha -0.6830 deg and elevator 7.1874 deg. The difference is the gap between the two methods.",
+            "Limits: no propeller slipstream. AeroBuildup gives the bodies no rate effect. The combined method has the inviscid lifting-surface CL0 of the vortex lattice (no viscous lift loss). Aileron and rudder are 0 at the trim.",
+            "CD0 and K come from the AeroBuildup polar, not from the method of the derivatives."
           ]
         },
         "dataset_role": "aero"
@@ -479,7 +556,7 @@
         "derived_from": [
           "asset:sha256:f942d9efe79aba9dabc183613a8a4322be1c70c1e6d1e50c917a8154e49c1f4d"
         ],
-        "built_against": "currawong@0.2.21",
+        "built_against": "currawong@0.2.22",
         "dataset": {
           "form": "tables",
           "model_description": {

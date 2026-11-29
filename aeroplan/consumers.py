@@ -26,6 +26,8 @@ MRP_CG_TOL_M = 1e-3          # Aerolink needs MRP = nominal CG within 1 mm
 #: the dataset name of the autopilot parameters of the aircraft (the ArduPilot spoke)
 FLIGHT_PARAMETERS = "autopilot.parameters"
 PREVIEW = {"aerolink": "required", "review": "optional", "archive": "optional", "flight-record": None}
+#: the mesh density of the generated preview parts (visual.DETAILS): the simulator view gets the fine mesh
+PREVIEW_DETAIL = {"aerolink": "fine"}
 
 #: what Aerolink needs to fly a fixed-wing aircraft (muas key on an item -> what gives it)
 FLIGHT_ITEMS = {

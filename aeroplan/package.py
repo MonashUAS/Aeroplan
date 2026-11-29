@@ -69,11 +69,12 @@ def _json_bytes(value: Any) -> bytes:
     return (json.dumps(value, indent=1, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
 
 
-def _preview(acft, root: Path, generated_only: bool = False) -> Optional[bytes]:
+def _preview(acft, root: Path, generated_only: bool = False, detail: str = "coarse") -> Optional[bytes]:
     from .gltf import write_glb
     from .parts import part_meshes
+    from .visual import detail_of
 
-    ps = part_meshes(acft.doc, root, generated_only=generated_only)
+    ps = part_meshes(acft.doc, root, generated_only=generated_only, detail=detail_of(detail))
     if not ps.parts:
         return None
     parts = []
@@ -130,7 +131,7 @@ def pack(acft, profile: str, root: Path, out_dir: Path, *, supersedes: Optional[
         else:
             e["storage"] = "linked"
     if consumers.PREVIEW.get(profile):
-        glb = _preview(acft, root, generated_only)
+        glb = _preview(acft, root, generated_only, consumers.PREVIEW_DETAIL.get(profile, "coarse"))
         if glb is None and consumers.PREVIEW[profile] == "required":
             raise PackageError(f"the {profile} profile needs the glTF preview: the aircraft has no visual parts")
         if glb is not None:

@@ -389,7 +389,8 @@ def flow5_polar(doc: Dict[str, Any], ctx: Context, alphas_deg: List[float]) -> O
     from aeroplan.daveml_eval import Model
 
     air = adh_doc.node(doc, "1.2")["muas"]
-    ref_id = next((d["ref"] for d in air.get("datasets", []) if d["role"] == "aero"), None)
+    ref_id = next((d["ref"] for d in air.get("datasets", [])
+                   if assets.entry(doc, d["ref"].partition("#")[0]).get("tool") == "flow5"), None)
     if ref_id is None:
         return None
     model = Model(ctx.dataset(ref_id))
@@ -1408,7 +1409,7 @@ def ingest(doc: Dict[str, Any], ctx: Context):
         return _ingest_multirotor(doc, ctx, st)
     path = ctx.work / FILE
     if not path.is_file():
-        return None
+        return _ingest_fixed_wing_aero(doc, ctx, st)
     values = parse(path.read_text(encoding="utf-8"))
     unknown = sorted(set(values) - set(UNITS))
     if unknown:
@@ -1426,7 +1427,28 @@ def ingest(doc: Dict[str, Any], ctx: Context):
     perf = [d for d in air.get("performance") or [] if d.get("name") != "sizing"]
     air["performance"] = [sizing] + perf
     set_sources(air, NAME, [ctx.source_ref(path, "initial sizing outputs (Athena)")])
-    return [f"sizing: {len(outputs)} outputs, {sum(u[1] == 'unknown' for u in UNITS.values())} without a known unit"]
+    changes = [f"sizing: {len(outputs)} outputs, {sum(u[1] == 'unknown' for u in UNITS.values())} without a known unit"]
+    return changes + (_ingest_fixed_wing_aero(doc, ctx, st) or [])
+
+
+def _ingest_fixed_wing_aero(doc: Dict[str, Any], ctx: Context, st: Dict[str, Any]) -> Optional[List[str]]:
+    """The settings key `aero_dataset` ({method, panels}) makes the aero dataset of a fixed wing from this tool: the
+    vortex lattice of the surfaces and AeroBuildup of the bodies at the cruise trim (aeroplan.aerosandbox.design). The
+    dataset gets the role aero, so the packages carry it. The flow5 spoke then keeps its dataset as a comparison
+    (flow5 settings `aero_dataset_role: other`). Gives None without the key. The run takes about 90 s at 16 x 12 panels.
+    The model reads the geometry and mass model that the tree holds now: the spokes after this one change them
+    only in the next build."""
+    cfg = st.get("aero_dataset")
+    if not cfg:
+        return None
+    from . import design
+
+    panels = tuple(int(n) for n in cfg.get("panels", design.FULL_PANELS))
+    method = cfg.get("method", "combined")
+    model = design.fixed_wing_model(ctx.acft, st)
+    res = design.write_aero_dataset(ctx.acft, model, panels=panels, method=method, session=False)
+    return [f"aero model: AeroSandbox {method}, {panels[0]} x {panels[1]} panels, static margin "
+            f"{res['static_margin']:.3f}, Cma {res['stability']['derivatives']['Cma']:.3f} per rad"]
 
 
 def _sha(path: Path) -> str:

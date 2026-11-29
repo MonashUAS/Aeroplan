@@ -111,10 +111,12 @@ def polar_rows(model: FixedWingModel, alphas=POLAR_ALPHA_DEG):
 
 
 def write_aero_dataset(acft, model: Optional[FixedWingModel] = None, panels=FAST_PANELS,
-                       method: str = "combined") -> Dict[str, Any]:
+                       method: str = "combined", session: bool = True) -> Dict[str, Any]:
     """Make the aero model of the aircraft in memory and set it as the aero dataset of node 1.2. Return a summary
     {trim, stability, coefficients, panels}. The cruise trim gives the point of the derivatives. The stall limits come
-    from node 1.2 `muas.aero_settings`. ValueError when the lattice is not converged (`panel_mismatch`)."""
+    from node 1.2 `muas.aero_settings`. ValueError when the lattice is not converged (`panel_mismatch`).
+    `session` is True for a design session (the dataset is `aero.<name>.design`, a draft). The AeroSandbox spoke
+    passes False: its dataset is `aero.<name>.asb`, a model of the source tree."""
     model = fixed_wing_model(acft) if model is None else model
     air = adh_doc.node(acft.doc, "1.2")
     am = air["muas"]
@@ -130,9 +132,11 @@ def write_aero_dataset(acft, model: Optional[FixedWingModel] = None, panels=FAST
     mp = am["mass_properties"]
     stall = {"CL_max": settings["cl_max"], "CL_min": settings["cl_min"], "placeholder": settings.get("placeholder", True)}
     today = date.today().isoformat()
+    origin = "design session" if session else "AeroSandbox spoke"
+    suffix = "design" if session else "asb"
     bu = from_aerosandbox(polar_rows(model), stab, {}, adh_doc.reference(acft.doc)["s_ref"]["value"], stall,
-                          mp["mass"]["value"], mp["cg"]["xyz"], f"{acft.name} design session ({today})")
-    xml = to_daveml(bu, name=f"{acft.name.capitalize()} design aerodynamic model", author="AeroPlan design session",
+                          mp["mass"]["value"], mp["cg"]["xyz"], f"{acft.name} {origin} ({today})")
+    xml = to_daveml(bu, name=f"{acft.name.capitalize()} design aerodynamic model", author=f"AeroPlan {origin}",
                     org="MUAS", created=today,
                     description=f"{acft.name} aero build-up from AeroSandbox ({method}, {panels[0]} x {panels[1]} panels). "
                                 "Moments about the MRP (the mass CG). " + " ".join(bu.notes))
@@ -142,16 +146,16 @@ def write_aero_dataset(acft, model: Optional[FixedWingModel] = None, panels=FAST
     assets.drop_item_dataset(acft.doc, air, "aero")
     acft.prune()
     aid = assets.register_dataset(
-        acft, f"aero.{acft.name}.design", from_xml(xml), tool=TOOL, role="aero model (DAVE-ML in ADH form)",
+        acft, f"aero.{acft.name}.{suffix}", from_xml(xml), tool=TOOL, role="aero model (DAVE-ML in ADH form)",
         dataset_role="aero",
         meta={"form": "daveml-adh", "fidelity": "L1", "units_system": "SI",
               "model_description": {"generation_tool": "AeroSandbox + AeroPlan aero build-up",
-                                    "model_name": f"{acft.name} design aero build-up",
+                                    "model_name": f"{acft.name} {suffix} aero build-up",
                                     "description": f"AeroSandbox {method} stability, {panels[0]} x {panels[1]} panels"},
               "mrp": copy.deepcopy(am["reference"]["mrp"]["point"]), "analysis_mass_model": copy.deepcopy(mp),
               "placeholder": True,
-              "notes": ["A design-session model: not a source-tree model.",
-                        "No uncertainty estimate exists in the source (sigma not given)."] + list(bu.notes)})
+              "notes": (["A design-session model: not a source-tree model."] if session else [])
+              + ["No uncertainty estimate exists in the source (sigma not given)."] + list(bu.notes)})
     assets.set_item_dataset(air, "aero", aid)
     return {"trim": trim, "stability": {k: stab[k] for k in ("CL", "CD", "Cm", "derivatives", "trim_check")},
             "coefficients": {k: c.value for k, c in bu.coefs.items()}, "panels": list(panels),

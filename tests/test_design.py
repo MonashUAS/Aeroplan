@@ -2,6 +2,7 @@
 the aero dataset. Every number is synthetic. The trim and the dataset tests need AeroSandbox in this Python."""
 import copy
 import math
+from types import SimpleNamespace
 
 import numpy as np
 import pytest
@@ -247,3 +248,39 @@ def test_the_aero_dataset_replaces_the_old_one_and_matches_the_static_margin(asb
     assert fast["static_margin"] == pytest.approx(res["static_margin"], abs=0.01)
     design.write_aero_dataset(acft, model, panels=(8, 6))
     assert len(acft.datasets) == 1
+
+
+FLOW5_META = {"form": "daveml-adh", "fidelity": "L2", "model_description": {"generation_tool": "flow5"}}
+
+
+def test_the_spoke_makes_no_aero_dataset_without_the_setting(asb_acft):
+    from aeroplan.aerosandbox import spoke as asb_spoke
+
+    acft, _ = asb_acft
+    assert asb_spoke._ingest_fixed_wing_aero(acft.doc, SimpleNamespace(acft=acft), STAND_IN) is None
+    assert not acft.datasets
+
+
+@needs_asb
+def test_the_spoke_dataset_takes_the_aero_role_and_a_flow5_dataset_stays_as_comparison(asb_acft):
+    from aeroplan import assets
+    from aeroplan.aerosandbox import spoke as asb_spoke
+
+    acft, _ = asb_acft
+    air = adh_doc.node(acft.doc, "1.2")
+    old = assets.register_dataset(acft, "aero.t", {"a": 1}, tool="flow5", role="aero model", dataset_role="aero",
+                                  meta=FLOW5_META)
+    assets.set_item_dataset(air, "aero", old)
+    st = dict(STAND_IN, aero_dataset={"method": "combined", "panels": [8, 6]})
+    lines = asb_spoke._ingest_fixed_wing_aero(acft.doc, SimpleNamespace(acft=acft), st)
+    assert "static margin" in lines[0] and "8 x 6" in lines[0]
+    new = assets.item_dataset(air, "aero")["ref"]
+    entry = assets.entry(acft.doc, new)
+    assert entry["name"] == "aero.t.asb" and entry["tool"] == "AeroSandbox" and entry["dataset_role"] == "aero"
+    assert "design-session" not in " ".join(entry["dataset"]["notes"])
+    # the flow5 spoke, with `aero_dataset_role: other`, then adds its model under the role other
+    assets.set_item_dataset(air, "other", assets.register_dataset(
+        acft, "aero.t", {"a": 1}, tool="flow5", role="aero model", dataset_role="other",
+        meta=FLOW5_META))
+    assert assets.entry(acft.doc, assets.item_dataset(air, "aero")["ref"])["tool"] == "AeroSandbox"
+    assert assets.entry(acft.doc, assets.item_dataset(air, "other")["ref"])["tool"] == "flow5"

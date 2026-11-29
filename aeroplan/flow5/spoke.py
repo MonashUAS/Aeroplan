@@ -194,6 +194,10 @@ def ingest(doc: Dict[str, Any], ctx: Context):
         raise ValueError("air vehicle muas.aero_settings (cl_max, cl_min) is missing: the CL table needs the stall values")
     stall = {"CL_max": aero_settings["cl_max"], "CL_min": aero_settings["cl_min"],
              "placeholder": aero_settings.get("placeholder", True)}
+    aero_role = st.get("aero_dataset_role", "aero")
+    if aero_role not in ("aero", "other"):
+        raise ValueError(f"flow5 settings aero_dataset_role is {aero_role!r}: use aero (the packages carry it) or other "
+                         "(a comparison model, for example when the AeroSandbox spoke gives the aero role)")
     bu = from_flow5(sweep, viscous, stall)
     res = json.loads(results.read_text(encoding="utf-8"))
     xml = to_daveml(bu, name=f"{ctx.aircraft.capitalize()} aerodynamic model", author="AeroPlan flow5 spoke", org="MUAS",
@@ -207,7 +211,7 @@ def ingest(doc: Dict[str, Any], ctx: Context):
                    ctx.source_ref(polar_csv, "viscous alpha polar: CD0 and K"),
                    ctx.source_ref(results, "sweep results: control derivatives and validation")]
     ctx.add_dataset(
-        air, f"aero.{ctx.aircraft}", from_xml(xml), role="aero model (DAVE-ML in ADH form)", dataset_role="aero",
+        air, f"aero.{ctx.aircraft}", from_xml(xml), role="aero model (DAVE-ML in ADH form)", dataset_role=aero_role,
         derived_from=[r["asset"] for r in air_sources],
         meta={"form": "daveml-adh", "fidelity": "L2", "units_system": "SI",
               "model_description": {"generation_tool": "flow5 7.57 + AeroPlan aero build-up",

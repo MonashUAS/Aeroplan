@@ -100,6 +100,10 @@
     "datasets": [
       {
         "role": "aero",
+        "ref": "asset:sha256:e9adf6d2db2a1a4d5c2b716bee5e2b50c53cf84613b9fca7ad316f78078004f1"
+      },
+      {
+        "role": "other",
         "ref": "asset:sha256:9fbebcf0e33da7ea7447d611ec3d1c26a77a1683b44feaf5b4e9d6b638f4383b"
       }
     ],
