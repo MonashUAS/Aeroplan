@@ -27,7 +27,7 @@ from aeroplan.dml_validate import validate_dml
 
 from . import component
 from .model import FixedWingModel, _f, at_origin, camber_deflected
-from .spoke import from_aerosandbox, spec_from_doc
+from .spoke import _sizing_output, from_aerosandbox, spec_from_doc
 
 #: the panels of the vortex lattice for a design session (8 x 6 is within 1 % of 16 x 12 in Cma on the Currawong)
 FAST_PANELS = (8, 6)
@@ -51,6 +51,15 @@ def settings_of(aircraft: str) -> Dict[str, Any]:
     if not f.is_file():
         raise ValueError(f"{aircraft} has no AeroSandbox settings ({f.name})")
     return yaml.safe_load(f.read_text(encoding="utf-8")) or {}
+
+
+def cruise_speed(acft, settings: Optional[Dict[str, Any]] = None) -> float:
+    """The cruise speed of the aircraft (m/s): the sizing output that the settings name."""
+    st = settings_of(acft.name) if settings is None else settings
+    out = _sizing_output(acft.doc, st["cruise_speed_output"])
+    if out["units"] != "m/s":
+        raise ValueError(f"the sizing output {out['name']!r} has units {out['units']!r}, not m/s")
+    return float(out["value"])
 
 
 def fixed_wing_model(acft, settings: Optional[Dict[str, Any]] = None) -> FixedWingModel:

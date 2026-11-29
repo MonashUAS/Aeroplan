@@ -21,7 +21,8 @@ mass_follows_area: true
 changes: {}
 # conditions: the saved flight conditions (SI, gamma_rad). Empty: the design session makes them from the sizing speed.
 conditions: []
-# closure: the parameter that holds the static margin, and the target.
+# closure: the parameter that holds the static margin, and the target. 0.09 is near the start value of the design
+# (0.086, the fast value of the unchanged aircraft). The battery reaches about 0.11 at the front of the fuselage.
 closure:
   param: mass.PROPULSION-BAT.x
-  static_margin: 0.15
+  static_margin: 0.09
