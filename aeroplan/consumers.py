@@ -52,11 +52,11 @@ FLIGHT_ITEMS_MULTIROTOR = {
     "ground_contacts": "1.2.2 muas.ground_contacts",
 }
 #: what Aerolink would need to fly a quadplane (reference.kind quadplane). Aerolink has no quadplane contract yet, so
-#: a quadplane lists `review` and `archive` only. The list is the fixed-wing one, with lift rotors on motor outputs 5 and up.
+#: a quadplane lists `review` and `archive` only. The list is the fixed-wing one, with the lift rotors as motor1 to motorN on the outputs after the plane outputs (motor n on output 4 + n).
 FLIGHT_ITEMS_QUADPLANE = {**FLIGHT_ITEMS,
                           "propeller": "one cruise propeller (muas.propeller role cruise) and the lift rotors "
-                                       "(role lift, motor 5 and up)",
-                          "autopilot": "1.2.5.10 muas.autopilot (servo map: surfaces, throttle, motor5 and up)"}
+                                       "(role lift, motor 1 and up)",
+                          "autopilot": "1.2.5.10 muas.autopilot (servo map: surfaces, throttle, motor1 and up)"}
 #: the items by vehicle kind (muas.reference.kind; absent means fixed_wing)
 FLIGHT_ITEMS_BY_KIND = {"fixed_wing": FLIGHT_ITEMS, "multirotor": FLIGHT_ITEMS_MULTIROTOR,
                         "quadplane": FLIGHT_ITEMS_QUADPLANE}

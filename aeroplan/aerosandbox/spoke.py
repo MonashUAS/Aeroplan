@@ -30,7 +30,7 @@ Quadplane (Rosella): the aircraft has a model file `settings/<aircraft>.json`, w
 (`notebooks/rosella_sizing.ipynb`, `model.AircraftModel.save`). `ingest` reads it and writes the whole tree. It copies the Currawong
 wing, ailerons, empennage and tail boom. It adds the new fuselage, the lift booms (with their material), the cruise propeller and the
 lift rotors, the lift propulsion system, the point masses, the roll-up (mass, CG, inertia), the quadplane reference (MRP = the sized
-CG), the `sizing` record, the limits as `muas.target` requirements, and the motor outputs 5 and up. See `_ingest_quadplane`. The sizing
+CG), the `sizing` record, the limits as `muas.target` requirements, and the motor outputs 5 and up (motor n on output 4 + n). See `_ingest_quadplane`. The sizing
 runs in the notebook, not in this spoke. `generate` runs the fixed-wing jobs on the built tree and the job `stability` (settings key
 `aero_method`: combined or aerobuildup) at the cruise trim. It writes `asb/results.json` with the sha256 of the model file.
 `from_aerosandbox` turns that file into the aero build-up. The next `ingest` writes the aero dataset (DAVE-ML in ADH form) only when
@@ -636,6 +636,13 @@ SEGMENTS = ("vtol_takeoff_climb", "transitions", "fw_climb", "transit_laps_rtl",
             "reserve")
 #: ArduPilot SERVOn_FUNCTION of the motor outputs (motor1 to motor8 are 33 to 40, motor9 to motor12 are 82 to 85)
 MOTOR_FUNCTION = {**{k: 32 + k for k in range(1, 9)}, **{k: 73 + k for k in range(9, 13)}}
+#: ESC end points of the lift outputs (us). Source: ArduPilot parameter list, Q_M_PWM_MIN 1000 and Q_M_PWM_MAX 2000 (the
+#: QuadPlane motor library default, ardupilot.org/plane/docs/parameters.html). A stand-in until the maker ESC is set up.
+ESC_PWM_US = (1000, 2000)
+#: the plane keeps the autopilot outputs 1 to 4 (aileron, elevator, throttle, rudder): lift motor n is on output 4 + n
+PLANE_OUTPUTS = 4
+#: points of the ESC command grid of the lift throttle map (0 to 1 in steps of 1/20)
+THROTTLE_MAP_STEPS = 20
 #: where each point mass of the sizing result comes from (model.QuadplaneModel.design, section "mass list")
 ORIGIN = {
     "wing": "kept from the Currawong wing mass (WINGS point masses, weighed)",
@@ -815,8 +822,13 @@ def _own_inertia(name: str, m: float, names: Dict[str, float], fuselage_length: 
 
 def _rotors(rep: Dict[str, Any], st: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Every lift rotor: ArduPilot motor number, hub, thrust axis, spin, in the design frame (FRD). The sizing result is x aft,
-    z up: the numbers are computed in that frame and flipped at the end. H4: motors 5 to 8 in the Quad X order of
-    multirotor.QUAD_X. H8: the same four stations, motors 5 to 8 on the upper rotors and 9 to 12 on the lower rotors."""
+    z up: the numbers are computed in that frame and flipped at the end. H4: motors 1 to 4 in the Quad X order of
+    multirotor.QUAD_X. H8: the same four stations, motors 1 to 4 on the upper rotors and 5 to 8 on the lower rotors.
+
+    Design decision (2026-11-29): the lift motors are numbered from 1, with no gap. ArduPilot QuadPlane gives the lift motors
+    the functions SERVOn_FUNCTION 33 to 36 (motor 1 to motor 4) on any output channel, and Aerolink needs the motor numbers 1 to
+    N (aerolink.model._rotors). The output channel is a different thing: a QuadPlane keeps the outputs 1 to 4 for the surfaces
+    and the cruise throttle, so motor n sits on output 4 + n (see `motor_channel`)."""
     n, d = rep["names"], rep["design"]
     z_hub = {it["name"]: it["z"] for it in rep["items"]}
     D = 2.0 * rep["R_m"]
@@ -831,15 +843,89 @@ def _rotors(rep: Dict[str, Any], st: Dict[str, Any]) -> List[Dict[str, Any]]:
         rx, ry = x - rep["airframe"]["x_cg_m"], sy * d["y_b"]
         rho, s_tilt = math.hypot(rx, ry), 1.0 if turn == "cw" else -1.0
         axis = [-s_tilt * math.sin(d["cant"]) * ry / rho, s_tilt * math.sin(d["cant"]) * rx / rho, math.cos(d["cant"])]
-        levels = [("upper", 0.0, 4 + q, turn)]
+        levels = [("upper", 0.0, q, turn)]
         if rep["config"] == "H8":
-            levels.append(("lower", -float(st["rotors"]["coaxial"]["spacing_over_D"]) * D, 8 + q,
+            levels.append(("lower", -float(st["rotors"]["coaxial"]["spacing_over_D"]) * D, 4 + q,
                            "cw" if turn == "ccw" else "ccw"))
         for tag, dz, motor, t in levels:
             out.append({"motor": motor, "position": pos, "level": tag, "turn_ardupilot": t,
                         "spin": multirotor.spin_from_ardupilot(t),
                         "hub": flip_point([x, sy * d["y_b"], z_hub[end] + dz]), "axis": flip_point(axis)})
     return sorted(out, key=lambda r: r["motor"])
+
+
+def motor_channel(motor: int) -> int:
+    """The autopilot output of lift motor `motor`: after the PLANE_OUTPUTS outputs of the plane (ArduPilot QuadPlane)."""
+    return PLANE_OUTPUTS + motor
+
+
+def lift_ctcp(cols: Dict[str, List[float]], scale: float, omega_hover: float) -> Dict[str, Any]:
+    """The prop_ctcp table (J, CT, CP) of the lift blade from the BEMT samples `cols` (`_lift_table`). It takes the samples of the
+    table scale that is nearest to `scale`. The static point (J 0) is the sample whose shaft speed is nearest to `omega_hover`.
+    The climb samples (J above 0) are all kept. J rises, so the table is a function of J. The blade coefficients hardly change
+    with the shaft speed, so the one static point loses little."""
+    sc = np.asarray(cols["scale"])
+    near = np.isclose(sc, sc[np.argmin(np.abs(sc - scale))])
+    j, w = np.asarray(cols["J"]), np.asarray(cols["omega_rad_s"])
+    keep = [i for i in np.flatnonzero(near) if j[i] > 0.0]
+    static = [i for i in np.flatnonzero(near) if j[i] == 0.0]
+    keep.append(min(static, key=lambda i: abs(w[i] - omega_hover)))
+    keep.sort(key=lambda i: j[i])
+    return {"columns": {k: [float(cols[k][i]) for i in keep] for k in ("J", "CT", "CP")},
+            "units": {"J": "nd", "CT": "nd", "CP": "nd"}}
+
+
+def lift_throttle_map(ctcp: Dict[str, Any], d_m: float, motor: Dict[str, float], v_nom_V: float, r_pack_ohm: float,
+                      duty_max: float, i_cap_A: float) -> Dict[str, Any]:
+    """The throttle map (esc_command_norm -> power_fraction) and p_max of the lift system, from the electric chain.
+
+    Design decision: no maker bench data exists yet (the aircraft is in the design phase). The map is the static chain of
+    component.electric_chain at the static point of the blade (the first row of `ctcp`, J 0). The motor is first order
+    (kappa 1, no friction torque). The propeller load is Q = CP rho omega^2 D^5 / (2 pi)^3. Four limits of the real
+    hardware stay in the map:
+      1. The ESC command c gives the duty c * duty_max. The ESC never reaches duty 1.
+      2. The pack sags. The bus voltage is V_nom - I_bat R_pack, with I_bat = duty I_motor (the electric_chain battery
+         current). The shaft speed solves duty V_bus = omega / Kv + R_tot (I0 + Q Kv) with this V_bus.
+      3. The motor current has a cap I_cap (the motor peak current, I0 + q_cap Kv). Where the solution is above the cap,
+         the current stays at I_cap. The shaft torque is then (I_cap - I0) / Kv and the speed comes from the blade load.
+         The map is flat from that command up.
+      4. P_max is the shaft power at command 1. The power fraction is the shaft power over P_max.
+    The duty_max, R_pack and I_cap values are placeholders until bench data of the motor, the ESC and the pack exist.
+    `motor`: kv_rad_s_V, i0_A, r_tot_ohm. The result also gives the motor and battery current and the bus voltage at command 1."""
+    cp0 = ctcp["columns"]["CP"][0]
+    chain = {**motor, "kappa": 1.0, "q0_Nm": 0.0}
+    kv, i0 = motor["kv_rad_s_V"], motor["i0_A"]
+    k_blade = cp0 * RHO0 * d_m ** 5 / (2.0 * math.pi) ** 3          # Q = k_blade omega^2
+
+    def state(command: float) -> Dict[str, float]:
+        duty = command * duty_max
+
+        def resid(w):
+            c = component.electric_chain(k_blade * w ** 2, w, duty, chain, v_nom_V)
+            return c["residual_V"] - duty * r_pack_ohm * c["i_bat_A"]       # duty (V_nom - I_bat R_pack) - V_term
+
+        w = 0.0
+        if resid(0.0) > 0.0:                         # else the duty does not overcome the no-load drop: the rotor stands
+            lo, hi = 0.0, duty * v_nom_V * kv                   # the speed with no load and no resistance
+            for _ in range(100):
+                mid = 0.5 * (lo + hi)
+                lo, hi = (mid, hi) if resid(mid) > 0.0 else (lo, mid)
+            w = 0.5 * (lo + hi)
+        i_m = i0 + k_blade * w ** 2 * kv
+        if i_m > i_cap_A:                            # the cap binds: torque from the cap, speed from the blade load
+            i_m = i_cap_A
+            w = math.sqrt((i_cap_A - i0) / kv / k_blade)
+        return {"p_shaft_W": k_blade * w ** 3, "i_motor_A": i_m if w > 0.0 else 0.0, "i_bat_A": duty * i_m if w > 0.0 else 0.0,
+                "v_bus_V": v_nom_V - r_pack_ohm * duty * i_m if w > 0.0 else v_nom_V}
+
+    cmd = np.linspace(0.0, 1.0, THROTTLE_MAP_STEPS + 1)
+    rows = [state(float(c)) for c in cmd]
+    p = np.array([r["p_shaft_W"] for r in rows])
+    return {"p_max_W": float(p[-1]), "i_motor_max_A": rows[-1]["i_motor_A"], "i_bat_max_A": rows[-1]["i_bat_A"],
+            "v_bus_min_V": rows[-1]["v_bus_V"],
+            "table": {"columns": {"esc_command_norm": [float(c) for c in cmd],
+                                  "power_fraction": [float(v) for v in p / p[-1]]},
+                      "units": {"esc_command_norm": "nd", "power_fraction": "nd"}}}
 
 
 def _lift_table(ctx: Context, st: Dict[str, Any]):
@@ -1069,10 +1155,11 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
     Writes: copies of the Currawong wing, ailerons and empennage (stabilizer, tail boom). The new fuselage 1.2.2.2 (body
     from the rule of component.Fuselage). Two lift booms as subcomponents of 1.2.2 (`muas.tube`). 1.2.2: three ground
     contacts (a skid at each lift boom station and a tail skid). 1.2.3.9: the cruise propeller and the lift rotors
-    (`muas.propeller` role lift, motor 5 and up). 1.2.3: the lift propulsion system and its BEMT table. 1.2: point masses,
+    (`muas.propeller` role lift, motor 1 and up). 1.2.3: the lift propulsion system, its BEMT table and its Aerolink tables (Ct/Cp
+    and throttle map). 1.2: point masses,
     mass properties (roll-up with the own inertia of the long parts), `reference` (kind quadplane, MRP = the sized CG),
     `aero_settings` (copy of the base), initial conditions and the `sizing` record. 1.2.5.10: the autopilot (surface outputs
-    of the base, motor outputs 5 and up). Every estimate has `placeholder: true` and names its source."""
+    of the base, motor n on output 4 + n). Every estimate has `placeholder: true` and names its source."""
     res_path, rep, case, mf = _quad_result(ctx)
     st = quad_settings(mf)
     base = source_tree.read(source_tree.aircraft_dir(st["base"], ctx.root))
@@ -1195,6 +1282,8 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
     ps["warnings"] = list(ps.get("warnings") or []) + [
         f"Copied from aircraft/{st['base']} prop_cruise: the Currawong nose motor and propeller. The hub x follows the sized CG."]
     cm["propulsion_system"] = ps
+    # A quadplane names the propulsion system of each propeller (Aerolink: aerolink.model._quadplane_systems).
+    cm["propeller"]["system"] = ps["system_id"]
     cm["visual"] = [{"part": "propeller_cruise", "generator": "disc", "material": "rotor",
                      "shape": {"centre": hub, "axis": list(cm["propeller"]["thrust_axis"]),
                                "radius_m": 0.5 * cm["propeller"]["diameter"]["value"],
@@ -1244,10 +1333,10 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
             f"Blade count {blades}: from the Proptimiser design {st['proptimiser_design']}.",
             "Each lift rotor tilts about its radial axis (CG to hub) by the cant. The tilt sign follows the spin, so the tilts "
             "cancel in hover. the sizing gives the cant size only.",
-            ("H8: motors 5 to 8 are the upper rotors, 9 to 12 the lower rotors of each station, counter-rotating, spaced "
+            ("H8: motors 1 to 4 are the upper rotors, 5 to 8 the lower rotors of each station, counter-rotating, spaced "
              f"{st['rotors']['coaxial']['spacing_over_D']} D. The ArduPilot frame class and motor order are a stand-in: check them."
              if cfg == "H8" else
-             "H4: motors 5 to 8 follow the ArduPilot Quad X order (front right, rear left, front left, rear right).")]
+             "H4: motors 1 to 4 follow the ArduPilot Quad X order (front right, rear left, front left, rear right).")]
     parts = st.get("parts") or {}
     esc_peak_need = float(st["bershadsky"]["esc_peak_factor"]["value"]) * n["I_pk"]
     if parts.get("motor") or parts.get("esc"):
@@ -1261,21 +1350,50 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
         esc_imax = float(parts["esc_continuous_A"])
     else:
         esc_imax = esc_peak_need
+    # The contract B parts that Aerolink reads and the sizing does not give: the chain resistance, the ESC end points, the
+    # Ct/Cp table and the throttle map. r_tot is the motor, the ESC and the lead (contract B: the battery resistance stays out).
+    r_tot = float(n["rm"]) + float(mf.v("esc", "re_ohm")) + 0.5 * (float(n["R_w_f"]) + float(n["R_w_r"]))
+    table, why = _lift_table(ctx, st)
+    system_tables = None
+    if table is not None:
+        ctcp = lift_ctcp(table["lift_bemt"]["columns"], float(d["scale"]), float(rep["rotors"]["H_TO_f"]["omega_rad_s"]))
+        cells_p = int(mf.v("battery", "strings"))
+        r_pack = rep["cells_s"] * float(mf.v("battery", "cell_resistance_mohm")) / 1000.0 / cells_p
+        duty_max = float(mf.v("esc", "duty_max"))
+        i_cap = float(n["i0"]) + float(d["q_cap"]) * float(n["kv_rad"])
+        v_nom = rep["cells_s"] * float(st["electrical"]["cell_nominal_V"]["value"])
+        tmap = lift_throttle_map(ctcp, D, {"kv_rad_s_V": float(n["kv_rad"]), "i0_A": float(n["i0"]), "r_tot_ohm": r_tot},
+                                 v_nom, r_pack, duty_max, i_cap)
+        system_tables = {"prop_ctcp": ctcp, "throttle_map": tmap["table"]}
+        warn.append(f"P_max {tmap['p_max_W']:.0f} W is the shaft power of the static chain at ESC command 1 "
+                    f"(motor current {tmap['i_motor_max_A']:.1f} A, battery current {tmap['i_bat_max_A']:.1f} A, bus "
+                    f"{tmap['v_bus_min_V']:.1f} V). The sizing peak is {p_max:.0f} W. The throttle map is the chain model, "
+                    "not a bench measurement.")
+        warn.append(f"Throttle map placeholders until bench data: duty_max {duty_max} (the ESC command 1 gives this duty, "
+                    f"model file esc.duty_max), R_pack {1000.0 * r_pack:.1f} mohm ({rep['cells_s']} cells in series, "
+                    f"{cells_p} strings, cell resistance model file battery.cell_resistance_mohm), and I_cap {i_cap:.1f} A "
+                    "(the motor peak current: I0 + q_cap Kv, maker rating). The motor current stays at I_cap above that point.")
+        p_max = tmap["p_max_W"]
     pm_["propulsion_system"] = {
         "system_id": LIFT_SYSTEM, "basis": "sizing estimate", "p_max": _q(p_max, "W"), "diameter": _q(D, "m"),
         "blades": blades, "ixx": _q(n["m_prop"] * D ** 2 / 12.0, "kg*m^2"),
         "model": f"Rosella lift rotor: {st['proptimiser_design']} scaled to {D:.4f} m (Proptimiser scale {d['scale']:.4f})",
         "motor": {"model": parts.get("motor") or "sized motor (not a maker part)", "kv": _q(d["kv"], "rpm/V"), "r": _q(n["rm"], "ohm"),
-                  "i0": _q(n["i0"], "A"), "mass": _q(n["m_motor"], "kg"), "imax_continuous": _q(n["I_pk"], "A")},
+                  "r_tot": _q(r_tot, "ohm"), "i0": _q(n["i0"], "A"), "mass": _q(n["m_motor"], "kg"),
+                  "imax_continuous": _q(n["I_pk"], "A")},
         "esc": {"model": parts.get("esc") or "sized ESC (not a maker part)",
-                "imax_continuous": _q(esc_imax, "A"),
-                "vmax": _q(rep["cells_s"] * 4.2, "V")},
-        "battery": {"model": "sized pack (not a maker part)", "cells_s": rep["cells_s"], "cells_p": 1,
+                "imax_continuous": _q(esc_imax, "A"), "pwm_low": _q(ESC_PWM_US[0], "us"), "pwm_high": _q(ESC_PWM_US[1], "us"),
+                "vmax": _q(mf.v("esc", "v_max_V"), "V")},
+        "battery": {"model": "sized pack (not a maker part)", "cells_s": rep["cells_s"], "cells_p": int(mf.v("battery", "strings")),
                     "capacity": _q(d["cap_Ah"], "A*h"),
                     "v_nominal": _q(rep["cells_s"] * float(st["electrical"]["cell_nominal_V"]["value"]), "V"),
                     "mass": _q(n["m_batt"], "kg")},
         "warnings": warn, "source": ref, "placeholder": True}
-    table, why = _lift_table(ctx, st)
+    pm_["propulsion_system"]["warnings"] += [
+        f"Motor r_tot {r_tot:.4f} ohm = motor resistance {n['rm']:.3f} + ESC resistance (model file esc.re_ohm, stand-in) + the "
+        "mean lead resistance of the front and rear runs (sizing). The motor is first order (kappa 1, no friction torque).",
+        f"ESC end points {ESC_PWM_US[0]} to {ESC_PWM_US[1]} us: the ArduPilot QuadPlane defaults (Q_M_PWM_MIN, Q_M_PWM_MAX). "
+        "They change when the maker ESC is calibrated."]
     if table is None:
         pm_["propulsion_system"]["warnings"].append("No BEMT table of the lift blade: " + str(why))
         changes.append("no lift BEMT table (open gap): " + str(why))
@@ -1287,11 +1405,25 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
                                                      "sizing table (hover and 2.5 m/s climb)"},
                 "notes": [f"Sea-level density {RHO0} kg/m3. CT = T/(rho n^2 D^4), CP = Q omega/(rho n^3 D^5), n in rev/s, "
                           "D = 2 R_ref scale. A scaled copy of a measured blade: a model value, not a measurement.",
-                          "Not the Aerolink propulsion table (no throttle map): the dataset role is other."]}
+                          "Not the Aerolink propulsion table (no throttle map): the dataset role is other. The role propulsion "
+                          "dataset of this node derives from it."]}
         aid = assets.register_dataset(ctx.acft, "propulsion.rosella_lift_bemt", table, tool=NAME,
                                       role="BEMT samples of the scaled lift blade", dataset_role="other", meta=meta,
                                       derived_from=[ref["asset"]], built_against=f"{ctx.aircraft}@{ctx.acft.version}")
         assets.set_item_dataset(prop, "other", aid)
+        ctcp_meta = {"form": "tables", "fidelity": "L1", "units_system": "SI", "placeholder": True,
+                     "model_description": {"generation_tool": "AeroPlan AeroSandbox spoke (lift_ctcp, lift_throttle_map)",
+                                           "model_name": LIFT_SYSTEM,
+                                           "description": "Ct/Cp table from the BEMT samples of the scaled lift blade, and a "
+                                                          "throttle map from the static electric chain (design phase: no bench data)"},
+                     "notes": [f"prop_ctcp: the BEMT samples at the table scale nearest to {d['scale']:.4f}.",
+                               "throttle_map: duty = ESC command x duty_max, pack voltage with the sag of R_pack, motor current "
+                               "capped at I_cap, first-order motor, static blade point (lift_throttle_map). duty_max, R_pack and "
+                               "I_cap are placeholders. A model value, not a measurement."]}
+        pid = assets.register_dataset(ctx.acft, f"propulsion.{LIFT_SYSTEM}", system_tables, tool=NAME,
+                                      role="Ct/Cp table and throttle map", dataset_role="propulsion", meta=ctcp_meta,
+                                      derived_from=[ref["asset"]], built_against=f"{ctx.aircraft}@{ctx.acft.version}")
+        assets.set_item_dataset(prop, "propulsion", pid)
         changes.append(f"lift system {LIFT_SYSTEM}: P_max {p_max:.0f} W, "
                        f"{len(table['lift_bemt']['columns']['J'])} BEMT samples (dataset)")
     set_sources(prop, NAME, [ref])
@@ -1365,20 +1497,22 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
     air["requirements"] = reqs
     changes.append(f"requirements: {len(reqs)} sizing targets (limits of the model file)")
 
-    # ---- 1.2.5.10 autopilot: the surface outputs of the base, the motor outputs 5 and up
+    # ---- 1.2.5.10 autopilot: the surface outputs of the base, motor n on output 4 + n
     ap = adh_doc.node(doc, "1.2.5.10", create=True)
     apm = adh_doc.muas(ap, "autopilot")
     base_ap = adh_doc.node(base.doc, "1.2.5.10")["muas"]["autopilot"]
     outs = [copy.deepcopy(o) for o in base_ap["outputs"] if o["function"] in ("aileron", "elevator", "throttle", "rudder")]
     for r in rotors:
         k = r["motor"]
-        outs.append({"channel": k, "function": f"motor{k}", "targets": [f"prop_lift_{k}"], "placeholder": True,
-                     "source": f"ArduPlane quadplane (Q_ENABLE): output {k} drives lift motor {k} (SERVO{k}_FUNCTION "
-                               f"{MOTOR_FUNCTION[k]}). The ESC end points come with the maker part: the lift motors and ESCs "
-                               "are sized values."})
+        outs.append({"channel": motor_channel(k), "function": f"motor{k}", "targets": [f"prop_lift_{k}"], "placeholder": True,
+                     "pwm_min_us": ESC_PWM_US[0], "pwm_max_us": ESC_PWM_US[1],
+                     "source": f"ArduPlane quadplane (Q_ENABLE): output {motor_channel(k)} drives lift motor {k} "
+                               f"(SERVO{motor_channel(k)}_FUNCTION {MOTOR_FUNCTION[k]}). ESC end points {ESC_PWM_US[0]} to "
+                               f"{ESC_PWM_US[1]} us: ArduPilot defaults Q_M_PWM_MIN and Q_M_PWM_MAX (the lift ESCs are sized values)."})
     apm["autopilot"] = {"firmware": "ArduPlane", "outputs": outs,
                         "notes": [f"Quadplane {cfg}: outputs 1 to 4 are the Currawong surfaces and throttle (copied). Lift motors "
-                                  f"{rotors[0]['motor']} to {rotors[-1]['motor']} on the outputs of the same number. Frame class and "
+                                  f"{rotors[0]['motor']} to {rotors[-1]['motor']} on the outputs {motor_channel(rotors[0]['motor'])} to "
+                                  f"{motor_channel(rotors[-1]['motor'])}. Frame class and "
                                   "motor order: see the warnings of the lift propulsion system."]}
     changes.append(f"autopilot: ArduPlane, outputs 1 to 4 (copied) and motor{rotors[0]['motor']} to motor{rotors[-1]['motor']}")
     return changes

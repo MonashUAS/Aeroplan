@@ -626,6 +626,11 @@
      "value": 80.0,
      "units": "A",
      "source": "data/esc_survey.csv, row T-Motor V80A 14S (maker store, read 2026-11-02): peak current for 10 s. The continuous rating is 40 A"
+    },
+    "v_max_V": {
+     "value": 60.0,
+     "units": "V",
+     "source": "data/esc_survey.csv, row T-Motor V80A 14S (maker store, read 2026-11-02): 6-14S (18-60 V), upper limit 60 V"
     }
    }
   },
@@ -711,6 +716,11 @@
      "value": 2.524,
      "units": "kg",
      "source": "4 x 0.631 kg, the calibration pack mass (cal_mass_kg)"
+    },
+    "strings": {
+     "value": 2,
+     "units": "nd",
+     "source": "user 2026-11-25: 2 strings of 2 6S 4500 mAh packs in series (4 packs), the same decision as cap_Ah"
     }
    }
   },

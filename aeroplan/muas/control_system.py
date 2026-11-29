@@ -6,7 +6,7 @@
 
 ArduPilot output functions (SERVOn_FUNCTION): aileron 4, elevator 19, rudder 21, throttle 70, motor1 to motor8 33 to 40,
 motor9 to motor12 82 to 85. Source: ArduPilot parameter list, SERVOn_FUNCTION [reference/index needed]. A quadcopter
-uses motor1 to motor4. A quadplane (H4) uses motor5 to motor8 for the lift rotors, an H8 quadplane uses motor5 to motor12.
+uses motor1 to motor4. A quadplane (H4) uses motor1 to motor4 for the lift rotors (on the outputs 5 to 8), an H8 quadplane uses motor1 to motor8.
 """
 from __future__ import annotations
 
