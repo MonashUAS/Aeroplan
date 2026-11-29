@@ -8,6 +8,14 @@
 The settings of the AeroSandbox spoke (`settings/<aircraft>.yaml`) give the surfaces, bodies and propeller. Nothing
 here writes a file of the source tree. `write_aero_dataset` replaces the aero dataset of node 1.2 of the aircraft in
 memory (a design session packs that aircraft with `package.pack_draft`).
+
+The contract with the Aerolink design space. Aerolink uses only these names: `settings_of`, `cruise_speed`,
+`fixed_wing_model`, `static_margin`, `write_aero_dataset`, `FAST_PANELS` and `FULL_PANELS` (with `design.params`,
+`design.settings` and `conditions`). Keep their signatures and results stable. AeroSandbox studies and sizing stay in
+Python and Jupyter in this repo, and there is no general AeroSandbox wrapper in Aerolink: the studies change too fast for
+a wrapper to follow. A study writes the source tree only through the spoke model file. The source tree (the ADH) is the
+one interface between a study and the design space. A study feature gets to the design page only when it adds a function
+to this contract.
 """
 from __future__ import annotations
 
