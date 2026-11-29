@@ -24,7 +24,7 @@ from __future__ import annotations
 import xml.etree.ElementTree as ET
 from typing import Dict, List, Tuple
 
-from .aero_buildup import DOCTYPE, MATHML, NS, Coefficient, _apply, _ci, _num, _sub
+from .aero_buildup import MATHML, NS, Coefficient, _apply, _check_outputs, _ci, _num, _sub, _to_bytes
 
 INPUTS: Tuple[Tuple[str, str, str, str, str, float], ...] = (
     ("u", "bodyVelocityU", "m/s", "body axes FRD", "air-relative velocity of the body along x, positive forward", 0.0),
@@ -125,17 +125,8 @@ def to_daveml(c: Dict[str, Coefficient], *, name: str, author: str, org: str, cr
             sig = _sub(ins, "signal")
             _sub(sig, "varID", var)
             _sub(sig, "signalValue", _num(x[var]))
-        outs = _sub(shot, "checkOutputs")
-        for var, value in evaluate(c, x).items():
-            sig = _sub(outs, "signal")
-            _sub(sig, "varID", var)
-            _sub(sig, "signalValue", _num(value))
-            _sub(sig, "tol", "1e-09")
-    ET.indent(root, space="  ")
-    body = ET.tostring(root, encoding="unicode")
-    body = body.replace(f' xmlns:mathml="{MATHML}"', "").replace("<mathml:math>", f'<math xmlns="{MATHML}">')
-    body = body.replace("<mathml:", "<").replace("</mathml:", "</")
-    return ('<?xml version="1.0" encoding="UTF-8"?>\n' + DOCTYPE + "\n" + body + "\n").encode("utf-8")
+        _check_outputs(shot, evaluate(c, x))
+    return _to_bytes(root)
 
 
 def placeholders(c: Dict[str, Coefficient]) -> List[str]:
