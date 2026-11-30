@@ -33,7 +33,7 @@ ADH means the vendored Boeing ADH, commit `96179ca`, with the patches in `patche
 | `visual` | `airframe_geometry.Mesh` holds mesh points in the document | The view parts: a reference to a CAD mesh asset, the transform and the material. Large meshes stay out of the source tree. The generator `blade` (a rotor) names its STL asset in `mesh` and gives `shape` (hub, thrust axis, spin). |
 | `skin` | Nothing | A reference to the CAD skin of a body (the input of the body fit). |
 | `tube` | `airframe_geometry.Body` holds the shape of the tube. MUAS stores the shape there. | The inputs of a tube body (radius, wall, ends), its material and source. ADH has no material model. |
-| `propulsion_system` | `propulsion.Propulsion` and `PropulsionCycle` model a gas turbine cycle | The electric propulsion: motor, ESC, battery and the propulsion tables. |
+| `propulsion_system` | `propulsion.Propulsion` and `PropulsionCycle` model a gas turbine cycle | The electric propulsion: motor, ESC, battery and the propulsion tables. The battery holds the pack `resistance` (ohm, schema 0.6.2, user decision 2026-11-30): the SITL battery of Aerolink needs it. |
 | `sources` | Nothing | The raw files that a spoke read: pointers into the asset register. |
 | `geometry_tool` | Nothing | The spoke that wrote the geometry last (the changed file wins). |
 | `assets` | Nothing (`DataRepository`, node 1.10.2, has no fields) | The asset register: one entry for each file and dataset, by content hash. Node 1.10.2 only. |
@@ -45,7 +45,7 @@ ADH means the vendored Boeing ADH, commit `96179ca`, with the patches in `patche
 
 | Key | What ADH has | Why MUAS adds it |
 |---|---|---|
-| `mission` | `requirements.Requirement` holds text only. ADH has no mission class. | A typed mission profile. The mission stays an ADH requirement with category "mission". |
+| `mission` | `requirements.Requirement` holds text only. ADH has no mission class. | A typed mission profile. The mission stays an ADH requirement with category "mission". Schema 0.6.2 adds the VTOL items `vtol_takeoff`, `transition`, `vtol_land` and the item `loiter_time` (user decision 2026-11-30). |
 | `target` | `requirements.Requirement` holds text only | One design or handling target with a value, units and a bound (min, max, target). |
 | `analysis_points` | `requirements.Requirement` holds text only | The airspeeds of the linear model family. |
 

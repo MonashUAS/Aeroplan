@@ -263,7 +263,8 @@ class EscData(MuasModel):
 
 
 class BatteryData(MuasModel):
-    """The battery of a propulsion system (contract B /battery). The file has no internal resistance."""
+    """The battery of a propulsion system (contract B /battery). Contract B has no internal resistance. Schema 0.6.2 adds
+    `resistance`: the internal resistance of the whole pack (cells in series times the cell value, over the strings)."""
 
     model: Optional[str] = None
     cells_s: int = Field(ge=1)
@@ -273,6 +274,8 @@ class BatteryData(MuasModel):
     cell_v_min: Optional[Quantity] = None
     cell_v_max: Optional[Quantity] = None
     mass: Optional[Quantity] = None
+    resistance: Optional[Quantity] = Field(None, description="Internal resistance of the pack, ohm (cells_s times the cell "
+                                           "resistance, over cells_p)")
 
 
 class PropulsionSystemData(MuasModel):

@@ -2,7 +2,7 @@
 import sys as _sys
 from pathlib import Path as _Path
 
-MUAS_SCHEMA_VERSION = "0.6.1"
+MUAS_SCHEMA_VERSION = "0.6.2"
 
 #: The repository root (this file is aeroplan/__init__.py)
 REPO_ROOT = _Path(__file__).resolve().parents[1]
