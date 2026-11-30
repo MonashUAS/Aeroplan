@@ -239,9 +239,33 @@ def _emst_outputs(res: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
+def _blade_lift_rotors(doc: Dict[str, Any], ctx: Context, rotor: Dict[str, Any]) -> str:
+    """Give each rotor part of the multirotor the generator `blade` (the Proptimiser blade and hub, `_rotor_mesh`) in place of
+    the demo disc, and return the line for `changes`. The disc stays when the settings name no mesh design or the design files
+    are missing. The mesh scale is 1: the design is the blade of the rotor (its tip diameter must match the package diameter)."""
+    design = rotor.get("mesh_design")
+    if not design:
+        return "lift rotors stay discs: the settings name no rotor.mesh_design"
+    ref, mesh = _rotor_mesh(ctx, str(design), ctx.aircraft, 1.0, LIFT_SYSTEM_MULTIROTOR)
+    if ref is None:
+        return f"lift rotors stay discs (no rotor mesh): {mesh}"
+    node = adh_doc.node(doc, "1.2.3.9")
+    d_mesh, d_pkg = 2.0 * mesh.tip_radius_m, float(rotor["diameter_m"])
+    for item in [node] + list(node.get("subcomponents") or []):
+        m = item["muas"]
+        for v in m.get("visual") or []:
+            if v.get("generator") == "disc":
+                v.update({"generator": "blade", "mesh": ref, "shape": {"centre": v["shape"]["centre"], "axis": v["shape"]["axis"],
+                          "spin": m["propeller"]["spin"]},
+                          "source": f"Proptimiser {design} (scale 1, {mesh.n_blades} blades and hub). The blade solid has the tip "
+                                    f"diameter {d_mesh:.4f} m, the propeller diameter is {d_pkg:.4f} m."})
+    return f"lift rotor mesh {design}: {len(mesh.tri)} triangles, tip diameter {d_mesh:.4f} m (package diameter {d_pkg:.4f} m)"
+
+
 def _ingest_multirotor(doc: Dict[str, Any], ctx: Context, st: Dict[str, Any]):
     """Seed the multirotor from the settings, then read the results of `generate` when they exist."""
     changes = multirotor.seed(doc, ctx.aircraft, st["multirotor"])
+    changes.append(_blade_lift_rotors(doc, ctx, st["multirotor"]["rotor"]))
     path = ctx.work / "asb" / RESULTS
     if not path.is_file():
         changes.append(f"no {path.relative_to(ctx.root).as_posix()}: no body-drag aero dataset and no EMST record yet. "
@@ -627,6 +651,7 @@ def multirotor_report(spec: Dict[str, Any], results: Dict[str, Any], ph: List[st
 # ======================================================================================================== quadplane
 RHO0 = 1.225                       # kg/m3, the air of the Proptimiser tables (component.RHO0)
 LIFT_SYSTEM = "rosella_lift"
+LIFT_SYSTEM_MULTIROTOR = "lift"
 #: view values of the demo rotor discs (drawing only, no sizing meaning): thickness (m) and alpha
 DISC_THICKNESS_M, DISC_ALPHA = 0.004, 0.3
 #: the copied Currawong nodes. Each copy keeps its child nodes (ailerons under the wing, stabilizer under the empennage).
