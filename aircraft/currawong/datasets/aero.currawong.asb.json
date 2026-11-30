@@ -8,7 +8,7 @@
       }
     ],
     "creation_date": {
-      "date": "2026-11-29"
+      "date": "2026-11-30"
     },
     "file_version": {
       "value": "1"
@@ -96,7 +96,7 @@
       "units": "nd",
       "initial_value": "0.016856711552354367",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job polar, AeroBuildup, 16 rows with CL from -0.114 to 1.300 (inside CL_min -0.6 to CL_max 1.3), least squares CD on CL^2, plus 0.000000 = () m^2 / 1.0762 m^2 (the sizing drag areas of the model file result, placeholder: the nacelle and stopped-propeller values are stand-ins); placeholder: true"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job polar, AeroBuildup, 16 rows with CL from -0.114 to 1.300 (inside CL_min -0.6 to CL_max 1.3), least squares CD on CL^2, plus 0.000000 = () m^2 / 1.0762 m^2 (the sizing drag areas of the model file result, placeholder: the nacelle and stopped-propeller values are stand-ins); placeholder: true"
       }
     },
     {
@@ -105,7 +105,7 @@
       "units": "1_per_rad",
       "initial_value": "0.0018124347560785883",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CDde); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CDde); placeholder: false"
       }
     },
     {
@@ -114,7 +114,7 @@
       "units": "nd",
       "initial_value": "0.53523236308647193",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CL - CLa alpha - CLde de); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CL - CLa alpha - CLde de); placeholder: false"
       }
     },
     {
@@ -123,7 +123,7 @@
       "units": "1_per_rad",
       "initial_value": "5.4353278875831474",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CLa); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CLa); placeholder: false"
       }
     },
     {
@@ -132,7 +132,7 @@
       "units": "1_per_rad",
       "initial_value": "0.42382161847500543",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CLde); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CLde); placeholder: false"
       }
     },
     {
@@ -141,7 +141,7 @@
       "units": "1_per_rad",
       "initial_value": "8.244348688093373",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CLq); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CLq); placeholder: false"
       }
     },
     {
@@ -150,7 +150,7 @@
       "units": "1_per_rad",
       "initial_value": "-0.25625020007605687",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CYb); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CYb); placeholder: false"
       }
     },
     {
@@ -159,7 +159,7 @@
       "units": "1_per_rad",
       "initial_value": "0.17624182907515151",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CYdr); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CYdr); placeholder: false"
       }
     },
     {
@@ -168,7 +168,7 @@
       "units": "1_per_rad",
       "initial_value": "-0.045418573582968122",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CYp); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CYp); placeholder: false"
       }
     },
     {
@@ -177,7 +177,7 @@
       "units": "1_per_rad",
       "initial_value": "0.23162234608333754",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CYr); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (CYr); placeholder: false"
       }
     },
     {
@@ -186,7 +186,7 @@
       "units": "1_per_rad",
       "initial_value": "-0.043711302514480035",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Clb); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Clb); placeholder: false"
       }
     },
     {
@@ -195,7 +195,7 @@
       "units": "1_per_rad",
       "initial_value": "0.3131889217881586",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Clda); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Clda); placeholder: false"
       }
     },
     {
@@ -204,7 +204,7 @@
       "units": "1_per_rad",
       "initial_value": "0.01480115670428706",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cldr); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cldr); placeholder: false"
       }
     },
     {
@@ -213,7 +213,7 @@
       "units": "1_per_rad",
       "initial_value": "-0.57241665253474072",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Clp); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Clp); placeholder: false"
       }
     },
     {
@@ -222,7 +222,7 @@
       "units": "1_per_rad",
       "initial_value": "0.11275749944004577",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Clr); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Clr); placeholder: false"
       }
     },
     {
@@ -231,7 +231,7 @@
       "units": "nd",
       "initial_value": "0.20752912839618987",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cm - Cma alpha - Cmde de); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cm - Cma alpha - Cmde de); placeholder: false"
       }
     },
     {
@@ -240,7 +240,7 @@
       "units": "1_per_rad",
       "initial_value": "-0.46691762577004803",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cma); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cma); placeholder: false"
       }
     },
     {
@@ -249,7 +249,7 @@
       "units": "1_per_rad",
       "initial_value": "-1.7204922559139484",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cmde); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cmde); placeholder: false"
       }
     },
     {
@@ -258,7 +258,7 @@
       "units": "1_per_rad",
       "initial_value": "-19.387524462983627",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cmq); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cmq); placeholder: false"
       }
     },
     {
@@ -267,7 +267,7 @@
       "units": "1_per_rad",
       "initial_value": "0.079548647929589905",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cnb); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cnb); placeholder: false"
       }
     },
     {
@@ -276,7 +276,7 @@
       "units": "1_per_rad",
       "initial_value": "-0.0030488041939996813",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cnda); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cnda); placeholder: false"
       }
     },
     {
@@ -285,7 +285,7 @@
       "units": "1_per_rad",
       "initial_value": "-0.076121822679608139",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cndr); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cndr); placeholder: false"
       }
     },
     {
@@ -294,7 +294,7 @@
       "units": "1_per_rad",
       "initial_value": "-0.032205902361586124",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cnp); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cnp); placeholder: false"
       }
     },
     {
@@ -303,7 +303,7 @@
       "units": "1_per_rad",
       "initial_value": "-0.090767348686810551",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cnr); placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job stability, method combined, alpha -2.0721 deg, elevator 3.2796 deg, 17.5 m/s (Cnr); placeholder: false"
       }
     },
     {
@@ -312,7 +312,7 @@
       "units": "nd",
       "initial_value": "0.038790032291630458",
       "description": {
-        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-29) job polar, AeroBuildup, 16 rows with CL from -0.114 to 1.300 (inside CL_min -0.6 to CL_max 1.3), least squares CD on CL^2; placeholder: false"
+        "value": "source: AeroSandbox currawong AeroSandbox spoke (2026-11-30) job polar, AeroBuildup, 16 rows with CL from -0.114 to 1.300 (inside CL_min -0.6 to CL_max 1.3), least squares CD on CL^2; placeholder: false"
       }
     },
     {

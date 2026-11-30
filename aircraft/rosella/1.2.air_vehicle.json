@@ -1810,6 +1810,27 @@
         }
       },
       "source": "stand-in: ESC duty limit with a margin for the control"
+    },
+    {
+      "name": "analysis:speeds",
+      "description": "Airspeeds of the linear model family (gain-scheduling study)",
+      "category": "analysis",
+      "priority": "medium",
+      "verification_method": "analysis",
+      "status": "draft",
+      "acceptance_criteria": "A linear model exists at each airspeed.",
+      "muas": {
+        "analysis_points": {
+          "speeds_mps": [
+            14.361,
+            18.845,
+            19.288
+          ],
+          "source": "Sizing result H4_12S (settings/H4_12S.json, result.names): stall speed Vs, lap cruise speed V_lap and map speed V_map. An estimate of the sizing, not a flight test.",
+          "placeholder": true
+        }
+      },
+      "source": "Sizing result H4_12S (settings/H4_12S.json, result.names): stall speed Vs, lap cruise speed V_lap and map speed V_map. An estimate of the sizing, not a flight test."
     }
   ]
 }

@@ -9,7 +9,7 @@
     }
   },
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.1",
     "instance": "redback_airvehicle",
     "mass_properties": {
       "mass": {

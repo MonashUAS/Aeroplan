@@ -2,7 +2,7 @@
   "wbs_no": "1.2.5",
   "name": "Avionics",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.1",
     "instance": "avionics",
     "mass_properties": {
       "mass": {

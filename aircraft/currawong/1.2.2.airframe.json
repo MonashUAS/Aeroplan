@@ -2,7 +2,7 @@
   "wbs_no": "1.2.2",
   "name": "Airframe",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.1",
     "instance": "airframe",
     "ground_contacts": [
       {
@@ -140,7 +140,7 @@
       "name": "Landing gear",
       "description": "Landing gear (mass model of the Master Specification Sheet)",
       "muas": {
-        "ext_version": "0.6.0",
+        "ext_version": "0.6.1",
         "instance": "landing_gear",
         "mass_properties": {
           "mass": {

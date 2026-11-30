@@ -9,7 +9,7 @@
     }
   },
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.1",
     "instance": "currawong_airvehicle",
     "mass_properties": {
       "mass": {
@@ -100,7 +100,7 @@
     "datasets": [
       {
         "role": "aero",
-        "ref": "asset:sha256:e9adf6d2db2a1a4d5c2b716bee5e2b50c53cf84613b9fca7ad316f78078004f1"
+        "ref": "asset:sha256:fd9abe1ef7d5be88c2eaa1b06c01028b400f2951d13194032b752764f66ec499"
       },
       {
         "role": "other",
