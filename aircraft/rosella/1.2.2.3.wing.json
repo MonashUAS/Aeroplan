@@ -2,7 +2,7 @@
   "wbs_no": "1.2.2.3",
   "name": "Wing",
   "muas": {
-    "ext_version": "0.6.1",
+    "ext_version": "0.6.2",
     "instance": "wing_main",
     "lifting_surface": {
       "surface_name": "Main Wing",

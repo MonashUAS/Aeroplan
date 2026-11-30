@@ -56,3 +56,22 @@ tubes:
     p1_m: [-1.582624, 0.0, 0.020552]
     source: "User 2026-10-21: tail boom 1375 mm long, 25.4 mm outer diameter, 23.4 mm inner diameter, no angle to the origin axes, forward end at 207.624 mm aft of and 20.552 mm below the wing root leading edge (Creo placement point 0.000, -20.552, -207.624 mm)"
     placeholder: false
+# nose_gear: the CAD export holds only the main gear (gear.stl: x -0.196 to -0.124 m, the two main wheels). The aircraft has
+#   a nose gear (user, 2026-11-30). User decision of 2026-11-30: the nose gear is 5 cm shorter than the main gear, so the
+#   aircraft rests nose down on its three wheels. x_m: the NOSE contact of the retired hand config (AeroPlan package 0.1.0).
+#   wheel_radius_m: the main wheel of the CAD gear (x extent 71.4 mm, measured 2026-11-30). strut_top_z_m: the bottom of the
+#   CAD fuselage at x 0.627 m (z 0.064 m, measured 2026-11-30). strut_radius_m and wheel_width_m: stand-ins (no CAD part).
+nose_gear:
+  instance: nose_gear
+  name: Nose gear
+  description: Nose gear (strut and wheel). Not in the CAD export, shape from the settings
+  contact: NOSE
+  main_contact: LEFT_MAIN
+  x_m: 0.627
+  shorter_than_main_m: 0.05
+  wheel_radius_m: 0.0357
+  wheel_width_m: 0.02
+  strut_top_z_m: 0.064
+  strut_radius_m: 0.004
+  source: "User 2026-11-30: the Currawong has a nose gear, 5 cm shorter than the main gear. x from the retired hand config NOSE contact, wheel radius from the CAD main wheel, strut top at the CAD fuselage bottom. Strut radius and wheel width are stand-ins"
+  placeholder: true

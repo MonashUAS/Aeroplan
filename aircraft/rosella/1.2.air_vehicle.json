@@ -9,7 +9,7 @@
     }
   },
   "muas": {
-    "ext_version": "0.6.1",
+    "ext_version": "0.6.2",
     "instance": "rosella_airvehicle",
     "mass_properties": {
       "mass": {
@@ -1831,6 +1831,467 @@
         }
       },
       "source": "Sizing result H4_12S (settings/H4_12S.json, result.names): stall speed Vs, lap cruise speed V_lap and map speed V_map. An estimate of the sizing, not a flight test."
+    },
+    {
+      "name": "mission:rosella_study",
+      "description": "Mission profile rosella_study",
+      "category": "mission",
+      "priority": "medium",
+      "verification_method": "SITL run, then flight test",
+      "status": "draft",
+      "acceptance_criteria": "The aircraft flies every item and lands. The flight ends disarmed.",
+      "muas": {
+        "mission": {
+          "name": "rosella_study",
+          "site": "pdarcs",
+          "params": {
+            "AIRSPEED_CRUISE": 18.845,
+            "AIRSPEED_MIN": 17.233,
+            "Q_ASSIST_SPEED": 14.233,
+            "Q_WP_SPD_UP": 2.5,
+            "Q_WP_SPD_DN": 1.5,
+            "WP_LOITER_RAD": 65.7,
+            "Q_TRANSITION_MS": 15000.0
+          },
+          "items": [
+            {
+              "type": "vtol_takeoff",
+              "alt_agl_m": 30.0
+            },
+            {
+              "type": "transition",
+              "to": "fixed_wing"
+            },
+            {
+              "type": "speed",
+              "airspeed_ms": 18.845
+            },
+            {
+              "label": "climb_end",
+              "type": "waypoint",
+              "ahead_m": 456.62,
+              "right_m": 0.0,
+              "alt_agl_m": 93.0
+            },
+            {
+              "label": "lap_start",
+              "type": "waypoint",
+              "ahead_m": 656.0,
+              "right_m": 0.0,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 2215.56,
+              "right_m": 0.0,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 2215.56,
+              "right_m": 125.44,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 656.0,
+              "right_m": 125.44,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "jump",
+              "to": "lap_start",
+              "repeat": 6
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 656.0,
+              "right_m": 0.0,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "speed",
+              "airspeed_ms": 19.288
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 915.0,
+              "right_m": 0.0,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 961.46,
+              "right_m": 19.24,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 980.7,
+              "right_m": 65.7,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 961.46,
+              "right_m": 112.16,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 915.0,
+              "right_m": 131.41,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 656.0,
+              "right_m": 131.41,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 609.54,
+              "right_m": 150.65,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 590.3,
+              "right_m": 197.11,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 609.54,
+              "right_m": 243.57,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 656.0,
+              "right_m": 262.82,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 915.0,
+              "right_m": 262.82,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 961.46,
+              "right_m": 282.06,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 980.7,
+              "right_m": 328.52,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 961.46,
+              "right_m": 374.98,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 915.0,
+              "right_m": 394.23,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 656.0,
+              "right_m": 394.23,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 609.54,
+              "right_m": 413.47,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 590.3,
+              "right_m": 459.93,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 609.54,
+              "right_m": 506.39,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 656.0,
+              "right_m": 525.64,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 915.0,
+              "right_m": 525.64,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 961.46,
+              "right_m": 544.88,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 980.7,
+              "right_m": 591.34,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 961.46,
+              "right_m": 637.8,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 915.0,
+              "right_m": 657.05,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 656.0,
+              "right_m": 657.05,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "speed",
+              "airspeed_ms": 18.845
+            },
+            {
+              "label": "return_end",
+              "type": "waypoint",
+              "ahead_m": 141.33,
+              "right_m": 0.0,
+              "alt_agl_m": 30.0
+            },
+            {
+              "type": "transition",
+              "to": "multicopter"
+            },
+            {
+              "type": "loiter_time",
+              "time_s": 60.0,
+              "ahead_m": 0.0,
+              "right_m": 0.0,
+              "alt_agl_m": 30.0
+            },
+            {
+              "type": "vtol_land",
+              "ahead_m": 0.0,
+              "right_m": 0.0
+            }
+          ],
+          "notes": [
+            "Placeholder mission: the speeds Vs, V_lap and V_map are results of the H4_12S sizing (an estimate, not a flight test).",
+            "Heights, rates, distances and times: settings/rosella.json components.mission.params. Speeds: V_lap 18.845, V_map 19.288, Vs 14.361 m/s (sizing result names).",
+            "Turn radius V^2 / (g tan 30 deg): 62.7 m at V_lap (laps), 65.7 m at V_map (survey, line spacing 131.4 m). The sizing model uses the stand-in 40 m (cruise_aero.map_turn_radius_m): its survey path is shorter. The lap bank angle is the survey bank angle (the sizing has none for the laps).",
+            "AIRSPEED_MIN is 1.2 Vs: ArduPlane 4.7.0 AIRSPEED_MIN says 'Should be set to 20% higher than level flight stall speed'. Q_ASSIST_SPEED is AIRSPEED_MIN less 3 m/s: ArduPlane 4.7.0 Q_ASSIST_SPEED says 'set to 3 m/s below the minimum airspeed you will fly at'.",
+            "Q_WP_SPD_UP and Q_WP_SPD_DN are in m/s in Plane-4.7.0 (the old names Q_WP_SPEED_UP and Q_WP_SPEED_DN were in cm/s). Q_TRANSITION_MS is the time after the minimum airspeed is reached: the sizing transition_s (the whole transition) is a stand-in for it. WP_LOITER_RAD is the survey turn radius.",
+            "The back transition ends over home. Its start is 141 m before home at 30 m: V_lap times transition_s over 2 (a constant deceleration, a stand-in).",
+            "Survey: the lines run along the take-off heading from the end of the laps, to the right. Each turn has three waypoints on its half circle. The place of the survey is a stand-in: no site survey area exists yet.",
+            "Laps: 7 racetracks of 3370 m along the heading: two straights of 1559.6 m and two legs of 125.4 m (corner waypoints, the polyline length is the lap length). The fixed-wing climb is inside the transit leg."
+          ]
+        }
+      }
+    },
+    {
+      "name": "mission:rosella_demo",
+      "description": "Mission profile rosella_demo",
+      "category": "mission",
+      "priority": "medium",
+      "verification_method": "SITL run, then flight test",
+      "status": "draft",
+      "acceptance_criteria": "The aircraft flies every item and lands. The flight ends disarmed.",
+      "muas": {
+        "mission": {
+          "name": "rosella_demo",
+          "site": "pdarcs",
+          "params": {
+            "AIRSPEED_CRUISE": 18.845,
+            "AIRSPEED_MIN": 17.233,
+            "Q_ASSIST_SPEED": 14.233,
+            "Q_WP_SPD_UP": 2.5,
+            "Q_WP_SPD_DN": 1.5,
+            "WP_LOITER_RAD": 65.7,
+            "Q_TRANSITION_MS": 15000.0
+          },
+          "items": [
+            {
+              "type": "vtol_takeoff",
+              "alt_agl_m": 30.0
+            },
+            {
+              "type": "transition",
+              "to": "fixed_wing"
+            },
+            {
+              "type": "speed",
+              "airspeed_ms": 18.845
+            },
+            {
+              "type": "loiter_to_alt",
+              "radius_m": 62.72,
+              "ahead_m": 125.44,
+              "right_m": 0.0,
+              "alt_agl_m": 93.0
+            },
+            {
+              "label": "lap_start",
+              "type": "waypoint",
+              "ahead_m": 125.44,
+              "right_m": 0.0,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 325.44,
+              "right_m": 0.0,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 325.44,
+              "right_m": 125.44,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 125.44,
+              "right_m": 125.44,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 125.44,
+              "right_m": 0.0,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "speed",
+              "airspeed_ms": 19.288
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 245.44,
+              "right_m": 0.0,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 291.9,
+              "right_m": 19.24,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 311.15,
+              "right_m": 65.7,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 291.9,
+              "right_m": 112.16,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 245.44,
+              "right_m": 131.41,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 125.44,
+              "right_m": 131.41,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 78.98,
+              "right_m": 150.65,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 59.74,
+              "right_m": 197.11,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 78.98,
+              "right_m": 243.57,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 125.44,
+              "right_m": 262.82,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 245.44,
+              "right_m": 262.82,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "speed",
+              "airspeed_ms": 18.845
+            },
+            {
+              "label": "return_end",
+              "type": "waypoint",
+              "ahead_m": 141.33,
+              "right_m": 0.0,
+              "alt_agl_m": 30.0
+            },
+            {
+              "type": "transition",
+              "to": "multicopter"
+            },
+            {
+              "type": "loiter_time",
+              "time_s": 60.0,
+              "ahead_m": 0.0,
+              "right_m": 0.0,
+              "alt_agl_m": 30.0
+            },
+            {
+              "type": "vtol_land",
+              "ahead_m": 0.0,
+              "right_m": 0.0
+            }
+          ],
+          "notes": [
+            "Placeholder mission: the speeds Vs, V_lap and V_map are results of the H4_12S sizing (an estimate, not a flight test).",
+            "Heights, rates, distances and times: settings/rosella.json components.mission.params. Speeds: V_lap 18.845, V_map 19.288, Vs 14.361 m/s (sizing result names).",
+            "Turn radius V^2 / (g tan 30 deg): 62.7 m at V_lap (laps), 65.7 m at V_map (survey, line spacing 131.4 m). The sizing model uses the stand-in 40 m (cruise_aero.map_turn_radius_m): its survey path is shorter. The lap bank angle is the survey bank angle (the sizing has none for the laps).",
+            "AIRSPEED_MIN is 1.2 Vs: ArduPlane 4.7.0 AIRSPEED_MIN says 'Should be set to 20% higher than level flight stall speed'. Q_ASSIST_SPEED is AIRSPEED_MIN less 3 m/s: ArduPlane 4.7.0 Q_ASSIST_SPEED says 'set to 3 m/s below the minimum airspeed you will fly at'.",
+            "Q_WP_SPD_UP and Q_WP_SPD_DN are in m/s in Plane-4.7.0 (the old names Q_WP_SPEED_UP and Q_WP_SPEED_DN were in cm/s). Q_TRANSITION_MS is the time after the minimum airspeed is reached: the sizing transition_s (the whole transition) is a stand-in for it. WP_LOITER_RAD is the survey turn radius.",
+            "The back transition ends over home. Its start is 141 m before home at 30 m: V_lap times transition_s over 2 (a constant deceleration, a stand-in).",
+            "Survey: the lines run along the take-off heading from the end of the laps, to the right. Each turn has three waypoints on its half circle. The place of the survey is a stand-in: no site survey area exists yet.",
+            "Demo: every point is inside 400 m of home. The same speeds, heights and turn radii as the study. One lap with a 200 m straight (study 1560 m). 3 survey lines of 120 m (study 6 lines of 259 m). The transit is gone: the climb is a loiter circle (loiter_to_alt) at the start of the lap, because the climb run 457 m does not fit. The layout numbers are choices for the limit, not sizing numbers."
+          ]
+        }
+      }
     }
   ]
 }

@@ -2,7 +2,7 @@
   "wbs_no": "1.2.3.9",
   "name": "PropellerOrFanInstallation",
   "muas": {
-    "ext_version": "0.6.1",
+    "ext_version": "0.6.2",
     "instance": "prop_cruise",
     "fidelity": "L1",
     "propeller": {
@@ -189,7 +189,7 @@
       "name": "Lift rotor 1",
       "description": "Lift rotor, ArduPilot motor 1, front right",
       "muas": {
-        "ext_version": "0.6.1",
+        "ext_version": "0.6.2",
         "instance": "prop_lift_1",
         "fidelity": "L1",
         "propeller": {
@@ -257,7 +257,7 @@
       "name": "Lift rotor 2",
       "description": "Lift rotor, ArduPilot motor 2, rear left",
       "muas": {
-        "ext_version": "0.6.1",
+        "ext_version": "0.6.2",
         "instance": "prop_lift_2",
         "fidelity": "L1",
         "propeller": {
@@ -325,7 +325,7 @@
       "name": "Lift rotor 3",
       "description": "Lift rotor, ArduPilot motor 3, front left",
       "muas": {
-        "ext_version": "0.6.1",
+        "ext_version": "0.6.2",
         "instance": "prop_lift_3",
         "fidelity": "L1",
         "propeller": {
@@ -393,7 +393,7 @@
       "name": "Lift rotor 4",
       "description": "Lift rotor, ArduPilot motor 4, rear right",
       "muas": {
-        "ext_version": "0.6.1",
+        "ext_version": "0.6.2",
         "instance": "prop_lift_4",
         "fidelity": "L1",
         "propeller": {

@@ -2,7 +2,7 @@
   "wbs_no": "1.10.2",
   "name": "DataRepository",
   "muas": {
-    "ext_version": "0.6.1",
+    "ext_version": "0.6.2",
     "instance": "data_repository",
     "assets": [
       {
@@ -235,7 +235,7 @@
           "asset:sha256:495fec23b481867035055f78d7d9c231bf84f50b540d65f290c3fb5248b2758f",
           "asset:sha256:c9aa30bbc540103c6cbb6c31cb70f2551d38cfe02d418e8f05271f7aeabef666"
         ],
-        "built_against": "currawong@0.2.23",
+        "built_against": "currawong@0.2.25",
         "dataset": {
           "form": "daveml-adh",
           "model_description": {
@@ -556,7 +556,7 @@
         "derived_from": [
           "asset:sha256:f942d9efe79aba9dabc183613a8a4322be1c70c1e6d1e50c917a8154e49c1f4d"
         ],
-        "built_against": "currawong@0.2.23",
+        "built_against": "currawong@0.2.25",
         "dataset": {
           "form": "tables",
           "model_description": {

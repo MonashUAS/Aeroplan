@@ -84,6 +84,7 @@ Made from the first line of each module docstring. Do not edit it by hand: run `
 | `aerosandbox/plot.py` | Plots of a model, a `Result` or a `Snapshot`. Nothing here calls the solver: the plotter only reads numbers. |
 | `aerosandbox/result.py` | The result of a solve, and a snapshot of one iterate. |
 | `aerosandbox/spoke.py` | AeroSandbox spoke: the initial sizing -> ADH performance record of the air vehicle, the ADH aircraft -> an AeroSandbox model |
+| `aerosandbox/study_missions.py` | The two Rosella missions: the study mission and the demo mission, as `muas.mission` profiles (schema 0.6.2). |
 | `aerosandbox/window.py` | The window: change a few params of a model, see the design and the limits change, and optimise the free ones in front of you. |
 | `ardupilot/spoke.py` | ArduPilot spoke: flight events and flight files of the autopilot. |
 | `assets.py` | The asset register (1.10.2 DataRepository `muas.assets`) and the datasets it names. |
@@ -114,6 +115,7 @@ Made from the first line of each module docstring. Do not edit it by hand: run `
 | `frame.py` | The design frame: FRD (x forward, y right, z down, metres) with its origin at the wing root leading edge. |
 | `geometry.py` | Shape helpers between the ADH geometry classes and the tool shapes (flow5 wings and bodies, meshes). |
 | `gltf.py` | glTF 2.0 binary (GLB): the 3D view of the aircraft in a `.muas` package (`preview/aircraft.glb`). |
+| `ground.py` | Ground contacts from the parts: STRUCTURE points at the extreme points of the generated part meshes. |
 | `h5json.py` | JSON <-> HDF5: the data files of a `.muas` package (`data/<name>.h5`). |
 | `mass_model.py` | The mass model: point masses -> mass, CG and inertia. Design frame (FRD: x forward, y right, z down), SI. |
 | `muas/aircraft.py` | MUAS extension types of the aircraft ADH document. |

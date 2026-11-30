@@ -71,10 +71,12 @@ from aeroplan.daveml_adh import from_xml
 from aeroplan.dml_validate import validate_dml
 from aeroplan.frame import flip_array, flip_doc, flip_point, planform_le_x
 from aeroplan.geometry import body_adh, body_frames, planform_of, planform_reference
+from aeroplan.muas.mission import mission_requirement
 from aeroplan.muas.requirement import AnalysisPoints, Target, analysis_requirement, target_requirement
 from aeroplan.spokes import Context, set_sources
 
 from . import component
+from .study_missions import PARAMS as MISSION_PARAMS, rosella_missions
 
 NAME = "AeroSandbox"
 FILE = "athena_outputs.txt"
@@ -1451,12 +1453,13 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
     # The contract B parts that Aerolink reads and the sizing does not give: the chain resistance, the ESC end points, the
     # Ct/Cp table and the throttle map. r_tot is the motor, the ESC and the lead (contract B: the battery resistance stays out).
     r_tot = float(n["rm"]) + float(mf.v("esc", "re_ohm")) + 0.5 * (float(n["R_w_f"]) + float(n["R_w_r"]))
+    cells_p = int(mf.v("battery", "strings"))
+    r_cell = mf.param("battery", "cell_resistance_mohm")
+    r_pack = rep["cells_s"] * float(r_cell["value"]) / 1000.0 / cells_p            # ohm: cells_s cell resistances over the strings
     table, why = _lift_table(ctx, st)
     system_tables = None
     if table is not None:
         ctcp = lift_ctcp(table["lift_bemt"]["columns"], float(d["scale"]), float(rep["rotors"]["H_TO_f"]["omega_rad_s"]))
-        cells_p = int(mf.v("battery", "strings"))
-        r_pack = rep["cells_s"] * float(mf.v("battery", "cell_resistance_mohm")) / 1000.0 / cells_p
         duty_max = float(mf.v("esc", "duty_max"))
         i_cap = float(n["i0"]) + float(d["q_cap"]) * float(n["kv_rad"])
         v_nom = rep["cells_s"] * float(st["electrical"]["cell_nominal_V"]["value"])
@@ -1485,9 +1488,13 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
         "battery": {"model": "sized pack (not a maker part)", "cells_s": rep["cells_s"], "cells_p": int(mf.v("battery", "strings")),
                     "capacity": _q(d["cap_Ah"], "A*h"),
                     "v_nominal": _q(rep["cells_s"] * float(st["electrical"]["cell_nominal_V"]["value"]), "V"),
-                    "mass": _q(n["m_batt"], "kg")},
+                    "mass": _q(n["m_batt"], "kg"),
+                    "resistance": _q(r_pack, "ohm")},
         "warnings": warn, "source": ref, "placeholder": True}
     pm_["propulsion_system"]["warnings"] += [
+        f"Battery resistance {1000.0 * r_pack:.1f} mohm = {rep['cells_s']} cells in series x {r_cell['value']} mohm per cell / "
+        f"{cells_p} strings. Placeholder: the cell value is a stand-in (model file battery.cell_resistance_mohm: "
+        f"{r_cell.get('source', 'no source')}).",
         f"Motor r_tot {r_tot:.4f} ohm = motor resistance {n['rm']:.3f} + ESC resistance (model file esc.re_ohm, stand-in) + the "
         "mean lead resistance of the front and rear runs (sizing). The motor is first order (kappa 1, no friction torque).",
         f"ESC end points {ESC_PWM_US[0]} to {ESC_PWM_US[1]} us: the ArduPilot QuadPlane defaults (Q_M_PWM_MIN, Q_M_PWM_MAX). "
@@ -1591,11 +1598,16 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
                    f"{rep['energy_total_Wh']:.0f} Wh, T/W {tw:.2f}")
 
     # ---- the limits of the model as requirements of node 1.2
-    kept = [r for r in air.get("requirements") or [] if not str(r.get("name", "")).startswith(("sizing:", "analysis:"))]
-    reqs = kept + _targets(mf) + [_analysis_points(rep, case)]
+    kept = [r for r in air.get("requirements") or []
+            if not str(r.get("name", "")).startswith(("sizing:", "analysis:", "mission:"))]
+    missions = [mission_requirement(m) for m in rosella_missions(
+        {k: mf.v("mission", k) for k in MISSION_PARAMS}, rep["names"])]
+    reqs = kept + _targets(mf) + [_analysis_points(rep, case)] + missions
     air["requirements"] = reqs
-    changes.append(f"requirements: {len(reqs) - 1} sizing targets (limits of the model file) and the analysis speeds "
-                   f"{reqs[-1]['muas']['analysis_points']['speeds_mps']} m/s (placeholder)")
+    changes.append(f"requirements: {len(reqs) - len(missions) - 1} sizing targets (limits of the model file), the analysis speeds "
+                   f"{reqs[-1 - len(missions)]['muas']['analysis_points']['speeds_mps']} m/s (placeholder) and "
+                   f"{len(missions)} missions: " + ", ".join(
+                       f"{m['muas']['mission']['name']} ({len(m['muas']['mission']['items'])} items)" for m in missions))
 
     # ---- 1.2.5.10 autopilot: the surface outputs of the base, motor n on output 4 + n
     ap = adh_doc.node(doc, "1.2.5.10", create=True)

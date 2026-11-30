@@ -3,7 +3,7 @@
   "name": "Propulsion",
   "description": "Rosella propulsion: the Currawong nose propeller (cruise) and the sized lift rotors",
   "muas": {
-    "ext_version": "0.6.1",
+    "ext_version": "0.6.2",
     "instance": "propulsion",
     "datasets": [
       {
@@ -93,6 +93,10 @@
         "mass": {
           "value": 2.524,
           "units": "kg"
+        },
+        "resistance": {
+          "value": 0.03,
+          "units": "ohm"
         }
       },
       "warnings": [
@@ -105,6 +109,7 @@
         "ESC imax_continuous is the maker continuous rating. The sizing needs 64.8 A at full throttle (peak factor times the motor current). The maker peak rating is 80 A.",
         "P_max 1468 W is the shaft power of the static chain at ESC command 1 (motor current 55.0 A, battery current 52.2 A, bus 42.8 V). The sizing peak is 1423 W. The throttle map is the chain model, not a bench measurement.",
         "Throttle map placeholders until bench data: duty_max 0.95 (the ESC command 1 gives this duty, model file esc.duty_max), R_pack 30.0 mohm (12 cells in series, 2 strings, cell resistance model file battery.cell_resistance_mohm), and I_cap 55.0 A (the motor peak current: I0 + q_cap Kv, maker rating). The motor current stays at I_cap above that point.",
+        "Battery resistance 30.0 mohm = 12 cells in series x 5.0 mohm per cell / 2 strings. Placeholder: the cell value is a stand-in (model file battery.cell_resistance_mohm: stand-in: makers say 'low IR' only. aerolink flight battery fits R_b from a flight log).",
         "Motor r_tot 0.1088 ohm = motor resistance 0.080 + ESC resistance (model file esc.re_ohm, stand-in) + the mean lead resistance of the front and rear runs (sizing). The motor is first order (kappa 1, no friction torque).",
         "ESC end points 1000 to 2000 us: the ArduPilot QuadPlane defaults (Q_M_PWM_MIN, Q_M_PWM_MAX). They change when the maker ESC is calibrated."
       ],

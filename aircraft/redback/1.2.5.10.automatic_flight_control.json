@@ -2,7 +2,7 @@
   "wbs_no": "1.2.5.10",
   "name": "AutomaticFlightControl",
   "muas": {
-    "ext_version": "0.6.1",
+    "ext_version": "0.6.2",
     "instance": "autopilot",
     "autopilot": {
       "firmware": "ArduCopter",

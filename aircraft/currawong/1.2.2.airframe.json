@@ -2,7 +2,7 @@
   "wbs_no": "1.2.2",
   "name": "Airframe",
   "muas": {
-    "ext_version": "0.6.1",
+    "ext_version": "0.6.2",
     "instance": "airframe",
     "ground_contacts": [
       {
@@ -13,13 +13,13 @@
           "xyz": [
             0.627,
             0.0,
-            0.355
+            0.305
           ],
           "units": "m"
         },
         "spring_N_per_m": 3000.0,
         "damping_N_per_m_s": 150.0,
-        "source": "AeroPlan package aeroplan.currawong.nominal.0.1.0 (ground, from the retired hand config). Was: hand config ground.nose_gear",
+        "source": "User 2026-11-30: the Currawong has a nose gear, 5 cm shorter than the main gear. x from the retired hand config NOSE contact, wheel radius from the CAD main wheel, strut top at the CAD fuselage bottom. Strut radius and wheel width are stand-ins. z: the LEFT_MAIN z less 0.05 m",
         "placeholder": true
       },
       {
@@ -74,20 +74,54 @@
         "placeholder": true
       },
       {
-        "name": "LEFT_TIP",
+        "name": "NOSE_TIP",
         "type": "STRUCTURE",
         "position": {
           "frame": "design",
           "xyz": [
-            -0.25,
-            -1.65,
-            -0.05
+            0.586,
+            0.0,
+            0.0341
           ],
           "units": "m"
         },
         "spring_N_per_m": 9000.0,
         "damping_N_per_m_s": 450.0,
-        "source": "AeroPlan package aeroplan.currawong.nominal.0.1.0 (ground, from the retired hand config). Was: hand config ground.left_tip, spring and damping times structure_factor 3",
+        "source": "Derived from the generated part fuselage (aeroplan.parts, generated shapes with no CAD): the most forward vertex (the nose). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: AeroPlan package aeroplan.currawong.nominal.0.1.0 (ground, from the retired hand config). Was: hand config ground.tail_skid, spring and damping times structure_factor 3)",
+        "placeholder": true
+      },
+      {
+        "name": "TAIL_LOW",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            -1.4753,
+            -0.0,
+            0.0618
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part htail (aeroplan.parts, generated shapes with no CAD): the lowest vertex of the tail surfaces (fin, rudder, htail, elevator). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: AeroPlan package aeroplan.currawong.nominal.0.1.0 (ground, from the retired hand config). Was: hand config ground.tail_skid, spring and damping times structure_factor 3)",
+        "placeholder": true
+      },
+      {
+        "name": "LEFT_TIP",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            -0.0294,
+            -1.65,
+            -0.0503
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part wing (aeroplan.parts, generated shapes with no CAD): the lowest vertex at the left wing tip. Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: AeroPlan package aeroplan.currawong.nominal.0.1.0 (ground, from the retired hand config). Was: hand config ground.tail_skid, spring and damping times structure_factor 3)",
         "placeholder": true
       },
       {
@@ -96,15 +130,32 @@
         "position": {
           "frame": "design",
           "xyz": [
-            -0.25,
+            -0.0294,
             1.65,
-            -0.05
+            -0.0503
           ],
           "units": "m"
         },
         "spring_N_per_m": 9000.0,
         "damping_N_per_m_s": 450.0,
-        "source": "AeroPlan package aeroplan.currawong.nominal.0.1.0 (ground, from the retired hand config). Was: hand config ground.right_tip, spring and damping times structure_factor 3",
+        "source": "Derived from the generated part wing (aeroplan.parts, generated shapes with no CAD): the lowest vertex at the right wing tip. Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: AeroPlan package aeroplan.currawong.nominal.0.1.0 (ground, from the retired hand config). Was: hand config ground.tail_skid, spring and damping times structure_factor 3)",
+        "placeholder": true
+      },
+      {
+        "name": "PROP_CRUISE_LOW",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            0.656,
+            0.0,
+            0.289
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part propeller (aeroplan.parts, generated shapes with no CAD): the lowest point of the propeller disc (a stopped blade can point down). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: AeroPlan package aeroplan.currawong.nominal.0.1.0 (ground, from the retired hand config). Was: hand config ground.tail_skid, spring and damping times structure_factor 3)",
         "placeholder": true
       }
     ],
@@ -140,7 +191,7 @@
       "name": "Landing gear",
       "description": "Landing gear (mass model of the Master Specification Sheet)",
       "muas": {
-        "ext_version": "0.6.1",
+        "ext_version": "0.6.2",
         "instance": "landing_gear",
         "mass_properties": {
           "mass": {
@@ -197,6 +248,59 @@
               "units": "m"
             },
             "source": "1st Airframe: row 44 FLG Tube (Not Weighed). x: CG Calcs 1 forward tank lg/front. y = 0, z = 0: not in the sheet (stand-in)",
+            "placeholder": true
+          }
+        ]
+      }
+    },
+    {
+      "name": "Nose gear",
+      "description": "Nose gear (strut and wheel). Not in the CAD export, shape from the settings",
+      "muas": {
+        "ext_version": "0.6.2",
+        "instance": "nose_gear",
+        "visual": [
+          {
+            "part": "nose_strut",
+            "generator": "tube",
+            "units": "m",
+            "shape": {
+              "p0": [
+                0.627,
+                0.0,
+                0.064
+              ],
+              "p1": [
+                0.627,
+                0.0,
+                0.2693
+              ],
+              "radius_m": 0.004
+            },
+            "material": "gear",
+            "source": "User 2026-11-30: the Currawong has a nose gear, 5 cm shorter than the main gear. x from the retired hand config NOSE contact, wheel radius from the CAD main wheel, strut top at the CAD fuselage bottom. Strut radius and wheel width are stand-ins",
+            "placeholder": true
+          },
+          {
+            "part": "nose_wheel",
+            "generator": "disc",
+            "units": "m",
+            "shape": {
+              "centre": [
+                0.627,
+                0.0,
+                0.2693
+              ],
+              "axis": [
+                0.0,
+                1.0,
+                0.0
+              ],
+              "radius_m": 0.0357,
+              "thickness_m": 0.02
+            },
+            "material": "gear",
+            "source": "User 2026-11-30: the Currawong has a nose gear, 5 cm shorter than the main gear. x from the retired hand config NOSE contact, wheel radius from the CAD main wheel, strut top at the CAD fuselage bottom. Strut radius and wheel width are stand-ins",
             "placeholder": true
           }
         ]

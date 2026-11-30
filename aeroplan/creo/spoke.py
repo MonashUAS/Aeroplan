@@ -15,6 +15,10 @@ Settings (committed): aeroplan/creo/settings/<aircraft>.yaml
                     frame (FRD, m, from the forward end to the aft end). It goes into the ADH as a subcomponent of `node`
                     with `geometry.body` (ADH Body, the outer shape) and `muas.tube` (inputs, bore, source). It runs
                     without the CAD folder.
+    nose_gear       {instance, name, contact, main_contact, x_m, shorter_than_main_m, wheel_radius_m, wheel_width_m,
+                    strut_top_z_m, strut_radius_m, source, placeholder}: a gear that the CAD export does not hold. It sets
+                    the BOGEY contact `contact` and writes a strut and a wheel for the view (write_nose_gear). It runs
+                    without the CAD folder.
 
 The meshes stay raw files on the user's machine. The `.muas` file holds, for each part: a pointer (path, sha256),
 the transform into the design frame, and for a movable part (aileron_l, aileron_r, elevator, rudder) its hinge axis.
@@ -107,6 +111,50 @@ def write_tubes(doc: Dict[str, Any], tubes: Dict[str, Dict[str, Any]]) -> List[s
     return changes
 
 
+def write_nose_gear(doc: Dict[str, Any], spec: Dict[str, Any]) -> List[str]:
+    """Write the nose gear of the settings: the ground contact `contact` (BOGEY) of node 1.2.2 and a subcomponent with a
+    strut (tube) and a wheel (disc) for the view.
+
+    Design decision (user, 2026-11-30): the aircraft has a nose gear, but the CAD export holds only the main gear. The nose
+    gear is `shorter_than_main_m` shorter than the main gear: the contact z is the z of the main wheel contact `main_contact`
+    less that value (z is down). So the aircraft rests nose down on its three wheels. The strut runs from `strut_top_z_m`
+    (the fuselage bottom) to the wheel axle. The other numbers are stand-ins of the settings. The contact keeps the spring
+    and the damping that it has."""
+    frame = adh_doc.node(doc, "1.2.2")
+    contacts = (frame.get("muas") or {}).get("ground_contacts") or []
+    by_name = {c["name"]: c for c in contacts}
+    main, nose = by_name.get(spec["main_contact"]), by_name.get(spec["contact"])
+    if main is None or nose is None:
+        raise ValueError(f"nose gear: node 1.2.2 needs the ground contacts {spec['main_contact']} and {spec['contact']}")
+    x, r = float(spec["x_m"]), float(spec["wheel_radius_m"])
+    z = round(float(main["position"]["xyz"][2]) - float(spec["shorter_than_main_m"]), 6)
+    axle = [x, 0.0, z - r]
+    changes = []
+    want = dict(nose, type="BOGEY", position={"frame": "design", "xyz": [x, 0.0, z], "units": "m"},
+                source=f"{spec['source']}. z: the {spec['main_contact']} z less {spec['shorter_than_main_m']} m",
+                placeholder=bool(spec.get("placeholder", True)))
+    if want != nose:
+        frame["muas"]["ground_contacts"] = [want if c is nose else c for c in contacts]
+        changes.append(f"{spec['contact']}: nose wheel contact at x {x:g} m, z {z:g} m "
+                       f"({spec['shorter_than_main_m']} m shorter than {spec['main_contact']})")
+    src, ph = spec["source"], bool(spec.get("placeholder", True))
+    visual = [
+        {"part": "nose_strut", "generator": "tube", "material": "gear",
+         "shape": {"p0": [x, 0.0, float(spec["strut_top_z_m"])], "p1": axle, "radius_m": float(spec["strut_radius_m"])},
+         "source": src, "placeholder": ph},
+        {"part": "nose_wheel", "generator": "disc", "material": "gear",
+         "shape": {"centre": axle, "axis": [0.0, 1.0, 0.0], "radius_m": r, "thickness_m": float(spec["wheel_width_m"])},
+         "source": src, "placeholder": ph},
+    ]
+    comp = {"name": spec["name"], "description": spec.get("description", spec["name"]),
+            "muas": {"ext_version": MUAS_SCHEMA_VERSION, "instance": spec["instance"], "visual": visual}}
+    old = next((s for s in frame.get("subcomponents") or [] if (s.get("muas") or {}).get("instance") == spec["instance"]), None)
+    if old is None or old.get("muas", {}).get("visual") != visual:
+        adh_doc.put_subcomponent(frame, comp)
+        changes.append(f"{spec['instance']}: nose strut and wheel for the view, under 1.2.2")
+    return changes
+
+
 def _min_height(want: Dict[str, Any]):
     return {"value": float(want["min_height_m"]), "units": "m"} if want.get("min_height_m") else None
 
@@ -152,8 +200,10 @@ def ingest(doc: Dict[str, Any], ctx: Context):
         changes += _ingest_cad(doc, ctx, st, cad)
     # the tubes follow the body, so they come after the skins
     tube_changes = write_tubes(doc, st.get("tubes") or {})
+    if st.get("nose_gear"):
+        tube_changes += write_nose_gear(doc, st["nose_gear"])
     if not cad.is_dir():
-        return tube_changes if st.get("tubes") else None
+        return tube_changes if st.get("tubes") or st.get("nose_gear") else None
     return changes + tube_changes
 
 

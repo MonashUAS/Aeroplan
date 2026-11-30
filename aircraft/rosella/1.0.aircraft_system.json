@@ -3,16 +3,17 @@
   "name": "Rosella",
   "description": "Rosella aircraft system",
   "muas": {
-    "ext_version": "0.6.1",
+    "ext_version": "0.6.2",
     "instance": "aircraft_system",
     "build": {
-      "aeroplan_commit": "d9c71852018a20540fc36373f0fe07b277ada094",
+      "aeroplan_commit": "f195d453f4b102d16d13b5a98facaa3f68488f1c",
       "aeroplan_dirty": true,
       "built": "2026-11-30",
       "author": "lmca0007",
-      "version": "0.1.26",
+      "version": "0.1.28",
       "spokes": {
-        "AeroSandbox": "14 changes"
+        "AeroSandbox": "14 changes",
+        "ground contacts": "1 changes"
       },
       "placeholder_items": [
         "aircraft_system.air_vehicle.muas.mass_properties",
@@ -75,6 +76,19 @@
         "aircraft_system.air_vehicle.airframe.muas.ground_contacts[0]",
         "aircraft_system.air_vehicle.airframe.muas.ground_contacts[1]",
         "aircraft_system.air_vehicle.airframe.muas.ground_contacts[2]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[3]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[4]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[5]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[6]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[7]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[8]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[9]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[10]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[11]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[12]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[13]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[14]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[15]",
         "aircraft_system.air_vehicle.airframe.subcomponents[0].muas.tube.material_data",
         "aircraft_system.air_vehicle.airframe.subcomponents[0].muas.visual[0]",
         "aircraft_system.air_vehicle.airframe.subcomponents[1].muas.tube.material_data",

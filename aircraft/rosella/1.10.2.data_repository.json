@@ -2,7 +2,7 @@
   "wbs_no": "1.10.2",
   "name": "DataRepository",
   "muas": {
-    "ext_version": "0.6.1",
+    "ext_version": "0.6.2",
     "instance": "data_repository",
     "assets": [
       {
@@ -111,7 +111,7 @@
         "derived_from": [
           "asset:sha256:f8749418cf0a7e6d529a98e77f77f5a5e0910d55c5cc69f02e543a2729c98c0d"
         ],
-        "built_against": "rosella@0.1.25",
+        "built_against": "rosella@0.1.27",
         "dataset": {
           "form": "daveml-adh",
           "model_description": {
@@ -191,7 +191,7 @@
           }
         ],
         "derived_from": [],
-        "built_against": "rosella@0.1.25",
+        "built_against": "rosella@0.1.27",
         "dataset": {
           "form": "tables",
           "model_description": {
@@ -225,7 +225,7 @@
         "derived_from": [
           "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6"
         ],
-        "built_against": "rosella@0.1.25",
+        "built_against": "rosella@0.1.27",
         "dataset": {
           "form": "tables",
           "model_description": {
@@ -259,7 +259,7 @@
         "derived_from": [
           "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6"
         ],
-        "built_against": "rosella@0.1.25",
+        "built_against": "rosella@0.1.27",
         "dataset": {
           "form": "tables",
           "model_description": {

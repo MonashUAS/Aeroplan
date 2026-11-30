@@ -9,7 +9,7 @@
     }
   },
   "muas": {
-    "ext_version": "0.6.1",
+    "ext_version": "0.6.2",
     "instance": "currawong_airvehicle",
     "mass_properties": {
       "mass": {
