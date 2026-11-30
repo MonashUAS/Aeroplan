@@ -71,7 +71,7 @@ from aeroplan.daveml_adh import from_xml
 from aeroplan.dml_validate import validate_dml
 from aeroplan.frame import flip_array, flip_doc, flip_point, planform_le_x
 from aeroplan.geometry import body_adh, body_frames, planform_of, planform_reference
-from aeroplan.muas.requirement import Target, target_requirement
+from aeroplan.muas.requirement import AnalysisPoints, Target, analysis_requirement, target_requirement
 from aeroplan.spokes import Context, set_sources
 
 from . import component
@@ -744,6 +744,18 @@ def _targets(mf: ModelFile) -> List[Dict[str, Any]]:
                    placeholder=bool(p.get("placeholder")))
         out.append(target_requirement(t, "sizing", f"Sizing limit {key} of the {mf.path.stem} model ({comp}.{par})."))
     return out
+
+
+def _analysis_points(rep: Dict[str, Any], case: str) -> Dict[str, Any]:
+    """The ADH requirement `analysis:speeds`: the airspeeds of the linear model family (Aerolink needs it for a trim).
+
+    Design decision: the speeds are three results of the sizing: the stall speed Vs (the lowest speed), the lap cruise speed
+    V_lap and the map speed V_map. A sizing estimate is a stand-in, so the requirement is a placeholder."""
+    n = rep["names"]
+    speeds = sorted({round(float(n[k]), 3) for k in ("Vs", "V_lap", "V_map")})
+    src = (f"Sizing result {case} (settings/{case}.json, result.names): stall speed Vs, lap cruise speed V_lap and map speed "
+           "V_map. An estimate of the sizing, not a flight test.")
+    return analysis_requirement(AnalysisPoints(speeds_mps=speeds, source=src, placeholder=True))
 
 
 def _quad_result(ctx: Context):
@@ -1554,9 +1566,11 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
                    f"{rep['energy_total_Wh']:.0f} Wh, T/W {tw:.2f}")
 
     # ---- the limits of the model as requirements of node 1.2
-    reqs = [r for r in air.get("requirements") or [] if not str(r.get("name", "")).startswith("sizing:")] + _targets(mf)
+    kept = [r for r in air.get("requirements") or [] if not str(r.get("name", "")).startswith(("sizing:", "analysis:"))]
+    reqs = kept + _targets(mf) + [_analysis_points(rep, case)]
     air["requirements"] = reqs
-    changes.append(f"requirements: {len(reqs)} sizing targets (limits of the model file)")
+    changes.append(f"requirements: {len(reqs) - 1} sizing targets (limits of the model file) and the analysis speeds "
+                   f"{reqs[-1]['muas']['analysis_points']['speeds_mps']} m/s (placeholder)")
 
     # ---- 1.2.5.10 autopilot: the surface outputs of the base, motor n on output 4 + n
     ap = adh_doc.node(doc, "1.2.5.10", create=True)

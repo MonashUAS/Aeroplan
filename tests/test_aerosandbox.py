@@ -406,6 +406,17 @@ def test_the_quadplane_view_draws_the_control_surfaces_with_their_hinges(quadpla
     assert not inward, f"parts with inward normals (glTF draws them dark): {inward}"
 
 
+def test_the_quadplane_has_analysis_speeds_from_the_sizing_result(quadplane):
+    """Aerolink needs the requirement `analysis:speeds`. The speeds are the stall, lap and map speeds of the sizing result."""
+    doc, _ = quadplane
+    req = {r["name"]: r for r in adh_doc.node(doc, "1.2")["requirements"]}["analysis:speeds"]
+    pts = req["muas"]["analysis_points"]
+    names = asb_spoke._quad_result(Context("rosella", REPO_ROOT, "AeroSandbox", None))[1]["names"]
+    assert pts["speeds_mps"] == sorted({round(names[k], 3) for k in ("Vs", "V_lap", "V_map")})
+    assert pts["speeds_mps"][0] == pytest.approx(names["Vs"], abs=1e-3)
+    assert pts["placeholder"] is True and pts["source"] and req["category"] == "analysis"
+
+
 def test_the_lift_system_has_the_tables_and_end_points_that_aerolink_reads(quadplane):
     """The lift rotors are motor 1 to 4 on the outputs 5 to 8, each output has the ESC end points, and the lift system has the
     chain resistance, the ESC end points and a role propulsion dataset (Ct/Cp table and throttle map). The numbers come from the
