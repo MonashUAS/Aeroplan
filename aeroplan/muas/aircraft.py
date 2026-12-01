@@ -252,7 +252,10 @@ class MotorData(MuasModel):
 
 
 class EscData(MuasModel):
-    """The ESC of a propulsion system (contract B /esc)."""
+    """The ESC of a propulsion system (contract B /esc). Schema 0.6.3 adds `efficiency` and `standby_current` (user decision
+    2026-11-30). The efficiency is the conversion loss of the switching stage. It is in addition to the ESC resistance in
+    `motor.r_tot`, as in the chain model of AIAA 2016-0581 (equation 9 and E = 97 %). The standby current flows from the
+    bus while the ESC has power, also at zero command."""
 
     model: Optional[str] = None
     protocol: Optional[str] = None
@@ -260,6 +263,34 @@ class EscData(MuasModel):
     pwm_high: Optional[Quantity] = None
     imax_continuous: Optional[Quantity] = None
     vmax: Optional[Quantity] = None
+    efficiency: Optional[float] = Field(None, gt=0.0, le=1.0, description="Electrical power out over power in (nd)")
+    standby_current: Optional[Quantity] = Field(None, description="Bus current of one ESC at zero command")
+    efficiency_source: Optional[str] = Field(None, min_length=1, description="Where the efficiency comes from")
+    standby_source: Optional[str] = Field(None, min_length=1, description="Where the standby current comes from")
+    placeholder: bool = Field(False, description="True when the efficiency or the standby current is a stand-in")
+
+
+class AvionicsLoad(MuasModel):
+    """One electrical load of the avionics (schema 0.6.3, user decision 2026-11-30). ADH has no power field for a system."""
+
+    name: str = Field(min_length=1, description="The item, for example 'flight controller'")
+    part: Optional[str] = Field(None, description="The maker part, for example 'CubePilot Cube Orange+'")
+    power: Quantity = Field(description="Mean electrical power in flight, at the pack terminals")
+    source: str = Field(min_length=1)
+    placeholder: bool = False
+
+
+class AvionicsPower(MuasModel):
+    """The electrical loads of node 1.2.5 Avionics. The pack gives their sum at all times (armed or not)."""
+
+    loads: List[AvionicsLoad] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _unique(self) -> "AvionicsPower":
+        names = [x.name for x in self.loads]
+        if len(set(names)) != len(names):
+            raise ValueError("an avionics load name is used twice")
+        return self
 
 
 class BatteryData(MuasModel):

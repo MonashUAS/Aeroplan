@@ -84,7 +84,7 @@ Made from the first line of each module docstring. Do not edit it by hand: run `
 | `aerosandbox/plot.py` | Plots of a model, a `Result` or a `Snapshot`. Nothing here calls the solver: the plotter only reads numbers. |
 | `aerosandbox/result.py` | The result of a solve, and a snapshot of one iterate. |
 | `aerosandbox/spoke.py` | AeroSandbox spoke: the initial sizing -> ADH performance record of the air vehicle, the ADH aircraft -> an AeroSandbox model |
-| `aerosandbox/study_missions.py` | The two Rosella missions: the study mission and the demo mission, as `muas.mission` profiles (schema 0.6.2). |
+| `aerosandbox/study_missions.py` | The Rosella missions: the study mission, the demo mission and the short SITL test mission, as `muas.mission` profiles (schema 0.6.2). |
 | `aerosandbox/window.py` | The window: change a few params of a model, see the design and the limits change, and optimise the free ones in front of you. |
 | `ardupilot/spoke.py` | ArduPilot spoke: flight events and flight files of the autopilot. |
 | `assets.py` | The asset register (1.10.2 DataRepository `muas.assets`) and the datasets it names. |

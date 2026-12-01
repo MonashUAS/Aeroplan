@@ -514,6 +514,18 @@
      "units": "nd",
      "source": "stand-in: lowest degree with a fit error under 1 % of CT",
      "placeholder": true
+    },
+    "esc_efficiency": {
+     "value": 0.97,
+     "units": "nd",
+     "source": "AIAA 2016-0581 (Bershadsky et al., EMST), section II.B: 'For all analyses, ESC efficiency E is assumed to be 97%'. The chain keeps the ESC resistance re_ohm as well (equation 9). Applied to the copied AMPX 80A cruise ESC",
+     "placeholder": true
+    },
+    "esc_standby_current_A": {
+     "value": 0.05,
+     "units": "A",
+     "source": "stand-in: the T-Motor V80A maker value (a 14S FOC ESC of the same class). No AMPX 80A figure was checked",
+     "placeholder": true
     }
    }
   },
@@ -631,6 +643,17 @@
      "value": 60.0,
      "units": "V",
      "source": "data/esc_survey.csv, row T-Motor V80A 14S (maker store, read 2026-11-02): 6-14S (18-60 V), upper limit 60 V"
+    },
+    "efficiency": {
+     "value": 0.97,
+     "units": "nd",
+     "source": "AIAA 2016-0581 (Bershadsky et al., EMST), section II.B: 'For all analyses, ESC efficiency E is assumed to be 97%'. The chain keeps the ESC resistance re_ohm as well (equation 9)",
+     "placeholder": true
+    },
+    "standby_current_A": {
+     "value": 0.05,
+     "units": "A",
+     "source": "T-Motor store, V80A BLDC FOC drone ESC page (store.tmotor.com/product/v80a-bldc-foc-drone-esc.html, read 2026-11-30): Standby Consumption <=50mA@48V (the upper bound)"
     }
    }
   },
@@ -759,9 +782,51 @@
      "placeholder": true
     },
     "power_W": {
-     "value": 25.0,
+     "value": 24.0,
      "units": "W",
-     "source": "stand-in: flight avionics, avionics projects and servos",
+     "source": "sum of the power_<item>_W params of this component (the spoke checks the sum)",
+     "placeholder": true
+    },
+    "power_flight_controller_W": {
+     "value": 2.5,
+     "units": "W",
+     "part": "CubePilot Cube Orange+",
+     "source": "stand-in. The maker gives only the rated input power of 14 W (PX4 docs, Cube Orange+ page), which includes the peripherals",
+     "placeholder": true
+    },
+    "power_gps_W": {
+     "value": 1.0,
+     "units": "W",
+     "part": "CubePilot Here4",
+     "source": "stand-in: no maker figure found",
+     "placeholder": true
+    },
+    "power_rc_telemetry_link_W": {
+     "value": 6.0,
+     "units": "W",
+     "part": "CubePilot Herelink air unit (RC receiver and telemetry radio)",
+     "source": "stand-in: no maker figure found",
+     "placeholder": true
+    },
+    "power_servos_W": {
+     "value": 4.0,
+     "units": "W",
+     "part": "4 surface servos (2 ailerons, elevator, rudder)",
+     "source": "stand-in: mean flight power of 4 servos, 1 W each",
+     "placeholder": true
+    },
+    "power_pdb_bms_W": {
+     "value": 0.5,
+     "units": "W",
+     "part": "PDB and BMS",
+     "source": "stand-in",
+     "placeholder": true
+    },
+    "power_avionics_projects_W": {
+     "value": 10.0,
+     "units": "W",
+     "part": "project equipment (mass budget projects_mass_kg)",
+     "source": "stand-in: power budget of the avionics projects",
      "placeholder": true
     }
    }

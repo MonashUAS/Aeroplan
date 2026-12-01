@@ -25,6 +25,8 @@ frame, m). It gives the gap from the OpenVSP fuselage surface to the skin.
 What sweep writes (`aeroplan sweep OpenVSP <aircraft>`): work/<aircraft>/sweeps/<name>/results.json and the raw VSPAERO
 files. The analysis settings are in the `analysis` block: user sets of components, the CompGeom and parasite drag sets,
 and the VSPAERO runs (thin = VLM set, thick = panel set). The trim point and the ranges come from the flow5 sweep.
+A run with `stability: true` is a VSPAERO stability run over the alpha range with the control groups of
+`analysis.control_groups`: it gives the rate and control derivatives against alpha (`stability_tables`, JSBSim signs).
 
 What ingest writes, only for the items that differ from the document (the changed file wins):
   - wings: `geometry.lifting_surface` (the sections, foils) and `muas.lifting_surface` (position and angles)
@@ -490,6 +492,58 @@ def summarize(alpha_res: Dict[str, Any], beta_res: Dict[str, Any], alpha_trim: f
     return out
 
 
+#: The rate and control derivatives that a stability run gives: name -> (.stab variable, .stab coefficient). The .stab
+#: coefficients are aeronautical: CS is the side force (positive right), CMl, CMm, CMn are roll, pitch and yaw (checked on
+#: the Rosella model 2026-11-30: a rudder that yaws the nose right gives CS < 0 and CMn > 0).
+RATE_TERMS = {"CLq": ("q", "CL"), "Cmq": ("q", "CMm"), "CYp": ("p", "CS"), "CYr": ("r", "CS"), "Clp": ("p", "CMl"),
+              "Clr": ("r", "CMl"), "Cnp": ("p", "CMn"), "Cnr": ("r", "CMn")}
+CONTROL_COEFS = {"CL": "CL", "CD": "CD", "CY": "CS", "Cl": "CMl", "Cm": "CMm", "Cn": "CMn"}
+#: The JSBSim sign of each control (Aerolink docs): the primary moment of a positive deflection
+PRIMARY = {"elevator": ("Cm", -1.0), "aileron": ("Cl", 1.0), "rudder": ("Cn", -1.0)}
+CONTROL_SUFFIX = {"elevator": "de", "aileron": "da", "rudder": "dr"}
+
+
+def control_groups(an: Dict[str, Any]) -> List[Dict[str, Any]]:
+    """The VSPAERO control groups of the settings (`analysis.control_groups`) in the worker form. Each group names its
+    surfaces (`<geom>_Surf<side>_<sub-surface>`) with a gain, and the `jsbsim_sign` that turns a positive group deflection
+    into the JSBSim sign of the control (elevator trailing edge down, aileron roll right, rudder trailing edge left)."""
+    out = []
+    for g in an.get("control_groups") or []:
+        if g["name"] not in PRIMARY:
+            raise ValueError(f"control group {g['name']!r}: the name must be one of {sorted(PRIMARY)}")
+        if float(g.get("jsbsim_sign", 0.0)) not in (1.0, -1.0):
+            raise ValueError(f"control group {g['name']}: jsbsim_sign must be 1 or -1")
+        out.append({"name": g["name"], "surfaces": [[k, float(v)] for k, v in g["surfaces"].items()],
+                    "jsbsim_sign": float(g["jsbsim_sign"])})
+    return out
+
+
+def stability_tables(cases: List[Dict[str, Any]], groups: List[Dict[str, Any]]) -> Dict[str, Any]:
+    """Rate and control derivatives against alpha (per rad, rates non-dimensional), in JSBSim signs, from the cases of a
+    stability run. Static terms (alpha, beta) are not taken: VSPAERO perturbs them with a frozen wake, so the tail sees no
+    downwash change (the Rosella Cma came out 1.2 to 1.8 times the slope of the alpha sweep). The alpha and beta sweeps give
+    them. Returns {alpha_deg: [...], <term>: [...], "sign_errors": [...]}. A sign error is a control whose primary moment
+    has the wrong sign: the group surfaces or the jsbsim_sign of the settings are wrong."""
+    cases = sorted(cases, key=lambda c: c["alpha_deg"])
+    # A case with pitch damping Cmq >= 0 or CLq <= 0 is not physical for a tail-aft aircraft. On the Rosella sweep of
+    # 2026-11-30 the first case of the run (alpha -6 deg) gave Cmq +10.3 and Cmde -0.07 while the other cases agreed within
+    # 5 %: VSPAERO did not converge it. Such a case is dropped and named.
+    dropped = [c["alpha_deg"] for c in cases if c["derivatives"]["q"]["CMm"] >= 0 or c["derivatives"]["q"]["CL"] <= 0]
+    cases = [c for c in cases if c["alpha_deg"] not in dropped]
+    out: Dict[str, Any] = {"alpha_deg": [c["alpha_deg"] for c in cases], "sign_errors": [], "dropped_alpha_deg": dropped}
+    for name, (var, coef) in RATE_TERMS.items():
+        out[name] = [c["derivatives"][var][coef] for c in cases]
+    for k, g in enumerate(groups, start=1):
+        col, sfx, s = f"ConGrp_{k}", CONTROL_SUFFIX[g["name"]], g["jsbsim_sign"]
+        for name, coef in CONTROL_COEFS.items():
+            out[f"{name}{sfx}"] = [s * c["derivatives"][col][coef] for c in cases]
+        prim, want = PRIMARY[g["name"]]
+        bad = [a for a, v in zip(out["alpha_deg"], out[f"{prim}{sfx}"]) if v * want <= 0]
+        if bad:
+            out["sign_errors"].append(f"{g['name']}: {prim}{sfx} has the wrong sign at alpha {bad} deg")
+    return out
+
+
 def _flow5_reference(ctx: Context) -> Dict[str, Any]:
     """The flow5 trim point (speed, alpha) and the derivatives of the flow5 sweep, from the flow5 settings sweep."""
     from aeroplan.spokes import context
@@ -634,6 +688,23 @@ def sweep(doc: Dict[str, Any], ctx: Context, name: Optional[str] = None, only: O
             except runner.OpenVSPError as e:
                 (result["warnings"] if r.get("optional") else result["failed"])[r["name"]] = str(e).splitlines()[0]
             continue
+        if r.get("stability"):
+            groups = control_groups(an)
+            try:
+                res = runner.run({"job": "vspaero", "path": str(model), "dir": str(raw), "name": r["name"], "sets": sets,
+                                  "thin": r.get("thin"), "thick": r.get("thick"),
+                                  "case": {**run_base, "alpha": alpha_rng, "beta": [0.0, 0.0, 1], "stability": True,
+                                           "control_groups": [{k: g[k] for k in ("name", "surfaces")} for g in groups]}},
+                                 timeout=timeout)
+                res.pop("ok", None)
+                tables = stability_tables(res["stability"], groups)
+                result["runs"][r["name"]] = {"stability": res}
+                result.setdefault("stability", {})[r["name"]] = tables
+                if tables["sign_errors"]:
+                    result["failed"][r["name"]] = "; ".join(tables["sign_errors"])
+            except runner.OpenVSPError as e:
+                (result["warnings"] if r.get("optional") else result["failed"])[r["name"]] = str(e).splitlines()[0]
+            continue
         for kind, case in (("alpha", {**run_base, "alpha": alpha_rng, "beta": [0.0, 0.0, 1]}),
                            ("beta", {**run_base, "alpha": [f5["alpha_deg"]] * 2 + [1], "beta": beta_rng})):
             try:
@@ -685,6 +756,13 @@ def format_sweep(res: Dict[str, Any]) -> str:
         out.append(f"    {'flow5 ' + f5['sweep']:20s}   " + "".join(
             f"{v:9.4f}" if v is not None else f"{'':>9s}" for v in (a.get("CLa"), a.get("Cma"), None, None,
                                                                     None if t.get("NP_x") is None else -t["NP_x"], t.get("Cnb"), None, None)))   # flow5 x aft -> FRD
+    for run, t in res.get("stability", {}).items():
+        cols = [k for k in ("CLq", "Cmq", "Clp", "Cnr", "Cmde", "Clda", "Cndr") if k in t]
+        out.append(f"  stability run {run} (rates per nd rate, controls per rad, JSBSim signs):  " + "".join(f"{c:>9s}" for c in cols))
+        if t.get("dropped_alpha_deg"):
+            out.append(f"    dropped (not converged: Cmq >= 0 or CLq <= 0): alpha {t['dropped_alpha_deg']} deg")
+        for i, a in enumerate(t["alpha_deg"]):
+            out.append(f"    alpha {a:6.1f} deg              " + "".join(f"{t[c][i]:9.4f}" for c in cols))
     for run, p in res.get("points", {}).items():
         out.append(f"  point run {run}: V {p['speed_m_s']:.2f} m/s, alpha {p['alpha_deg']:.1f} deg, rotor thrust "
                    f"{p['rotor_thrust_N']:.1f} N; wing and body force x/y/z "

@@ -1,0 +1,672 @@
+{
+  "$defs": {
+    "AnalysisPoints": {
+      "additionalProperties": false,
+      "properties": {
+        "placeholder": {
+          "default": false,
+          "title": "Placeholder",
+          "type": "boolean"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "speeds_mps": {
+          "items": {
+            "type": "number"
+          },
+          "minItems": 1,
+          "title": "Speeds Mps",
+          "type": "array"
+        }
+      },
+      "required": [
+        "speeds_mps",
+        "source"
+      ],
+      "title": "AnalysisPoints",
+      "type": "object"
+    },
+    "Bound": {
+      "enum": [
+        "min",
+        "max",
+        "target"
+      ],
+      "title": "Bound",
+      "type": "string"
+    },
+    "Jump": {
+      "additionalProperties": false,
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "repeat": {
+          "minimum": 1,
+          "title": "Repeat",
+          "type": "integer"
+        },
+        "to": {
+          "title": "To",
+          "type": "string"
+        },
+        "type": {
+          "const": "jump",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "to",
+        "repeat"
+      ],
+      "title": "Jump",
+      "type": "object"
+    },
+    "Land": {
+      "additionalProperties": false,
+      "properties": {
+        "ahead_m": {
+          "title": "Ahead M",
+          "type": "number"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "right_m": {
+          "title": "Right M",
+          "type": "number"
+        },
+        "type": {
+          "const": "land",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "ahead_m",
+        "right_m"
+      ],
+      "title": "Land",
+      "type": "object"
+    },
+    "LoiterTime": {
+      "additionalProperties": false,
+      "description": "MAV_CMD_NAV_LOITER_TIME (19): hold the position for `time_s`. A multicopter hovers. A plane circles.",
+      "properties": {
+        "ahead_m": {
+          "title": "Ahead M",
+          "type": "number"
+        },
+        "alt_agl_m": {
+          "title": "Alt Agl M",
+          "type": "number"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "right_m": {
+          "title": "Right M",
+          "type": "number"
+        },
+        "time_s": {
+          "exclusiveMinimum": 0,
+          "title": "Time S",
+          "type": "number"
+        },
+        "type": {
+          "const": "loiter_time",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "time_s",
+        "ahead_m",
+        "right_m",
+        "alt_agl_m"
+      ],
+      "title": "LoiterTime",
+      "type": "object"
+    },
+    "LoiterToAlt": {
+      "additionalProperties": false,
+      "properties": {
+        "ahead_m": {
+          "title": "Ahead M",
+          "type": "number"
+        },
+        "alt_agl_m": {
+          "title": "Alt Agl M",
+          "type": "number"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "radius_m": {
+          "exclusiveMinimum": 0,
+          "title": "Radius M",
+          "type": "number"
+        },
+        "right_m": {
+          "title": "Right M",
+          "type": "number"
+        },
+        "type": {
+          "const": "loiter_to_alt",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "radius_m",
+        "ahead_m",
+        "right_m",
+        "alt_agl_m"
+      ],
+      "title": "LoiterToAlt",
+      "type": "object"
+    },
+    "LoiterTurns": {
+      "additionalProperties": false,
+      "properties": {
+        "ahead_m": {
+          "title": "Ahead M",
+          "type": "number"
+        },
+        "alt_agl_m": {
+          "title": "Alt Agl M",
+          "type": "number"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "radius_m": {
+          "exclusiveMinimum": 0,
+          "title": "Radius M",
+          "type": "number"
+        },
+        "right_m": {
+          "title": "Right M",
+          "type": "number"
+        },
+        "turns": {
+          "exclusiveMinimum": 0,
+          "title": "Turns",
+          "type": "number"
+        },
+        "type": {
+          "const": "loiter_turns",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "turns",
+        "radius_m",
+        "ahead_m",
+        "right_m",
+        "alt_agl_m"
+      ],
+      "title": "LoiterTurns",
+      "type": "object"
+    },
+    "Mission": {
+      "additionalProperties": false,
+      "properties": {
+        "items": {
+          "items": {
+            "discriminator": {
+              "mapping": {
+                "jump": "#/$defs/Jump",
+                "land": "#/$defs/Land",
+                "loiter_time": "#/$defs/LoiterTime",
+                "loiter_to_alt": "#/$defs/LoiterToAlt",
+                "loiter_turns": "#/$defs/LoiterTurns",
+                "speed": "#/$defs/Speed",
+                "takeoff": "#/$defs/Takeoff",
+                "transition": "#/$defs/Transition",
+                "vtol_land": "#/$defs/VtolLand",
+                "vtol_takeoff": "#/$defs/VtolTakeoff",
+                "waypoint": "#/$defs/Waypoint"
+              },
+              "propertyName": "type"
+            },
+            "oneOf": [
+              {
+                "$ref": "#/$defs/Takeoff"
+              },
+              {
+                "$ref": "#/$defs/Speed"
+              },
+              {
+                "$ref": "#/$defs/Waypoint"
+              },
+              {
+                "$ref": "#/$defs/Jump"
+              },
+              {
+                "$ref": "#/$defs/LoiterTurns"
+              },
+              {
+                "$ref": "#/$defs/LoiterToAlt"
+              },
+              {
+                "$ref": "#/$defs/Land"
+              },
+              {
+                "$ref": "#/$defs/VtolTakeoff"
+              },
+              {
+                "$ref": "#/$defs/Transition"
+              },
+              {
+                "$ref": "#/$defs/VtolLand"
+              },
+              {
+                "$ref": "#/$defs/LoiterTime"
+              }
+            ]
+          },
+          "minItems": 2,
+          "title": "Items",
+          "type": "array"
+        },
+        "name": {
+          "pattern": "^[a-z0-9_]+$",
+          "title": "Name",
+          "type": "string"
+        },
+        "notes": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Notes",
+          "type": "array"
+        },
+        "params": {
+          "additionalProperties": {
+            "type": "number"
+          },
+          "description": "ArduPilot parameters the mission needs",
+          "title": "Params",
+          "type": "object"
+        },
+        "site": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "description": "Site name in the Aerolink config. None: chosen at run time",
+          "title": "Site"
+        }
+      },
+      "required": [
+        "name",
+        "items"
+      ],
+      "title": "Mission",
+      "type": "object"
+    },
+    "Speed": {
+      "additionalProperties": false,
+      "properties": {
+        "airspeed_ms": {
+          "exclusiveMinimum": 0,
+          "title": "Airspeed Ms",
+          "type": "number"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "type": {
+          "const": "speed",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "airspeed_ms"
+      ],
+      "title": "Speed",
+      "type": "object"
+    },
+    "Takeoff": {
+      "additionalProperties": false,
+      "properties": {
+        "alt_agl_m": {
+          "exclusiveMinimum": 0,
+          "title": "Alt Agl M",
+          "type": "number"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "pitch_rad": {
+          "description": "Take-off pitch, rad (ArduPilot NAV_TAKEOFF param 1 is in deg: convert at the file edge)",
+          "title": "Pitch Rad",
+          "type": "number"
+        },
+        "type": {
+          "const": "takeoff",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "pitch_rad",
+        "alt_agl_m"
+      ],
+      "title": "Takeoff",
+      "type": "object"
+    },
+    "Target": {
+      "additionalProperties": false,
+      "properties": {
+        "bound": {
+          "$ref": "#/$defs/Bound"
+        },
+        "key": {
+          "pattern": "^[a-z][a-z0-9_]*$",
+          "title": "Key",
+          "type": "string"
+        },
+        "placeholder": {
+          "default": false,
+          "title": "Placeholder",
+          "type": "boolean"
+        },
+        "source": {
+          "minLength": 1,
+          "title": "Source",
+          "type": "string"
+        },
+        "units": {
+          "description": "pint spelling, nd for a dimensionless value",
+          "title": "Units",
+          "type": "string"
+        },
+        "value": {
+          "title": "Value",
+          "type": "number"
+        }
+      },
+      "required": [
+        "key",
+        "value",
+        "bound",
+        "units",
+        "source"
+      ],
+      "title": "Target",
+      "type": "object"
+    },
+    "Transition": {
+      "additionalProperties": false,
+      "description": "MAV_CMD_DO_VTOL_TRANSITION (3000). `fixed_wing` is param 1 = 4 (MAV_VTOL_STATE_FW). `multicopter` is param 1 = 3\n(MAV_VTOL_STATE_MC).",
+      "properties": {
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "to": {
+          "enum": [
+            "fixed_wing",
+            "multicopter"
+          ],
+          "title": "To",
+          "type": "string"
+        },
+        "type": {
+          "const": "transition",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "to"
+      ],
+      "title": "Transition",
+      "type": "object"
+    },
+    "VtolLand": {
+      "additionalProperties": false,
+      "description": "MAV_CMD_NAV_VTOL_LAND (85): a vertical landing at the position.",
+      "properties": {
+        "ahead_m": {
+          "title": "Ahead M",
+          "type": "number"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "right_m": {
+          "title": "Right M",
+          "type": "number"
+        },
+        "type": {
+          "const": "vtol_land",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "ahead_m",
+        "right_m"
+      ],
+      "title": "VtolLand",
+      "type": "object"
+    },
+    "VtolTakeoff": {
+      "additionalProperties": false,
+      "description": "MAV_CMD_NAV_VTOL_TAKEOFF (84): a vertical climb at the home position to `alt_agl_m`.",
+      "properties": {
+        "alt_agl_m": {
+          "exclusiveMinimum": 0,
+          "title": "Alt Agl M",
+          "type": "number"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "type": {
+          "const": "vtol_takeoff",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "alt_agl_m"
+      ],
+      "title": "VtolTakeoff",
+      "type": "object"
+    },
+    "Waypoint": {
+      "additionalProperties": false,
+      "properties": {
+        "ahead_m": {
+          "title": "Ahead M",
+          "type": "number"
+        },
+        "alt_agl_m": {
+          "title": "Alt Agl M",
+          "type": "number"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        },
+        "right_m": {
+          "title": "Right M",
+          "type": "number"
+        },
+        "type": {
+          "const": "waypoint",
+          "title": "Type",
+          "type": "string"
+        }
+      },
+      "required": [
+        "type",
+        "ahead_m",
+        "right_m",
+        "alt_agl_m"
+      ],
+      "title": "Waypoint",
+      "type": "object"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "analysis_points": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/AnalysisPoints"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "mission": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Mission"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    },
+    "target": {
+      "anyOf": [
+        {
+          "$ref": "#/$defs/Target"
+        },
+        {
+          "type": "null"
+        }
+      ],
+      "default": null
+    }
+  },
+  "title": "RequirementExt",
+  "type": "object"
+}

@@ -22,27 +22,37 @@ model: rosella.vsp3
 wings: [wing_main, htail, fin]
 bodies: [fuselage, tail_boom]
 parts: [boom_left, boom_right]
-rotors: [prop_cruise, prop_lift_5, prop_lift_6, prop_lift_7, prop_lift_8]
+rotors: [prop_cruise, prop_lift_1, prop_lift_2, prop_lift_3, prop_lift_4]
 disk_states:
   hover:
-    prop_lift_5: rotor_H_L_f
-    prop_lift_6: rotor_H_L_r
-    prop_lift_7: rotor_H_L_f
-    prop_lift_8: rotor_H_L_r
+    prop_lift_1: rotor_H_L_f
+    prop_lift_2: rotor_H_L_r
+    prop_lift_3: rotor_H_L_f
+    prop_lift_4: rotor_H_L_r
   cruise:
     prop_cruise: cruise_laps
 analysis:
   altitude_m: 0.0
   wake_iterations: 3
-  condition: {source: adh, speed_output: cruise_speed_laps, alpha_deg: [-4, 8, 2], beta_deg: [-6, 6, 3], beta_alpha_deg: 2}
+  condition: {source: adh, speed_output: cruise_speed_laps, alpha_deg: [-6, 12, 2], beta_deg: [-6, 6, 3], beta_alpha_deg: 2}
   sets:
     wings: [wing_main, htail, fin]
     body: [fuselage, tail_boom]
     wings_body: [wing_main, htail, fin, fuselage, tail_boom]
   geometry_sets: {body: body, wings_body: wings_body}
+  # control_groups: the VSPAERO control-surface groups of a stability run. A surface is `<geom>_Surf<side>_<sub-surface>`
+  #   (side 0 is the component half, 1 its mirror) with a gain. jsbsim_sign turns a positive group deflection into the JSBSim
+  #   sign. Checked on this model 2026-11-30: elevator gains +1/-1 give a symmetric deflection with Cm < 0 (trailing edge
+  #   down). Aileron gains +1/+1 give a roll to the left (so jsbsim_sign -1). The rudder +1 yaws the nose right (jsbsim_sign -1).
+  #   The sweep stops when a primary moment has the wrong sign.
+  control_groups:
+  - {name: elevator, jsbsim_sign: 1, surfaces: {htail_Surf0_elevator: 1, htail_Surf1_elevator: -1}}
+  - {name: aileron, jsbsim_sign: -1, surfaces: {"wing_main_Surf0_aileron_l+aileron_r": 1, "wing_main_Surf1_aileron_l+aileron_r": 1}}
+  - {name: rudder, jsbsim_sign: -1, surfaces: {fin_Surf0_rudder: 1}}
   runs:
   - {name: wings, thin: wings}
   - {name: body, thin: wings, thick: body}
   - {name: body_alone, thick: body}
   - {name: wings_nose_disk, thin: wings, state: cruise}
   - {name: hover_disks, thin: wings, state: hover, point: true, speed_m_s: 1.0, alpha_deg: 0.0}
+  - {name: stability, thin: wings, thick: body, stability: true}

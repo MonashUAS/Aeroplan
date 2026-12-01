@@ -1,4 +1,4 @@
-"""The two Rosella missions: the study mission and the demo mission, as `muas.mission` profiles (schema 0.6.2).
+"""The Rosella missions: the study mission, the demo mission and the short SITL test mission, as `muas.mission` profiles (schema 0.6.2).
 
 The study mission flies the legs of the sizing (aeroplan.aerosandbox.mission): the VTOL take-off, the transition, the climb, the
 transit, the laps, the survey, the return, the back transition, the deployment hover and the VTOL landing. The demo mission
@@ -32,6 +32,26 @@ AIRSPEED_MIN_OVER_VS = 1.2
 #: ArduPlane 4.7.0 `Q_ASSIST_SPEED` description (ArduPlane/quadplane.cpp): "set to 3 m/s below the minimum airspeed you will fly at"
 #: (a vehicle with an airspeed sensor).
 ASSIST_BELOW_MIN_MS = 3.0
+
+#: Back transition (user decision 2026-11-30, from the SITL flight rosella_20261130_155728). ArduPlane 4.7.0 does the back transition
+#: at the DO_VTOL_TRANSITION item and then brakes with the VTOL position controller. The first flight started it at 51 m (30 m
+#: asked, the descent leg was too short), at 18.7 m/s, and the aircraft ballooned and overshot the loiter point by 133 m.
+#: So the return has three parts: a descent leg to the VTOL height, a level leg (BACK_LEVEL_S) so that TECS settles on that
+#: height, and the transition point at BACK_STOP_MARGIN times the stopping distance V^2 / (2 Q_TRANS_DECEL) before the loiter point.
+#: Q_TRANS_DECEL default 2.0 m/s^2 (ArduPlane/quadplane.cpp, Plane-4.7.0). The factor 1.5 is the one that quadplane.cpp
+#: `transition_threshold_m` uses for the approach decision.
+#: The twin sinks at 1.17 m/s at idle throttle and 20 m/s (SITL flight rosella_20261130_221802, 116 to 136 s, 86.3 to 62.9 m). The
+#: descent leg uses 1.0 m/s, with margin: the aircraft cannot sink faster without gaining speed (TECS holds the speed).
+BACK_SINK_MS = 1.0
+Q_TRANS_DECEL_MSS = 2.0
+BACK_STOP_MARGIN = 1.5
+BACK_LEVEL_S = 10.0
+#: The short SITL mission (rosella_short): the same take-off, climb, speeds, heights and back transition as the study, with one
+#: leg out and one back and a short hover. About 5 min of simulation, so that a test of the back transition costs minutes.
+SHORT_OUT_M = 350.0
+SHORT_HOVER_S = 10.0
+#: The short mission cruises this far above the VTOL height, so that the descent run is half of the study descent run.
+SHORT_CRUISE_ABOVE_M = 30.0
 
 SOURCES = ("Plane-4.7.0 sources: ArduPlane/Parameters.cpp (AIRSPEED_MIN), ArduPlane/quadplane.cpp (Q_ASSIST_SPEED, "
            "Q_TRANSITION_MS), libraries/AC_WPNav/AC_WPNav.cpp (Q_WP_SPD_UP, Q_WP_SPD_DN, m/s)")
@@ -85,6 +105,39 @@ def _survey(it: _Items, x0: float, lines: int, line_m: float, radius_m: float, a
     return x, y
 
 
+def _params(p: Dict[str, float], v_lap: float, v_map: float, vs: float) -> Dict[str, float]:
+    """The ArduPlane params of a mission (the same for every Rosella mission)."""
+    return {"AIRSPEED_CRUISE": round(v_lap, 3), "AIRSPEED_MIN": round(AIRSPEED_MIN_OVER_VS * vs, 3),
+            "Q_ASSIST_SPEED": round(AIRSPEED_MIN_OVER_VS * vs - ASSIST_BELOW_MIN_MS, 3),
+            "Q_WP_SPD_UP": p["vtol_climb_rate_m_s"], "Q_WP_SPD_DN": p["vtol_descent_rate_m_s"],
+            "WP_LOITER_RAD": _r(turn_radius_m(v_map, p["survey_turn_bank_deg"])), "Q_TRANSITION_MS": 1000.0 * p["transition_s"]}
+
+
+def back_transition_x(v_lap: float) -> float:
+    """Distance before the loiter point (home) where the back transition starts: BACK_STOP_MARGIN V^2 / (2 Q_TRANS_DECEL)."""
+    return BACK_STOP_MARGIN * v_lap ** 2 / (2.0 * Q_TRANS_DECEL_MSS)
+
+
+def _return(it: _Items, x0: float, y0: float, p: Dict[str, float], v_lap: float, *, alt: float | None = None,
+            loiter_descent: bool = False) -> None:
+    """The return from the point (x0, y0) at the height `alt` (default the cruise height): a descent leg, a level leg, then the
+    transition point. The descent has the sink BACK_SINK_MS. It starts on the x axis, at `descent_start`, when the direct leg from
+    (x0, y0) is too short. The level leg is BACK_LEVEL_S long. `loiter_descent`: the descent is a loiter circle (loiter_to_alt) at
+    the end of the descent leg, as the demo climb, because the demo has no room for the descent run."""
+    alt = p["climb_height_m"] if alt is None else alt
+    vtol_alt = p["vtol_climb_m"]
+    x_mc = back_transition_x(v_lap)
+    x_d = x_mc + v_lap * BACK_LEVEL_S
+    if loiter_descent:
+        it.add("loiter_to_alt", radius_m=turn_radius_m(v_lap, p["survey_turn_bank_deg"]), ahead_m=x_d, right_m=0.0, alt_agl_m=vtol_alt)
+    else:
+        run = v_lap * (alt - vtol_alt) / BACK_SINK_MS                # ground run of the descent: V t, t = dh / sink
+        if math.hypot(x0 - x_d, y0) < run:
+            it.wp(x_d + run, 0.0, alt, "descent_start")
+        it.wp(x_d, 0.0, vtol_alt, "descent_end")
+    it.wp(x_mc, 0.0, vtol_alt, "return_end")
+
+
 def _mission(name: str, p: Dict[str, float], v_lap: float, v_map: float, vs: float, *, lap_straight: float,
              laps: int, lines: int, line_m: float, climb_loiter: bool, notes: List[str]) -> Mission:
     """One mission. `climb_loiter`: climb in a loiter circle over the transit start (the demo) in place of a straight climb."""
@@ -114,16 +167,36 @@ def _mission(name: str, p: Dict[str, float], v_lap: float, v_map: float, vs: flo
     it.add("speed", airspeed_ms=round(v_map, 3))
     x_e, y_e = _survey(it, a0, lines, line_m, r_map, alt)
     it.add("speed", airspeed_ms=round(v_lap, 3))
-    x_mc = v_lap * p["transition_s"] / 2.0                      # the back transition runs 15 s at a mean speed of V_lap / 2
-    it.wp(x_mc, 0.0, vtol_alt, "return_end")
+    _return(it, x_e, y_e, p, v_lap, loiter_descent=climb_loiter)
     it.add("transition", to="multicopter")
     it.add("loiter_time", time_s=p["deployment_hover_s"], ahead_m=0.0, right_m=0.0, alt_agl_m=vtol_alt)
     it.add("vtol_land", ahead_m=0.0, right_m=0.0)
-    params = {"AIRSPEED_CRUISE": round(v_lap, 3), "AIRSPEED_MIN": round(AIRSPEED_MIN_OVER_VS * vs, 3),
-              "Q_ASSIST_SPEED": round(AIRSPEED_MIN_OVER_VS * vs - ASSIST_BELOW_MIN_MS, 3),
-              "Q_WP_SPD_UP": p["vtol_climb_rate_m_s"], "Q_WP_SPD_DN": p["vtol_descent_rate_m_s"],
-              "WP_LOITER_RAD": _r(r_map), "Q_TRANSITION_MS": 1000.0 * p["transition_s"]}
-    return Mission(name=name, site="pdarcs", params=params, items=it.items, notes=notes)
+    return Mission(name=name, site="pdarcs", params=_params(p, v_lap, v_map, vs), items=it.items, notes=notes)
+
+
+def _short(p: Dict[str, float], v_lap: float, v_map: float, vs: float, notes: List[str]) -> Mission:
+    """The short SITL mission: take-off, transition, climb, one leg out, a half circle, the return and back transition, the
+    hover (SHORT_HOVER_S) and the VTOL landing. The same params as the study mission."""
+    vtol_alt = p["vtol_climb_m"]
+    alt = vtol_alt + SHORT_CRUISE_ABOVE_M
+    width = 2.0 * turn_radius_m(v_lap, p["survey_turn_bank_deg"])
+    climb_run = v_lap * (alt - vtol_alt) / p["climb_rate_m_s"]
+    x_far = climb_run + SHORT_OUT_M
+    it = _Items()
+    it.add("vtol_takeoff", alt_agl_m=vtol_alt)
+    it.add("transition", to="fixed_wing")
+    it.add("speed", airspeed_ms=round(v_lap, 3))
+    it.wp(climb_run, 0.0, alt, "climb_end")
+    it.wp(x_far, 0.0, alt)
+    it.wp(x_far, width, alt)
+    _return(it, x_far, width, p, v_lap, alt=alt)
+    it.add("transition", to="multicopter")
+    it.add("loiter_time", time_s=SHORT_HOVER_S, ahead_m=0.0, right_m=0.0, alt_agl_m=vtol_alt)
+    it.add("vtol_land", ahead_m=0.0, right_m=0.0)
+    return Mission(name="rosella_short", site="pdarcs", params=_params(p, v_lap, v_map, vs), items=it.items,
+                   notes=notes + [f"Short SITL test: one leg of {SHORT_OUT_M:g} m after the climb, one half circle, the study return and "
+                                  f"back transition, a hover of {SHORT_HOVER_S:g} s (study {p['deployment_hover_s']:g} s). "
+                                  "About 5 min of simulation. Not a sizing mission."])
 
 
 def study_notes(p: Dict[str, float], v_lap: float, v_map: float, vs: float) -> List[str]:
@@ -142,15 +215,18 @@ def study_notes(p: Dict[str, float], v_lap: float, v_map: float, vs: float) -> L
         "Q_WP_SPD_UP and Q_WP_SPD_DN are in m/s in Plane-4.7.0 (the old names Q_WP_SPEED_UP and Q_WP_SPEED_DN were in cm/s). "
         "Q_TRANSITION_MS is the time after the minimum airspeed is reached: the sizing transition_s (the whole transition) is a "
         "stand-in for it. WP_LOITER_RAD is the survey turn radius.",
-        f"The back transition ends over home. Its start is {v_lap * p['transition_s'] / 2:.0f} m before home at "
-        f"{p['vtol_climb_m']:g} m: V_lap times transition_s over 2 (a constant deceleration, a stand-in).",
+        f"The back transition ends over home. Its start is {back_transition_x(v_lap):.0f} m before home at "
+        f"{p['vtol_climb_m']:g} m: {BACK_STOP_MARGIN:g} V_lap^2 / (2 Q_TRANS_DECEL), Q_TRANS_DECEL {Q_TRANS_DECEL_MSS:g} m/s^2 "
+        f"(ArduPlane default). The descent leg ends {BACK_LEVEL_S:g} s ({v_lap * BACK_LEVEL_S:.0f} m) before it, so the aircraft "
+        "is level at the VTOL height when the transition starts. The descent sinks at "
+        f"{BACK_SINK_MS:g} m/s (idle glide of the twin), so it takes {v_lap * (p['climb_height_m'] - p['vtol_climb_m']) / BACK_SINK_MS:.0f} m.",
         "Survey: the lines run along the take-off heading from the end of the laps, to the right. Each turn has three waypoints "
         "on its half circle. The place of the survey is a stand-in: no site survey area exists yet.",
     ]
 
 
 def rosella_missions(params: Dict[str, float], names: Dict[str, float]) -> List[Mission]:
-    """[rosella_study, rosella_demo] from the model file mission params and the sizing result names (V_lap, V_map, Vs)."""
+    """[rosella_study, rosella_demo, rosella_short] from the model file mission params and the sizing result names (V_lap, V_map, Vs)."""
     p = {k: float(params[k]) for k in PARAMS}
     v_lap, v_map, vs = float(names["V_lap"]), float(names["V_map"]), float(names["Vs"])
     base = study_notes(p, v_lap, v_map, vs)
@@ -171,4 +247,5 @@ def rosella_missions(params: Dict[str, float], names: Dict[str, float]) -> List[
                                   "climb is a loiter circle (loiter_to_alt) at the start of the lap, because the climb run "
                                   f"{v_lap * (p['climb_height_m'] - p['vtol_climb_m']) / p['climb_rate_m_s']:.0f} m does not fit. "
                                   "The layout numbers are choices for the limit, not sizing numbers."])
-    return [study, demo]
+    short = _short(p, v_lap, v_map, vs, base)
+    return [study, demo, short]

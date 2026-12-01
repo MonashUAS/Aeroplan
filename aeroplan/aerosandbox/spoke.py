@@ -1353,6 +1353,8 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
     cm["fidelity"] = "L1"
     ps = copy.deepcopy(base_cruise["muas"]["propulsion_system"])
     ps.update({"source": copy_ref("prop_cruise"), "placeholder": True})
+    # The Currawong tree gives the cruise ESC no loss data: the model file adds it to the copy (schema 0.6.3).
+    ps["esc"] = {**(ps.get("esc") or {}), **_esc_loss(mf, "cruise_rotor", "esc_efficiency", "esc_standby_current_A")}
     ps["warnings"] = list(ps.get("warnings") or []) + [
         f"Copied from aircraft/{st['base']} prop_cruise: the Currawong nose motor and propeller. The hub x follows the sized CG."]
     cm["propulsion_system"] = ps
@@ -1484,7 +1486,7 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
                   "imax_continuous": _q(n["I_pk"], "A")},
         "esc": {"model": parts.get("esc") or "sized ESC (not a maker part)",
                 "imax_continuous": _q(esc_imax, "A"), "pwm_low": _q(ESC_PWM_US[0], "us"), "pwm_high": _q(ESC_PWM_US[1], "us"),
-                "vmax": _q(mf.v("esc", "v_max_V"), "V")},
+                "vmax": _q(mf.v("esc", "v_max_V"), "V"), **_esc_loss(mf, "esc", "efficiency", "standby_current_A")},
         "battery": {"model": "sized pack (not a maker part)", "cells_s": rep["cells_s"], "cells_p": int(mf.v("battery", "strings")),
                     "capacity": _q(d["cap_Ah"], "A*h"),
                     "v_nominal": _q(rep["cells_s"] * float(st["electrical"]["cell_nominal_V"]["value"]), "V"),
@@ -1627,7 +1629,38 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
                                   f"{motor_channel(rotors[-1]['motor'])}. Frame class and "
                                   "motor order: see the warnings of the lift propulsion system."]}
     changes.append(f"autopilot: ArduPlane, outputs 1 to 4 (copied) and motor{rotors[0]['motor']} to motor{rotors[-1]['motor']}")
+
+    # ---- 1.2.5 avionics: the electrical loads (schema 0.6.3)
+    loads = _avionics_loads(mf)
+    av = adh_doc.node(doc, "1.2.5", create=True)
+    adh_doc.muas(av, "avionics")["avionics_power"] = {"loads": loads}
+    changes.append(f"avionics power: {len(loads)} loads, {sum(x['power']['value'] for x in loads):.1f} W"
+                   + (" (placeholder)" if any(x["placeholder"] for x in loads) else ""))
     return changes
+
+
+def _esc_loss(mf: ModelFile, comp: str, eff_key: str, standby_key: str) -> Dict[str, Any]:
+    """The ESC loss fields of schema 0.6.3 (muas.aircraft.EscData) from two params of a model file component."""
+    eff, sb = mf.e(comp, eff_key), mf.e(comp, standby_key)
+    return {"efficiency": float(eff["value"]), "efficiency_source": eff["source"],
+            "standby_current": _q(float(sb["value"]), "A"), "standby_source": sb["source"],
+            "placeholder": eff["placeholder"] or sb["placeholder"]}
+
+
+def _avionics_loads(mf: ModelFile) -> List[Dict[str, Any]]:
+    """The avionics loads: each `power_<item>_W` param of the component avionics. The sizing reads their sum `power_W`,
+    so the sum must agree (0.01 W)."""
+    params = mf.c["avionics"]["params"]
+    loads = [{"name": k[len("power_"):-len("_W")].replace("_", " "), "part": p.get("part"), "power": _q(float(p["value"]), "W"),
+              "source": p["source"], "placeholder": bool(p.get("placeholder"))}
+             for k, p in params.items() if k.startswith("power_") and k.endswith("_W") and k != "power_W"]
+    if not loads:
+        raise ValueError(f"settings/{mf.path.name}: component avionics has no power_<item>_W params")
+    total = sum(x["power"]["value"] for x in loads)
+    if abs(total - float(mf.v("avionics", "power_W"))) > 0.01:
+        raise ValueError(f"settings/{mf.path.name}: avionics power_W {mf.v('avionics', 'power_W')} W is not the sum of the "
+                         f"power_<item>_W params ({total:.2f} W)")
+    return loads
 
 
 def _tube_placeholder(mf: ModelFile) -> bool:
