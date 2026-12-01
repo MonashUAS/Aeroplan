@@ -2,7 +2,7 @@
   "wbs_no": "1.2.2.3.3",
   "name": "Ailerons",
   "muas": {
-    "ext_version": "0.6.2",
+    "ext_version": "0.6.3",
     "instance": "ailerons"
   },
   "subcomponents": [
@@ -19,7 +19,7 @@
         }
       },
       "muas": {
-        "ext_version": "0.6.2",
+        "ext_version": "0.6.3",
         "instance": "aileron_l",
         "fidelity": "L0",
         "control_surface": {
@@ -61,7 +61,7 @@
         }
       },
       "muas": {
-        "ext_version": "0.6.2",
+        "ext_version": "0.6.3",
         "instance": "aileron_r",
         "fidelity": "L0",
         "control_surface": {

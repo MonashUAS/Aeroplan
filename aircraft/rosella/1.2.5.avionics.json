@@ -1,4 +1,66 @@
 {
   "wbs_no": "1.2.5",
-  "name": "Avionics"
+  "name": "Avionics",
+  "muas": {
+    "ext_version": "0.6.3",
+    "instance": "avionics",
+    "avionics_power": {
+      "loads": [
+        {
+          "name": "flight controller",
+          "power": {
+            "value": 2.5,
+            "units": "W"
+          },
+          "source": "stand-in. The maker gives only the rated input power of 14 W (PX4 docs, Cube Orange+ page), which includes the peripherals",
+          "placeholder": true
+        },
+        {
+          "name": "gps",
+          "power": {
+            "value": 1.0,
+            "units": "W"
+          },
+          "source": "stand-in: no maker figure found",
+          "placeholder": true
+        },
+        {
+          "name": "rc telemetry link",
+          "power": {
+            "value": 6.0,
+            "units": "W"
+          },
+          "source": "stand-in: no maker figure found",
+          "placeholder": true
+        },
+        {
+          "name": "servos",
+          "power": {
+            "value": 4.0,
+            "units": "W"
+          },
+          "source": "stand-in: mean flight power of 4 servos, 1 W each",
+          "placeholder": true
+        },
+        {
+          "name": "pdb bms",
+          "power": {
+            "value": 0.5,
+            "units": "W"
+          },
+          "source": "stand-in",
+          "placeholder": true
+        },
+        {
+          "name": "avionics projects",
+          "power": {
+            "value": 10.0,
+            "units": "W"
+          },
+          "source": "stand-in: power budget of the avionics projects",
+          "placeholder": true
+        }
+      ]
+    }
+  }
 }

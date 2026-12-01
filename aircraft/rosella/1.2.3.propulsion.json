@@ -3,32 +3,32 @@
   "name": "Propulsion",
   "description": "Rosella propulsion: the Currawong nose propeller (cruise) and the sized lift rotors",
   "muas": {
-    "ext_version": "0.6.2",
+    "ext_version": "0.6.3",
     "instance": "propulsion",
     "datasets": [
       {
         "role": "other",
-        "ref": "asset:sha256:68380cd2ec12d1dcf8a16891cd6f2d663f3dec4a752efdedaa2fe0844a9724db"
+        "ref": "asset:sha256:18a69b727fb66257214d8beba802b8b8230951a7405ff065a0044a0490d824c6"
       },
       {
         "role": "propulsion",
-        "ref": "asset:sha256:e46d3ff617a422add710c98fd84655f657829181838413749e3aa6e4401d2e29"
+        "ref": "asset:sha256:226cf5b6295b8c2cb05e55a8ed4a0e192b6e3cbc36ad59bad8f0315f243ec934"
       }
     ],
     "propulsion_system": {
       "system_id": "rosella_lift",
       "basis": "sizing estimate",
       "p_max": {
-        "value": 1468.4714818508808,
+        "value": 1468.471481849996,
         "units": "W"
       },
       "diameter": {
-        "value": 0.6604000065970297,
+        "value": 0.6604000065971889,
         "units": "m"
       },
       "blades": 2,
       "ixx": {
-        "value": 0.002481423958333756,
+        "value": 0.002481423958336266,
         "units": "kg * m ** 2"
       },
       "model": "Rosella lift rotor: MAD_FLUXER_22x6_6_jung scaled to 0.6604 m (Proptimiser scale 1.1818)",
@@ -47,7 +47,7 @@
           "units": "A"
         },
         "r_tot": {
-          "value": 0.10881617760526588,
+          "value": 0.10881617760524417,
           "units": "ohm"
         },
         "mass": {
@@ -55,7 +55,7 @@
           "units": "kg"
         },
         "imax_continuous": {
-          "value": 53.99711475422643,
+          "value": 53.99711475435931,
           "units": "A"
         }
       },
@@ -76,7 +76,15 @@
         "vmax": {
           "value": 60.0,
           "units": "V"
-        }
+        },
+        "efficiency": 0.97,
+        "standby_current": {
+          "value": 0.05,
+          "units": "A"
+        },
+        "efficiency_source": "AIAA 2016-0581 (Bershadsky et al., EMST), section II.B: 'For all analyses, ESC efficiency E is assumed to be 97%'. The chain keeps the ESC resistance re_ohm as well (equation 9)",
+        "standby_source": "T-Motor store, V80A BLDC FOC drone ESC page (store.tmotor.com/product/v80a-bldc-foc-drone-esc.html, read 2026-11-30): Standby Consumption <=50mA@48V (the upper bound)",
+        "placeholder": true
       },
       "battery": {
         "model": "sized pack (not a maker part)",
@@ -115,7 +123,7 @@
       ],
       "source": {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+        "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
         "role": "Rosella model file and sizing result H4_12S"
       },
       "placeholder": true
@@ -123,7 +131,7 @@
     "sources": [
       {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+        "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
         "role": "Rosella model file and sizing result H4_12S"
       }
     ]

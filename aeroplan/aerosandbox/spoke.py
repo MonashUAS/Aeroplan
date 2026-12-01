@@ -33,8 +33,10 @@ lift rotors, the lift propulsion system, the point masses, the roll-up (mass, CG
 CG), the `sizing` record, the limits as `muas.target` requirements, and the motor outputs 5 and up (motor n on output 4 + n). See `_ingest_quadplane`. The sizing
 runs in the notebook, not in this spoke. `generate` runs the fixed-wing jobs on the built tree and the job `stability` (settings key
 `aero_method`: combined or aerobuildup) at the cruise trim. It writes `asb/results.json` with the sha256 of the model file.
-`from_aerosandbox` turns that file into the aero build-up. The next `ingest` writes the aero dataset (DAVE-ML in ADH form) only when
-the sha256 and the CG of the file match the model file and the tree. Else it gives one change line and no dataset.
+`from_aerosandbox` turns that file into the aero build-up. The fusion takes CD0 from the current-version OpenVSP sweep's
+wings-and-body parasite-drag result and K from the AeroBuildup polar. The next `ingest` writes the aero dataset (DAVE-ML in ADH
+form) only when the sha256 and the CG of the AeroSandbox file match the model file and the tree, and the OpenVSP sweep exists.
+Else it gives one change line and no dataset.
 
 Multirotor (settings `kind: multirotor`): there is no Athena printout. `ingest` seeds the aircraft from the `multirotor`
 block of the settings (aeroplan.multirotor.seed: reference, four lift rotors, motor outputs, ground contacts, demo
@@ -59,7 +61,7 @@ import sys
 import tempfile
 from datetime import date
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -1107,15 +1109,17 @@ AERO_METHODS = ("combined", "aerobuildup")
 
 
 def from_aerosandbox(polar_rows: List[Dict[str, float]], stab: Dict[str, Any], cda_m2: Dict[str, float], s_ref_m2: float,
-                     stall: Dict[str, Any], mass_kg: float, cog: List[float], run_name: str) -> AeroBuildUp:
+                     stall: Dict[str, Any], mass_kg: float, cog: List[float], run_name: str,
+                     wing_body_cd0: Optional[float] = None, wing_body_cd0_source: Optional[str] = None) -> AeroBuildUp:
     """The coefficients of the AeroBuildUp of contract C from the jobs of this spoke (the twin of flow5 `from_flow5`).
 
     `stab` is the `stability` block of the job (derivatives already in the signs of aeroplan.aero_buildup: no sign change here).
     CL0 = CL - CLa alpha - CLde de and Cm0 = Cm - Cma alpha - Cmde de, with alpha and de at the cruise trim (rad). CL and Cm are
     those of the method itself, so CL0 keeps the downwash of the method.
-    CD0 and K: least squares of CD on CL^2 over the rows of the AeroBuildup polar job with CL_min <= CL <= CL_max (the stall
-    values: the range where the CL table is linear, so no stall drag rise is in the rows). CD0 also holds the drag areas of the
-    parts that the tree airplane does not have (`cda_m2`: lift booms, nacelles, stopped lift propellers) over the reference area.
+    K: least squares of CD on CL^2 over the rows of the AeroBuildup polar job with CL_min <= CL <= CL_max (the stall values:
+    the range where the CL table is linear, so no stall drag rise is in the rows). CD0 uses `wing_body_cd0` when supplied
+    (the OpenVSP wings-and-body parasite-drag result from the VSPAERO sweep); otherwise it uses the polar fit. CD0 also holds the drag areas of the parts
+    that the tree airplane does not have (`cda_m2`: lift booms, nacelles, stopped lift propellers) over the reference area.
     `stall` has CL_max, CL_min and placeholder. `cog` is the mass CG (FRD). `run_name` names the results file."""
     d = stab["derivatives"]
     a0, de0 = math.radians(stab["alpha_deg"]), math.radians(stab["elevator_deg"])
@@ -1140,7 +1144,11 @@ def from_aerosandbox(polar_rows: List[Dict[str, float]], stab: Dict[str, Any], c
     fit = (f"AeroSandbox {run_name} job polar, AeroBuildup, {len(pts)} rows with CL from {min(r['CL'] for r in pts):.3f} to "
            f"{max(r['CL'] for r in pts):.3f} (inside CL_min {lo:g} to CL_max {hi:g}), least squares CD on CL^2")
     areas = " + ".join(f"{k} {v:.6g}" for k, v in cda_m2.items())
-    add("CD0", cd_fit + d_cd, "nd", f"{fit}, plus {d_cd:.6f} = ({areas}) m^2 / {s_ref_m2:.6g} m^2 (the sizing drag areas of the "
+    cd0_base = cd_fit if wing_body_cd0 is None else float(wing_body_cd0)
+    if not math.isfinite(cd0_base) or cd0_base < 0:
+        raise ValueError(f"wing/body CD0 must be finite and non-negative, got {cd0_base!r}")
+    cd0_source = fit if wing_body_cd0 is None else (wing_body_cd0_source or "OpenVSP wings_body parasite-drag CD0")
+    add("CD0", cd0_base + d_cd, "nd", f"{cd0_source}, plus {d_cd:.6f} = ({areas}) m^2 / {s_ref_m2:.6g} m^2 (the sizing drag areas of the "
         "model file result, placeholder: the nacelle and stopped-propeller values are stand-ins)", True)
     add("K", k_fit, "nd", fit)
 
@@ -1157,8 +1165,35 @@ def from_aerosandbox(polar_rows: List[Dict[str, float]], stab: Dict[str, Any], c
              f"{tc['elevator_deg']:.4f} deg. The difference is the gap between the two methods.",
              "Limits: no propeller slipstream. AeroBuildup gives the bodies no rate effect. The combined method has the inviscid "
              "lifting-surface CL0 of the vortex lattice (no viscous lift loss). Aileron and rudder are 0 at the trim.",
-             "CD0 and K come from the AeroBuildup polar, not from the method of the derivatives."]
+             f"CD0 comes from {('the AeroBuildup polar' if wing_body_cd0 is None else 'the OpenVSP wing/body parasite-drag result')} "
+             "plus the sizing drag areas; K comes from the AeroBuildup polar."]
     return AeroBuildUp(co, table, table_src, trim, notes)
+
+
+def _openvsp_cd0(ctx: Context) -> Tuple[Optional[Path], Optional[float], str]:
+    """Return the latest wings-and-body CD0 from a sweep of the current Rosella aircraft version."""
+    sweep_dir = ctx.root / "work" / "openvsp" / ctx.aircraft / "sweeps"
+    if not sweep_dir.is_dir():
+        return None, None, f"{sweep_dir.relative_to(ctx.root).as_posix()} is missing: run `aeroplan sweep OpenVSP {ctx.aircraft}`"
+    current_version = ctx.acft.version if ctx.acft is not None else None
+    candidates = []
+    for path in sweep_dir.glob("*/results.json"):
+        try:
+            res = json.loads(path.read_text(encoding="utf-8"))
+            raw = res["geometry"]["wings_body"]["parasite_drag"]["cd0"]
+            value = float(raw)
+        except (OSError, ValueError, TypeError, KeyError):
+            continue
+        if current_version is not None and res.get("aircraft_version") != current_version:
+            continue
+        if not math.isfinite(value) or value < 0:
+            continue
+        candidates.append((str(res.get("created_utc", "")), path, value))
+    if not candidates:
+        return None, None, (f"no valid OpenVSP wings_body CD0 for aircraft version {current_version}: "
+                            f"run `aeroplan sweep OpenVSP {ctx.aircraft}`")
+    _, path, value = max(candidates, key=lambda row: row[0])
+    return path, value, f"OpenVSP sweep {path.relative_to(ctx.root).as_posix()} geometry.wings_body.parasite_drag.cd0"
 
 
 def _aero_dataset(air: Dict[str, Any], doc: Dict[str, Any], ctx: Context, mf: ModelFile):
@@ -1193,11 +1228,15 @@ def _aero_dataset(air: Dict[str, Any], doc: Dict[str, Any], ctx: Context, mf: Mo
               float(np.linalg.norm(cg_job - np.array(am["reference"]["mrp"]["point"]["xyz"], float))))
     if gap > MRP_CG_TOL_M:
         return none(f"the job used a CG {1000 * gap:.1f} mm from the tree CG and MRP: run generate again")
+    vsp_path, vsp_cd0, vsp_source = _openvsp_cd0(ctx)
+    if vsp_cd0 is None:
+        return none(vsp_source)
     stab = res["stability"]["stability"]
     stall = {"CL_max": am["aero_settings"]["cl_max"], "CL_min": am["aero_settings"]["cl_min"],
              "placeholder": am["aero_settings"].get("placeholder", True)}
     bu = from_aerosandbox(res["polar"]["rows"], stab, mf.result["cda_m2"], adh_doc.reference(doc)["s_ref"]["value"], stall,
-                          mp["mass"]["value"], mp["cg"]["xyz"], f"{ctx.aircraft}/asb/results.json ({inp['date']})")
+                          mp["mass"]["value"], mp["cg"]["xyz"], f"{ctx.aircraft}/asb/results.json ({inp['date']})",
+                          wing_body_cd0=vsp_cd0, wing_body_cd0_source=f"{vsp_source} ({vsp_cd0:.6f})")
     xml = to_daveml(bu, name=f"{ctx.aircraft.capitalize()} aerodynamic model", author="AeroPlan AeroSandbox spoke", org="MUAS",
                     created=str(inp["date"]),
                     description=f"{ctx.aircraft} aero build-up from AeroSandbox ({stab['method']}). Moments about the MRP (the "
@@ -1206,9 +1245,10 @@ def _aero_dataset(air: Dict[str, Any], doc: Dict[str, Any], ctx: Context, mf: Mo
     if errors:
         raise ValueError(f"the aero model fails the DAVE-ML 2.0 DTD: {errors[:3]}")
     src = ctx.source_ref(path, "AeroSandbox jobs: stability derivatives, AeroBuildup polar and cruise trim")
+    vsp_src = ctx.source_ref(vsp_path, "OpenVSP sweep: wings-and-body parasite-drag CD0")
     ctx.add_dataset(
         air, f"aero.{ctx.aircraft}", from_xml(xml), role="aero model (DAVE-ML in ADH form)", dataset_role="aero",
-        derived_from=[src["asset"]],
+        derived_from=[src["asset"], vsp_src["asset"]],
         meta={"form": "daveml-adh", "fidelity": "L1", "units_system": "SI",
               "model_description": {"generation_tool": "AeroSandbox + AeroPlan aero build-up",
                                     "model_name": f"{ctx.aircraft} aero build-up",
@@ -1220,7 +1260,7 @@ def _aero_dataset(air: Dict[str, Any], doc: Dict[str, Any], ctx: Context, mf: Mo
                         "Placeholder: the stall values, the nacelle and stopped-propeller drag areas and the mass model are "
                         "stand-ins."] + list(bu.notes)})
     return (f"aero model: {len(bu.coefs)} coefficients ({stab['method']}), CL table of {len(bu.cl_table)} points, CL0 "
-            f"{bu.coefs['CL0'].value:.4f}, CLa {bu.coefs['CLa'].value:.3f} per rad"), src
+            f"{bu.coefs['CL0'].value:.4f}, CD0 {bu.coefs['CD0'].value:.5f}, CLa {bu.coefs['CLa'].value:.3f} per rad"), src
 
 
 def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
@@ -1263,6 +1303,10 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
     tb = adh_doc.find(doc, "tail_boom")["muas"]["tube"]
     tb["source"] = f"Copy of aircraft/{st['base']} tail_boom. " + tb["source"]
     tb["placeholder"] = True
+    adh_doc.find(doc, "tail_boom")["muas"]["visual"] = [
+        {"part": "tail_boom", "generator": "body", "material": "boom",
+         "source": f"body lofted from the ADH cross sections of tail_boom (copied from aircraft/{st['base']})",
+         "placeholder": True}]
     changes.append(f"copied from {st['base']}: wing_main, ailerons, empennage (htail, fin, elevator, rudder, tail_boom)")
 
     # ---- the new fuselage

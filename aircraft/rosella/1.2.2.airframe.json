@@ -2,7 +2,7 @@
   "wbs_no": "1.2.2",
   "name": "Airframe",
   "muas": {
-    "ext_version": "0.6.2",
+    "ext_version": "0.6.3",
     "instance": "airframe",
     "ground_contacts": [
       {
@@ -11,7 +11,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            0.46100398912712093,
+            0.46100398912726076,
             -0.55,
             0.30900000000000005
           ],
@@ -28,7 +28,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            0.46100398912712093,
+            0.46100398912726076,
             0.55,
             0.30900000000000005
           ],
@@ -281,7 +281,7 @@
     "sources": [
       {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+        "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
         "role": "Rosella model file and sizing result H4_12S"
       }
     ]
@@ -291,7 +291,7 @@
       "name": "Lift boom left",
       "description": "Lift boom, left side: a carbon tube clamped to the wing, a rotor at each end",
       "muas": {
-        "ext_version": "0.6.2",
+        "ext_version": "0.6.3",
         "instance": "boom_left",
         "fidelity": "L1",
         "visual": [
@@ -301,12 +301,12 @@
             "units": "m",
             "shape": {
               "p0": [
-                0.5210039891271209,
+                0.5210039891272606,
                 -0.55,
                 0.020552
               ],
               "p1": [
-                -0.798996010872879,
+                -0.7989960108727392,
                 -0.55,
                 0.020552
               ],
@@ -353,12 +353,12 @@
             "placeholder": true
           },
           "p0": [
-            0.5210039891271209,
+            0.5210039891272606,
             -0.55,
             0.020552
           ],
           "p1": [
-            -0.798996010872879,
+            -0.7989960108727392,
             -0.55,
             0.020552
           ],
@@ -368,7 +368,7 @@
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]
@@ -378,7 +378,7 @@
       "name": "Lift boom right",
       "description": "Lift boom, right side: a carbon tube clamped to the wing, a rotor at each end",
       "muas": {
-        "ext_version": "0.6.2",
+        "ext_version": "0.6.3",
         "instance": "boom_right",
         "fidelity": "L1",
         "visual": [
@@ -388,12 +388,12 @@
             "units": "m",
             "shape": {
               "p0": [
-                0.5210039891271209,
+                0.5210039891272606,
                 0.55,
                 0.020552
               ],
               "p1": [
-                -0.798996010872879,
+                -0.7989960108727392,
                 0.55,
                 0.020552
               ],
@@ -440,12 +440,12 @@
             "placeholder": true
           },
           "p0": [
-            0.5210039891271209,
+            0.5210039891272606,
             0.55,
             0.020552
           ],
           "p1": [
-            -0.798996010872879,
+            -0.7989960108727392,
             0.55,
             0.020552
           ],
@@ -455,7 +455,7 @@
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]

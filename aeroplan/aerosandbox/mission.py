@@ -57,6 +57,7 @@ class Mission(Component):
     The mission. Params (SI):
       climb_height_m, climb_rate_m_s          forward-flight climb to the cruise height
       transit_m, lap_length_m, lap_count, rtl_m
+      back_sink_m_s                           idle sink rate for the fixed-wing return descent (optional)
       survey_lines, survey_line_length_m, survey_turn_bank_deg
       deployment_hover_s, reserve_hover_s
       vtol_climb_m, vtol_climb_rate_m_s, vtol_descent_rate_m_s, transition_s
@@ -90,7 +91,7 @@ class Mission(Component):
         t_vclimb = self.num("vtol_climb_m") / self.num("vtol_climb_rate_m_s")
         dh = self.num("climb_height_m") - self.num("vtol_climb_m")
         dist = self.num("transit_m") + self.num("lap_length_m") * self.num("lap_count") + self.num("rtl_m")
-        return [
+        segments = [
             Segment("vtol_takeoff_climb", "C_TO", t_vclimb),
             Segment("transitions", "H_TO", 2.0 * self.num("transition_s")),
             Segment("fw_climb", "F_LAP", dh / self.num("climb_rate_m_s"), M_g * dh / eta_lap),
@@ -100,6 +101,10 @@ class Mission(Component):
             Segment("landing", "H_L", self.num("vtol_climb_m") / self.num("vtol_descent_rate_m_s")),
             Segment("reserve", "H_L", self.num("reserve_hover_s")),
         ]
+        back_sink = self.get("back_sink_m_s")
+        if back_sink:
+            segments.insert(-3, Segment("fw_return_descent", "F_LAP", dh / back_sink))
+        return segments
 
     def clock_time(self, segments: List[Segment]) -> Any:
         """The time on the mission clock (s): every segment but the reserve, plus ground_time_s (the work after the landing

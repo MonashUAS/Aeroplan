@@ -2,7 +2,7 @@
   "wbs_no": "1.2.3.9",
   "name": "PropellerOrFanInstallation",
   "muas": {
-    "ext_version": "0.6.2",
+    "ext_version": "0.6.3",
     "instance": "prop_cruise",
     "fidelity": "L1",
     "propeller": {
@@ -10,7 +10,7 @@
       "hub": {
         "frame": "design",
         "xyz": [
-          0.6610039891290177,
+          0.6610039891290176,
           0.0,
           0.035
         ],
@@ -39,14 +39,14 @@
         "part": "propeller",
         "mesh": {
           "tool": "AeroSandbox",
-          "asset": "asset:sha256:de02eca48226d8bb505985c61612940741012a25a0ca9fab6fc64911d850b4e6",
+          "asset": "asset:sha256:4041aa72a1d0a63ceb0d1e9938935c2b1c346d1875d622ff2d630ffe322639d6",
           "role": "rotor mesh (blades and hub)"
         },
         "generator": "blade",
         "units": "m",
         "shape": {
           "centre": [
-            0.6610039891290177,
+            0.6610039891290176,
             0.0,
             0.035
           ],
@@ -130,7 +130,15 @@
         "vmax": {
           "value": 64.0,
           "units": "V"
-        }
+        },
+        "efficiency": 0.97,
+        "standby_current": {
+          "value": 0.05,
+          "units": "A"
+        },
+        "efficiency_source": "AIAA 2016-0581 (Bershadsky et al., EMST), section II.B: 'For all analyses, ESC efficiency E is assumed to be 97%'. The chain keeps the ESC resistance re_ohm as well (equation 9). Applied to the copied AMPX 80A cruise ESC",
+        "standby_source": "stand-in: the T-Motor V80A maker value (a 14S FOC ESC of the same class). No AMPX 80A figure was checked",
+        "placeholder": true
       },
       "battery": {
         "model": "NXE 22.2v 4500mAh 50C Hard Case LiPo (SKU 4500HC506SXT90)",
@@ -176,7 +184,7 @@
       ],
       "source": {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+        "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
         "role": "Rosella model file and sizing result H4_12S",
         "note": "copy of aircraft/currawong prop_cruise"
       },
@@ -189,7 +197,7 @@
       "name": "Lift rotor 1",
       "description": "Lift rotor, ArduPilot motor 1, front right",
       "muas": {
-        "ext_version": "0.6.2",
+        "ext_version": "0.6.3",
         "instance": "prop_lift_1",
         "fidelity": "L1",
         "propeller": {
@@ -197,20 +205,20 @@
           "hub": {
             "frame": "design",
             "xyz": [
-              0.46100398912712093,
+              0.46100398912726076,
               0.55,
               0.0005520000000000004
             ],
             "units": "m"
           },
           "thrust_axis": [
-            -0.029068295707951136,
-            0.03171086804493736,
-            -0.9990742990551161
+            -0.029068295708077535,
+            0.031710868045082635,
+            -0.9990742990551079
           ],
           "spin": "cw",
           "diameter": {
-            "value": 0.6604000065970297,
+            "value": 0.6604000065971889,
             "units": "m"
           },
           "motor": 1,
@@ -221,21 +229,21 @@
             "part": "rotor_1",
             "mesh": {
               "tool": "AeroSandbox",
-              "asset": "asset:sha256:c6228c49ff153861c1cf281d240a3ab79b42b860218740cba5c207a440d9be7e",
+              "asset": "asset:sha256:fe5d0b0207a010ff609054bf86813adaea3fe690365f10c09ab52d364826f46d",
               "role": "rotor mesh (blades and hub)"
             },
             "generator": "blade",
             "units": "m",
             "shape": {
               "centre": [
-                0.46100398912712093,
+                0.46100398912726076,
                 0.55,
                 0.0005520000000000004
               ],
               "axis": [
-                -0.029068295707951136,
-                0.03171086804493736,
-                -0.9990742990551161
+                -0.029068295708077535,
+                0.031710868045082635,
+                -0.9990742990551079
               ],
               "spin": "cw"
             },
@@ -247,7 +255,7 @@
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]
@@ -257,7 +265,7 @@
       "name": "Lift rotor 2",
       "description": "Lift rotor, ArduPilot motor 2, rear left",
       "muas": {
-        "ext_version": "0.6.2",
+        "ext_version": "0.6.3",
         "instance": "prop_lift_2",
         "fidelity": "L1",
         "propeller": {
@@ -265,20 +273,20 @@
           "hub": {
             "frame": "design",
             "xyz": [
-              -0.738996010872879,
+              -0.7389960108727391,
               -0.55,
               0.0005520000000000004
             ],
             "units": "m"
           },
           "thrust_axis": [
-            0.02906829570785127,
-            -0.0317108680450289,
-            -0.9990742990551161
+            0.02906829570798504,
+            -0.03171086804516743,
+            -0.9990742990551079
           ],
           "spin": "cw",
           "diameter": {
-            "value": 0.6604000065970297,
+            "value": 0.6604000065971889,
             "units": "m"
           },
           "motor": 2,
@@ -289,21 +297,21 @@
             "part": "rotor_2",
             "mesh": {
               "tool": "AeroSandbox",
-              "asset": "asset:sha256:c6228c49ff153861c1cf281d240a3ab79b42b860218740cba5c207a440d9be7e",
+              "asset": "asset:sha256:fe5d0b0207a010ff609054bf86813adaea3fe690365f10c09ab52d364826f46d",
               "role": "rotor mesh (blades and hub)"
             },
             "generator": "blade",
             "units": "m",
             "shape": {
               "centre": [
-                -0.738996010872879,
+                -0.7389960108727391,
                 -0.55,
                 0.0005520000000000004
               ],
               "axis": [
-                0.02906829570785127,
-                -0.0317108680450289,
-                -0.9990742990551161
+                0.02906829570798504,
+                -0.03171086804516743,
+                -0.9990742990551079
               ],
               "spin": "cw"
             },
@@ -315,7 +323,7 @@
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]
@@ -325,7 +333,7 @@
       "name": "Lift rotor 3",
       "description": "Lift rotor, ArduPilot motor 3, front left",
       "muas": {
-        "ext_version": "0.6.2",
+        "ext_version": "0.6.3",
         "instance": "prop_lift_3",
         "fidelity": "L1",
         "propeller": {
@@ -333,20 +341,20 @@
           "hub": {
             "frame": "design",
             "xyz": [
-              0.46100398912712093,
+              0.46100398912726076,
               -0.55,
               0.0005520000000000004
             ],
             "units": "m"
           },
           "thrust_axis": [
-            -0.029068295707951136,
-            -0.03171086804493736,
-            -0.9990742990551161
+            -0.029068295708077535,
+            -0.031710868045082635,
+            -0.9990742990551079
           ],
           "spin": "ccw",
           "diameter": {
-            "value": 0.6604000065970297,
+            "value": 0.6604000065971889,
             "units": "m"
           },
           "motor": 3,
@@ -357,21 +365,21 @@
             "part": "rotor_3",
             "mesh": {
               "tool": "AeroSandbox",
-              "asset": "asset:sha256:c6228c49ff153861c1cf281d240a3ab79b42b860218740cba5c207a440d9be7e",
+              "asset": "asset:sha256:fe5d0b0207a010ff609054bf86813adaea3fe690365f10c09ab52d364826f46d",
               "role": "rotor mesh (blades and hub)"
             },
             "generator": "blade",
             "units": "m",
             "shape": {
               "centre": [
-                0.46100398912712093,
+                0.46100398912726076,
                 -0.55,
                 0.0005520000000000004
               ],
               "axis": [
-                -0.029068295707951136,
-                -0.03171086804493736,
-                -0.9990742990551161
+                -0.029068295708077535,
+                -0.031710868045082635,
+                -0.9990742990551079
               ],
               "spin": "ccw"
             },
@@ -383,7 +391,7 @@
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]
@@ -393,7 +401,7 @@
       "name": "Lift rotor 4",
       "description": "Lift rotor, ArduPilot motor 4, rear right",
       "muas": {
-        "ext_version": "0.6.2",
+        "ext_version": "0.6.3",
         "instance": "prop_lift_4",
         "fidelity": "L1",
         "propeller": {
@@ -401,20 +409,20 @@
           "hub": {
             "frame": "design",
             "xyz": [
-              -0.738996010872879,
+              -0.7389960108727391,
               0.55,
               0.0005520000000000004
             ],
             "units": "m"
           },
           "thrust_axis": [
-            0.02906829570785127,
-            0.0317108680450289,
-            -0.9990742990551161
+            0.02906829570798504,
+            0.03171086804516743,
+            -0.9990742990551079
           ],
           "spin": "ccw",
           "diameter": {
-            "value": 0.6604000065970297,
+            "value": 0.6604000065971889,
             "units": "m"
           },
           "motor": 4,
@@ -425,21 +433,21 @@
             "part": "rotor_4",
             "mesh": {
               "tool": "AeroSandbox",
-              "asset": "asset:sha256:c6228c49ff153861c1cf281d240a3ab79b42b860218740cba5c207a440d9be7e",
+              "asset": "asset:sha256:fe5d0b0207a010ff609054bf86813adaea3fe690365f10c09ab52d364826f46d",
               "role": "rotor mesh (blades and hub)"
             },
             "generator": "blade",
             "units": "m",
             "shape": {
               "centre": [
-                -0.738996010872879,
+                -0.7389960108727391,
                 0.55,
                 0.0005520000000000004
               ],
               "axis": [
-                0.02906829570785127,
-                0.0317108680450289,
-                -0.9990742990551161
+                0.02906829570798504,
+                0.03171086804516743,
+                -0.9990742990551079
               ],
               "spin": "ccw"
             },
@@ -451,7 +459,7 @@
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]

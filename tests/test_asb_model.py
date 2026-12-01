@@ -343,6 +343,11 @@ def check_mission_segments_and_energy():
     assert rel(mis.clock_time(segs), sum(t.values()) - 300.0)
     mis.params["ground_time_s"] = c.P(120.0, "s", "test")
     assert rel(mis.clock_time(segs), sum(t.values()) - 300.0 + 120.0)
+    mis.params["back_sink_m_s"] = c.P(1.0, "m/s", "test")
+    segs = mis.segments(20.0, 15.0, 40.0, 100.0, 0.5)
+    t = {s.name: s.time_s for s in segs}
+    assert t["fw_return_descent"] == 63.0
+    assert rel(mis.energy(power, segs)[0]["fw_return_descent"], 200.0 * 63.0)
 
 
 @check

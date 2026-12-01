@@ -9,31 +9,31 @@
     }
   },
   "muas": {
-    "ext_version": "0.6.2",
+    "ext_version": "0.6.3",
     "instance": "rosella_airvehicle",
     "mass_properties": {
       "mass": {
-        "value": 17.1720546862849,
+        "value": 17.172054686286884,
         "units": "kg"
       },
       "cg": {
         "frame": "design",
         "xyz": [
           -0.13899601087098234,
-          -6.465289360578834e-18,
-          0.00208217928899778
+          -6.465289360578086e-18,
+          0.0020821792889986457
         ],
         "units": "m"
       },
       "inertia": {
         "axes": "parallel_to_design",
         "products_convention": "+integral(xy dm)",
-        "ixx": 3.2340619424955173,
-        "iyy": 4.135033660662183,
-        "izz": 7.338237603817682,
-        "ixy": 2.775557561561974e-17,
-        "ixz": -0.0575078508565318,
-        "iyz": -4.29717590059582e-18,
+        "ixx": 3.234061942495562,
+        "iyy": 4.135033660662012,
+        "izz": 7.338237603817556,
+        "ixy": 2.7755575615620415e-17,
+        "ixz": -0.05750785085652853,
+        "iyz": 4.051180827542653e-18,
         "units": "kg*m^2",
         "unverified_products": []
       },
@@ -55,8 +55,8 @@
         "frame": "design",
         "xyz": [
           -0.13899601087098234,
-          -6.465289360578834e-18,
-          0.00208217928899778
+          -6.465289360578086e-18,
+          0.0020821792889986457
         ],
         "units": "m"
       },
@@ -67,8 +67,8 @@
           "frame": "design",
           "xyz": [
             -0.13899601087098234,
-            -6.465289360578834e-18,
-            0.00208217928899778
+            -6.465289360578086e-18,
+            0.0020821792889986457
           ],
           "units": "m"
         }
@@ -93,7 +93,7 @@
       "attitude_sequence": "3-2-1",
       "units": "SI",
       "values": {
-        "speed_mps": 18.844515124809543,
+        "speed_mps": 18.669324921267783,
         "altitude_m": 0.0
       },
       "placeholder": true
@@ -101,7 +101,7 @@
     "datasets": [
       {
         "role": "aero",
-        "ref": "asset:sha256:f2f85a81f63c572d30c007c268a9ba8445af2eb23db1d064a7c33a9bfc69ae6e"
+        "ref": "asset:sha256:6b7d58bd3c86a03731341157f7bfb2b3e04a816df27339666e17e544584424a5"
       }
     ],
     "aero_settings": {
@@ -588,7 +588,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            -0.13899601087098237,
+            -0.13899601087098243,
             0.0,
             0.0
           ],
@@ -606,7 +606,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            0.014871104671990876,
+            0.014871104671990765,
             0.0,
             -0.02
           ],
@@ -624,7 +624,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            -0.13899601087098237,
+            -0.13899601087098243,
             0.0,
             0.0
           ],
@@ -660,7 +660,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            0.6226759891290177,
+            0.6226759891290176,
             0.0,
             0.035
           ],
@@ -678,7 +678,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            0.5154431891290177,
+            0.5154431891290175,
             0.0,
             0.035
           ],
@@ -696,7 +696,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            0.6484259891290177,
+            0.6484259891290176,
             0.0,
             0.035
           ],
@@ -714,7 +714,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            0.5543819490183066,
+            0.5543819490183065,
             0.0,
             0.035
           ],
@@ -732,7 +732,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            0.09387001998622731,
+            0.09387001998603794,
             0.0,
             0.0
           ],
@@ -750,7 +750,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            -0.13899601087287908,
+            -0.13899601087273922,
             -0.55,
             0.020552
           ],
@@ -768,7 +768,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            -0.13899601087287908,
+            -0.13899601087273922,
             -0.55,
             0.020552
           ],
@@ -780,13 +780,13 @@
       {
         "tag": "lift_front_1",
         "mass": {
-          "value": 0.49127600149711015,
+          "value": 0.49127600149714634,
           "units": "kg"
         },
         "position": {
           "frame": "design",
           "xyz": [
-            0.46100398912712093,
+            0.46100398912726076,
             -0.55,
             0.0005520000000000004
           ],
@@ -798,13 +798,13 @@
       {
         "tag": "lift_rear_1",
         "mass": {
-          "value": 0.49127600149711015,
+          "value": 0.49127600149714634,
           "units": "kg"
         },
         "position": {
           "frame": "design",
           "xyz": [
-            -0.738996010872879,
+            -0.7389960108727391,
             -0.55,
             0.0005520000000000004
           ],
@@ -822,7 +822,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            -0.13899601087287908,
+            -0.13899601087273922,
             0.55,
             0.020552
           ],
@@ -840,7 +840,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            -0.13899601087287908,
+            -0.13899601087273922,
             0.55,
             0.020552
           ],
@@ -852,13 +852,13 @@
       {
         "tag": "lift_front_2",
         "mass": {
-          "value": 0.49127600149711015,
+          "value": 0.49127600149714634,
           "units": "kg"
         },
         "position": {
           "frame": "design",
           "xyz": [
-            0.46100398912712093,
+            0.46100398912726076,
             0.55,
             0.0005520000000000004
           ],
@@ -870,13 +870,13 @@
       {
         "tag": "lift_rear_2",
         "mass": {
-          "value": 0.49127600149711015,
+          "value": 0.49127600149714634,
           "units": "kg"
         },
         "position": {
           "frame": "design",
           "xyz": [
-            -0.738996010872879,
+            -0.7389960108727391,
             0.55,
             0.0005520000000000004
           ],
@@ -888,13 +888,13 @@
       {
         "tag": "cables_1",
         "mass": {
-          "value": 0.7481354173440481,
+          "value": 0.7481354173458892,
           "units": "kg"
         },
         "position": {
           "frame": "design",
           "xyz": [
-            -0.13899601087287908,
+            -0.13899601087273922,
             0.0,
             0.010276
           ],
@@ -907,12 +907,12 @@
     "sources": [
       {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+        "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
         "role": "Rosella model file and sizing result H4_12S"
       },
       {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:f8749418cf0a7e6d529a98e77f77f5a5e0910d55c5cc69f02e543a2729c98c0d",
+        "asset": "asset:sha256:d2314e1c2cccabb85ce876fadca9693b7ec218451f9b2f035d32d18f0dee95d6",
         "role": "AeroSandbox jobs: stability derivatives, AeroBuildup polar and cruise trim"
       }
     ]
@@ -920,7 +920,7 @@
   "performance": [
     {
       "name": "sizing",
-      "description": "Rosella sizing, case H4_12S (H4, 12S), level L4. Minimum mission energy under the limits of the settings. Active constraints: motor_current_front, motor_current_rear, control_yaw_rad_s2. 44 settings values are stand-ins (the result file lists them).",
+      "description": "Rosella sizing, case H4_12S (H4, 12S), level L4. Minimum mission energy under the limits of the settings. Active constraints: motor_current_front, motor_current_rear, stall_margin_lap, control_yaw_rad_s2. 53 settings values are stand-ins (the result file lists them).",
       "tools": [
         {
           "model_name": "Rosella quadplane propulsion sizing",
@@ -982,13 +982,13 @@
             "outputs": [
               {
                 "name": "take_off_mass",
-                "value": 17.172054686284902,
+                "value": 17.172054686286884,
                 "units": "kg",
                 "units_basis": "SI model output"
               },
               {
                 "name": "energy_total",
-                "value": 365.9778177784056,
+                "value": 354.69879178467124,
                 "units": "Wh",
                 "units_basis": "SI model output"
               },
@@ -1000,7 +1000,7 @@
               },
               {
                 "name": "energy_vtol_takeoff_climb",
-                "value": 8.140487720331954,
+                "value": 8.136942460272431,
                 "units": "Wh",
                 "units_basis": "SI model output"
               },
@@ -1012,7 +1012,7 @@
               },
               {
                 "name": "energy_transitions",
-                "value": 17.03418636561253,
+                "value": 17.025403426737768,
                 "units": "Wh",
                 "units_basis": "SI model output"
               },
@@ -1024,7 +1024,7 @@
               },
               {
                 "name": "energy_fw_climb",
-                "value": 7.718218405466763,
+                "value": 7.703496776369553,
                 "units": "Wh",
                 "units_basis": "SI model output"
               },
@@ -1036,31 +1036,31 @@
               },
               {
                 "name": "energy_transit_laps_rtl",
-                "value": 126.3914973713412,
+                "value": 109.32798236798115,
                 "units": "Wh",
                 "units_basis": "SI model output"
               },
               {
                 "name": "time_transit_laps_rtl",
-                "value": 1321.657778671645,
+                "value": 1153.5500126984532,
                 "units": "s",
                 "units_basis": "SI model output"
               },
               {
                 "name": "energy_survey",
-                "value": 11.461051008957385,
+                "value": 11.464725745674095,
                 "units": "Wh",
                 "units_basis": "SI model output"
               },
               {
                 "name": "time_survey",
-                "value": 113.14632002325841,
+                "value": 113.36548477568964,
                 "units": "s",
                 "units_basis": "SI model output"
               },
               {
                 "name": "energy_deploy_hover",
-                "value": 34.21592869872761,
+                "value": 34.1925947048768,
                 "units": "Wh",
                 "units_basis": "SI model output"
               },
@@ -1072,7 +1072,7 @@
               },
               {
                 "name": "energy_landing",
-                "value": 10.05403320170372,
+                "value": 10.047234805023066,
                 "units": "Wh",
                 "units_basis": "SI model output"
               },
@@ -1084,7 +1084,7 @@
               },
               {
                 "name": "energy_reserve",
-                "value": 150.96241500626442,
+                "value": 150.82783785181718,
                 "units": "Wh",
                 "units_basis": "SI model output"
               },
@@ -1108,13 +1108,13 @@
               },
               {
                 "name": "rotor_diameter",
-                "value": 0.6604000065970297,
+                "value": 0.6604000065971889,
                 "units": "m",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_scale_over_reference",
-                "value": 1.18181819362389,
+                "value": 1.181818193624175,
                 "units": "nd",
                 "units_basis": "SI model output"
               },
@@ -1132,13 +1132,13 @@
               },
               {
                 "name": "motor_peak_current",
-                "value": 53.99711475422643,
+                "value": 53.99711475435931,
                 "units": "A",
                 "units_basis": "SI model output"
               },
               {
                 "name": "thrust_to_weight_at_full_throttle",
-                "value": 2.3021310849205565,
+                "value": 2.302131084920573,
                 "units": "nd",
                 "units_basis": "SI model output"
               },
@@ -1168,55 +1168,55 @@
               },
               {
                 "name": "boom_clamp_x",
-                "value": -0.13899601087287908,
+                "value": -0.13899601087273922,
                 "units": "m",
                 "units_basis": "SI model output"
               },
               {
                 "name": "boom_dx",
-                "value": 0.05627597586331206,
+                "value": 0.05627597586345191,
                 "units": "m",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_cant",
-                "value": 0.04303123982697409,
+                "value": 0.04303123982716677,
                 "units": "rad",
                 "units_basis": "SI model output"
               },
               {
                 "name": "boom_f1",
-                "value": 18.830833820473934,
+                "value": 18.830833820473284,
                 "units": "Hz",
                 "units_basis": "SI model output"
               },
               {
                 "name": "boom_f2",
-                "value": 211.393248227977,
+                "value": 211.39324822791346,
                 "units": "Hz",
                 "units_basis": "SI model output"
               },
               {
                 "name": "hover_1P",
-                "value": 53.44291645027837,
+                "value": 53.44291645024984,
                 "units": "Hz",
                 "units_basis": "SI model output"
               },
               {
                 "name": "control_roll",
-                "value": 24.36511331190148,
+                "value": 24.365113311904153,
                 "units": "rad/s^2",
                 "units_basis": "SI model output"
               },
               {
                 "name": "control_pitch",
-                "value": 20.788753954455437,
+                "value": 20.78875395445887,
                 "units": "rad/s^2",
                 "units_basis": "SI model output"
               },
               {
                 "name": "control_yaw",
-                "value": 1.4999999010402068,
+                "value": 1.4999999010436726,
                 "units": "rad/s^2",
                 "units_basis": "SI model output"
               },
@@ -1228,259 +1228,259 @@
               },
               {
                 "name": "neutral_point_x",
-                "value": -0.17199601087098237,
+                "value": -0.17199601087098243,
                 "units": "m",
                 "units_basis": "SI model output"
               },
               {
                 "name": "cg_x",
-                "value": -0.13899601087098237,
+                "value": -0.13899601087098243,
                 "units": "m",
                 "units_basis": "SI model output"
               },
               {
                 "name": "cruise_speed_laps",
-                "value": 18.844515124809543,
+                "value": 18.669324921267783,
                 "units": "m/s",
                 "units_basis": "SI model output"
               },
               {
                 "name": "cruise_speed_survey",
-                "value": 19.287578511341422,
+                "value": 19.25029064212973,
                 "units": "m/s",
                 "units_basis": "SI model output"
               },
               {
                 "name": "stall_speed",
-                "value": 14.361020228701124,
+                "value": 14.361019238785863,
                 "units": "m/s",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_TO_f_rpm",
-                "value": 3206.574987016702,
+                "value": 3206.57498701499,
                 "units": "rpm",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_TO_f_thrust",
-                "value": 42.13909071854173,
+                "value": 42.13909071853709,
                 "units": "N",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_TO_f_shaft_power",
-                "value": 409.176453527205,
+                "value": 409.1764535270399,
                 "units": "W",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_TO_f_current",
-                "value": 24.068981524870004,
+                "value": 24.068981524873,
                 "units": "A",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_TO_r_rpm",
-                "value": 3206.574987006673,
+                "value": 3206.5749870057,
                 "units": "rpm",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_TO_r_thrust",
-                "value": 42.13909071827532,
+                "value": 42.13909071829032,
                 "units": "N",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_TO_r_shaft_power",
-                "value": 409.1764535233346,
+                "value": 409.17645352345465,
                 "units": "W",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_TO_r_current",
-                "value": 24.068981524724578,
+                "value": 24.068981524738284,
                 "units": "A",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_C_TO_f_rpm",
-                "value": 3431.814392862231,
+                "value": 3431.814392860472,
                 "units": "rpm",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_C_TO_f_thrust",
-                "value": 42.139090718541745,
+                "value": 42.1390907185371,
                 "units": "N",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_C_TO_f_shaft_power",
-                "value": 487.66768244727933,
+                "value": 487.66768244710795,
                 "units": "W",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_C_TO_f_current",
-                "value": 26.678359663938327,
+                "value": 26.678359663942448,
                 "units": "A",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_C_TO_r_rpm",
-                "value": 3431.814392852137,
+                "value": 3431.8143928511236,
                 "units": "rpm",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_C_TO_r_thrust",
-                "value": 42.13909071827534,
+                "value": 42.13909071829032,
                 "units": "N",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_C_TO_r_shaft_power",
-                "value": 487.6676824429252,
+                "value": 487.6676824430747,
                 "units": "W",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_C_TO_r_current",
-                "value": 26.678359663785184,
+                "value": 26.678359663800578,
                 "units": "A",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_L_f_rpm",
-                "value": 3078.2903028802016,
+                "value": 3078.290302878572,
                 "units": "rpm",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_L_f_thrust",
-                "value": 38.79983335338768,
+                "value": 38.79983335338376,
                 "units": "N",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_L_f_shaft_power",
-                "value": 361.63377522728797,
+                "value": 361.6337752271469,
                 "units": "W",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_L_f_current",
-                "value": 22.24617957897167,
+                "value": 22.246179578974616,
                 "units": "A",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_L_r_rpm",
-                "value": 3078.29030287058,
+                "value": 3078.29030286966,
                 "units": "rpm",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_L_r_thrust",
-                "value": 38.79983335314238,
+                "value": 38.79983335315656,
                 "units": "N",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_L_r_shaft_power",
-                "value": 361.6337752238677,
+                "value": 361.63377522397894,
                 "units": "W",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_H_L_r_current",
-                "value": 22.24617957883777,
+                "value": 22.246179578850594,
                 "units": "A",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_MAX_f_rpm",
-                "value": 4842.624606406551,
+                "value": 4842.624606403984,
                 "units": "rpm",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_MAX_f_thrust",
-                "value": 96.91990865264597,
+                "value": 96.91990865263524,
                 "units": "N",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_MAX_f_shaft_power",
-                "value": 1423.1159550614398,
+                "value": 1423.1159550608681,
                 "units": "W",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_MAX_f_current",
-                "value": 53.99711524865485,
+                "value": 53.997115248661636,
                 "units": "A",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_MAX_r_rpm",
-                "value": 4842.624606391437,
+                "value": 4842.6246063899835,
                 "units": "rpm",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_MAX_r_thrust",
-                "value": 96.91990865203321,
+                "value": 96.91990865206769,
                 "units": "N",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_MAX_r_shaft_power",
-                "value": 1423.1159550479827,
+                "value": 1423.115955048403,
                 "units": "W",
                 "units_basis": "SI model output"
               },
               {
                 "name": "rotor_MAX_r_current",
-                "value": 53.99711524831975,
+                "value": 53.99711524835126,
                 "units": "A",
                 "units_basis": "SI model output"
               },
               {
                 "name": "cruise_laps_rpm",
-                "value": 5158.057122824663,
+                "value": 5133.85028711873,
                 "units": "rpm",
                 "units_basis": "SI model output"
               },
               {
                 "name": "cruise_laps_thrust",
-                "value": 10.110484631937629,
+                "value": 10.103322635183837,
                 "units": "N",
                 "units_basis": "SI model output"
               },
               {
                 "name": "cruise_laps_shaft_power",
-                "value": 262.82843435579775,
+                "value": 260.9927678490468,
                 "units": "W",
                 "units_basis": "SI model output"
               },
               {
                 "name": "cruise_survey_rpm",
-                "value": 5270.489232855248,
+                "value": 5269.280483569383,
                 "units": "rpm",
                 "units_basis": "SI model output"
               },
               {
                 "name": "cruise_survey_thrust",
-                "value": 10.584860200479012,
+                "value": 10.582974144420959,
                 "units": "N",
                 "units_basis": "SI model output"
               },
               {
                 "name": "cruise_survey_shaft_power",
-                "value": 280.91738683865077,
+                "value": 281.3106140593494,
                 "units": "W",
                 "units_basis": "SI model output"
               }
@@ -1823,8 +1823,8 @@
         "analysis_points": {
           "speeds_mps": [
             14.361,
-            18.845,
-            19.288
+            18.669,
+            19.25
           ],
           "source": "Sizing result H4_12S (settings/H4_12S.json, result.names): stall speed Vs, lap cruise speed V_lap and map speed V_map. An estimate of the sizing, not a flight test.",
           "placeholder": true
@@ -1845,12 +1845,12 @@
           "name": "rosella_study",
           "site": "pdarcs",
           "params": {
-            "AIRSPEED_CRUISE": 18.845,
+            "AIRSPEED_CRUISE": 18.669,
             "AIRSPEED_MIN": 17.233,
             "Q_ASSIST_SPEED": 14.233,
             "Q_WP_SPD_UP": 2.5,
             "Q_WP_SPD_DN": 1.5,
-            "WP_LOITER_RAD": 65.7,
+            "WP_LOITER_RAD": 65.45,
             "Q_TRANSITION_MS": 15000.0
           },
           "items": [
@@ -1864,12 +1864,12 @@
             },
             {
               "type": "speed",
-              "airspeed_ms": 18.845
+              "airspeed_ms": 18.669
             },
             {
               "label": "climb_end",
               "type": "waypoint",
-              "ahead_m": 456.62,
+              "ahead_m": 452.37,
               "right_m": 0.0,
               "alt_agl_m": 93.0
             },
@@ -1882,26 +1882,26 @@
             },
             {
               "type": "waypoint",
-              "ahead_m": 2215.56,
+              "ahead_m": 2217.88,
               "right_m": 0.0,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 2215.56,
-              "right_m": 125.44,
+              "ahead_m": 2217.88,
+              "right_m": 123.12,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
               "ahead_m": 656.0,
-              "right_m": 125.44,
+              "right_m": 123.12,
               "alt_agl_m": 93.0
             },
             {
               "type": "jump",
               "to": "lap_start",
-              "repeat": 6
+              "repeat": 5
             },
             {
               "type": "waypoint",
@@ -1911,7 +1911,7 @@
             },
             {
               "type": "speed",
-              "airspeed_ms": 19.288
+              "airspeed_ms": 19.25
             },
             {
               "type": "waypoint",
@@ -1921,162 +1921,176 @@
             },
             {
               "type": "waypoint",
-              "ahead_m": 961.46,
-              "right_m": 19.24,
+              "ahead_m": 961.28,
+              "right_m": 19.17,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 980.7,
-              "right_m": 65.7,
+              "ahead_m": 980.45,
+              "right_m": 65.45,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 961.46,
-              "right_m": 112.16,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 915.0,
-              "right_m": 131.41,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 656.0,
-              "right_m": 131.41,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 609.54,
-              "right_m": 150.65,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 590.3,
-              "right_m": 197.11,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 609.54,
-              "right_m": 243.57,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 656.0,
-              "right_m": 262.82,
+              "ahead_m": 961.28,
+              "right_m": 111.73,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
               "ahead_m": 915.0,
-              "right_m": 262.82,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 961.46,
-              "right_m": 282.06,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 980.7,
-              "right_m": 328.52,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 961.46,
-              "right_m": 374.98,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 915.0,
-              "right_m": 394.23,
+              "right_m": 130.9,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
               "ahead_m": 656.0,
-              "right_m": 394.23,
+              "right_m": 130.9,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 609.54,
-              "right_m": 413.47,
+              "ahead_m": 609.72,
+              "right_m": 150.07,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 590.3,
-              "right_m": 459.93,
+              "ahead_m": 590.55,
+              "right_m": 196.35,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 609.54,
-              "right_m": 506.39,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 656.0,
-              "right_m": 525.64,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 915.0,
-              "right_m": 525.64,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 961.46,
-              "right_m": 544.88,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 980.7,
-              "right_m": 591.34,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 961.46,
-              "right_m": 637.8,
-              "alt_agl_m": 93.0
-            },
-            {
-              "type": "waypoint",
-              "ahead_m": 915.0,
-              "right_m": 657.05,
+              "ahead_m": 609.72,
+              "right_m": 242.63,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
               "ahead_m": 656.0,
-              "right_m": 657.05,
+              "right_m": 261.8,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 915.0,
+              "right_m": 261.8,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 961.28,
+              "right_m": 280.97,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 980.45,
+              "right_m": 327.25,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 961.28,
+              "right_m": 373.53,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 915.0,
+              "right_m": 392.7,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 656.0,
+              "right_m": 392.7,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 609.72,
+              "right_m": 411.87,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 590.55,
+              "right_m": 458.16,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 609.72,
+              "right_m": 504.44,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 656.0,
+              "right_m": 523.61,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 915.0,
+              "right_m": 523.61,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 961.28,
+              "right_m": 542.78,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 980.45,
+              "right_m": 589.06,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 961.28,
+              "right_m": 635.34,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 915.0,
+              "right_m": 654.51,
+              "alt_agl_m": 93.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 656.0,
+              "right_m": 654.51,
               "alt_agl_m": 93.0
             },
             {
               "type": "speed",
-              "airspeed_ms": 18.845
+              "airspeed_ms": 18.669
+            },
+            {
+              "label": "descent_start",
+              "type": "waypoint",
+              "ahead_m": 1493.56,
+              "right_m": 0.0,
+              "alt_agl_m": 93.0
+            },
+            {
+              "label": "descent_end",
+              "type": "waypoint",
+              "ahead_m": 317.4,
+              "right_m": 0.0,
+              "alt_agl_m": 30.0
             },
             {
               "label": "return_end",
               "type": "waypoint",
-              "ahead_m": 141.33,
+              "ahead_m": 130.7,
               "right_m": 0.0,
               "alt_agl_m": 30.0
             },
@@ -2099,13 +2113,13 @@
           ],
           "notes": [
             "Placeholder mission: the speeds Vs, V_lap and V_map are results of the H4_12S sizing (an estimate, not a flight test).",
-            "Heights, rates, distances and times: settings/rosella.json components.mission.params. Speeds: V_lap 18.845, V_map 19.288, Vs 14.361 m/s (sizing result names).",
-            "Turn radius V^2 / (g tan 30 deg): 62.7 m at V_lap (laps), 65.7 m at V_map (survey, line spacing 131.4 m). The sizing model uses the stand-in 40 m (cruise_aero.map_turn_radius_m): its survey path is shorter. The lap bank angle is the survey bank angle (the sizing has none for the laps).",
+            "Heights, rates, distances and times: settings/rosella.json components.mission.params. Speeds: V_lap 18.669, V_map 19.250, Vs 14.361 m/s (sizing result names).",
+            "Turn radius V^2 / (g tan 30 deg): 61.6 m at V_lap (laps), 65.5 m at V_map (survey, line spacing 130.9 m). The sizing model uses the stand-in 40 m (cruise_aero.map_turn_radius_m): its survey path is shorter. The lap bank angle is the survey bank angle (the sizing has none for the laps).",
             "AIRSPEED_MIN is 1.2 Vs: ArduPlane 4.7.0 AIRSPEED_MIN says 'Should be set to 20% higher than level flight stall speed'. Q_ASSIST_SPEED is AIRSPEED_MIN less 3 m/s: ArduPlane 4.7.0 Q_ASSIST_SPEED says 'set to 3 m/s below the minimum airspeed you will fly at'.",
             "Q_WP_SPD_UP and Q_WP_SPD_DN are in m/s in Plane-4.7.0 (the old names Q_WP_SPEED_UP and Q_WP_SPEED_DN were in cm/s). Q_TRANSITION_MS is the time after the minimum airspeed is reached: the sizing transition_s (the whole transition) is a stand-in for it. WP_LOITER_RAD is the survey turn radius.",
-            "The back transition ends over home. Its start is 141 m before home at 30 m: V_lap times transition_s over 2 (a constant deceleration, a stand-in).",
+            "The back transition ends over home. Its start is 131 m before home at 30 m: 1.5 V_lap^2 / (2 Q_TRANS_DECEL), Q_TRANS_DECEL 2 m/s^2 (ArduPlane default). The descent leg ends 10 s (187 m) before it, so the aircraft is level at the VTOL height when the transition starts. The descent sinks at 1 m/s (idle glide of the twin), so it takes 1176 m.",
             "Survey: the lines run along the take-off heading from the end of the laps, to the right. Each turn has three waypoints on its half circle. The place of the survey is a stand-in: no site survey area exists yet.",
-            "Laps: 7 racetracks of 3370 m along the heading: two straights of 1559.6 m and two legs of 125.4 m (corner waypoints, the polyline length is the lap length). The fixed-wing climb is inside the transit leg."
+            "Laps: 6 racetracks of 3370 m along the heading: two straights of 1561.9 m and two legs of 123.1 m (corner waypoints, the polyline length is the lap length). The fixed-wing climb is inside the transit leg."
           ]
         }
       }
@@ -2123,12 +2137,12 @@
           "name": "rosella_demo",
           "site": "pdarcs",
           "params": {
-            "AIRSPEED_CRUISE": 18.845,
+            "AIRSPEED_CRUISE": 18.669,
             "AIRSPEED_MIN": 17.233,
             "Q_ASSIST_SPEED": 14.233,
             "Q_WP_SPD_UP": 2.5,
             "Q_WP_SPD_DN": 1.5,
-            "WP_LOITER_RAD": 65.7,
+            "WP_LOITER_RAD": 65.45,
             "Q_TRANSITION_MS": 15000.0
           },
           "items": [
@@ -2142,124 +2156,131 @@
             },
             {
               "type": "speed",
-              "airspeed_ms": 18.845
+              "airspeed_ms": 18.669
             },
             {
               "type": "loiter_to_alt",
-              "radius_m": 62.72,
-              "ahead_m": 125.44,
+              "radius_m": 61.56,
+              "ahead_m": 123.12,
               "right_m": 0.0,
               "alt_agl_m": 93.0
             },
             {
               "label": "lap_start",
               "type": "waypoint",
-              "ahead_m": 125.44,
+              "ahead_m": 123.12,
               "right_m": 0.0,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 325.44,
+              "ahead_m": 323.12,
               "right_m": 0.0,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 325.44,
-              "right_m": 125.44,
+              "ahead_m": 323.12,
+              "right_m": 123.12,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 125.44,
-              "right_m": 125.44,
+              "ahead_m": 123.12,
+              "right_m": 123.12,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 125.44,
+              "ahead_m": 123.12,
               "right_m": 0.0,
               "alt_agl_m": 93.0
             },
             {
               "type": "speed",
-              "airspeed_ms": 19.288
+              "airspeed_ms": 19.25
             },
             {
               "type": "waypoint",
-              "ahead_m": 245.44,
+              "ahead_m": 243.12,
               "right_m": 0.0,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 291.9,
-              "right_m": 19.24,
+              "ahead_m": 289.4,
+              "right_m": 19.17,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 311.15,
-              "right_m": 65.7,
+              "ahead_m": 308.57,
+              "right_m": 65.45,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 291.9,
-              "right_m": 112.16,
+              "ahead_m": 289.4,
+              "right_m": 111.73,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 245.44,
-              "right_m": 131.41,
+              "ahead_m": 243.12,
+              "right_m": 130.9,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 125.44,
-              "right_m": 131.41,
+              "ahead_m": 123.12,
+              "right_m": 130.9,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 78.98,
-              "right_m": 150.65,
+              "ahead_m": 76.84,
+              "right_m": 150.07,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 59.74,
-              "right_m": 197.11,
+              "ahead_m": 57.67,
+              "right_m": 196.35,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 78.98,
-              "right_m": 243.57,
+              "ahead_m": 76.84,
+              "right_m": 242.63,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 125.44,
-              "right_m": 262.82,
+              "ahead_m": 123.12,
+              "right_m": 261.8,
               "alt_agl_m": 93.0
             },
             {
               "type": "waypoint",
-              "ahead_m": 245.44,
-              "right_m": 262.82,
+              "ahead_m": 243.12,
+              "right_m": 261.8,
               "alt_agl_m": 93.0
             },
             {
               "type": "speed",
-              "airspeed_ms": 18.845
+              "airspeed_ms": 18.669
+            },
+            {
+              "type": "loiter_to_alt",
+              "radius_m": 61.56,
+              "ahead_m": 317.4,
+              "right_m": 0.0,
+              "alt_agl_m": 30.0
             },
             {
               "label": "return_end",
               "type": "waypoint",
-              "ahead_m": 141.33,
+              "ahead_m": 130.7,
               "right_m": 0.0,
               "alt_agl_m": 30.0
             },
@@ -2282,13 +2303,117 @@
           ],
           "notes": [
             "Placeholder mission: the speeds Vs, V_lap and V_map are results of the H4_12S sizing (an estimate, not a flight test).",
-            "Heights, rates, distances and times: settings/rosella.json components.mission.params. Speeds: V_lap 18.845, V_map 19.288, Vs 14.361 m/s (sizing result names).",
-            "Turn radius V^2 / (g tan 30 deg): 62.7 m at V_lap (laps), 65.7 m at V_map (survey, line spacing 131.4 m). The sizing model uses the stand-in 40 m (cruise_aero.map_turn_radius_m): its survey path is shorter. The lap bank angle is the survey bank angle (the sizing has none for the laps).",
+            "Heights, rates, distances and times: settings/rosella.json components.mission.params. Speeds: V_lap 18.669, V_map 19.250, Vs 14.361 m/s (sizing result names).",
+            "Turn radius V^2 / (g tan 30 deg): 61.6 m at V_lap (laps), 65.5 m at V_map (survey, line spacing 130.9 m). The sizing model uses the stand-in 40 m (cruise_aero.map_turn_radius_m): its survey path is shorter. The lap bank angle is the survey bank angle (the sizing has none for the laps).",
             "AIRSPEED_MIN is 1.2 Vs: ArduPlane 4.7.0 AIRSPEED_MIN says 'Should be set to 20% higher than level flight stall speed'. Q_ASSIST_SPEED is AIRSPEED_MIN less 3 m/s: ArduPlane 4.7.0 Q_ASSIST_SPEED says 'set to 3 m/s below the minimum airspeed you will fly at'.",
             "Q_WP_SPD_UP and Q_WP_SPD_DN are in m/s in Plane-4.7.0 (the old names Q_WP_SPEED_UP and Q_WP_SPEED_DN were in cm/s). Q_TRANSITION_MS is the time after the minimum airspeed is reached: the sizing transition_s (the whole transition) is a stand-in for it. WP_LOITER_RAD is the survey turn radius.",
-            "The back transition ends over home. Its start is 141 m before home at 30 m: V_lap times transition_s over 2 (a constant deceleration, a stand-in).",
+            "The back transition ends over home. Its start is 131 m before home at 30 m: 1.5 V_lap^2 / (2 Q_TRANS_DECEL), Q_TRANS_DECEL 2 m/s^2 (ArduPlane default). The descent leg ends 10 s (187 m) before it, so the aircraft is level at the VTOL height when the transition starts. The descent sinks at 1 m/s (idle glide of the twin), so it takes 1176 m.",
             "Survey: the lines run along the take-off heading from the end of the laps, to the right. Each turn has three waypoints on its half circle. The place of the survey is a stand-in: no site survey area exists yet.",
-            "Demo: every point is inside 400 m of home. The same speeds, heights and turn radii as the study. One lap with a 200 m straight (study 1560 m). 3 survey lines of 120 m (study 6 lines of 259 m). The transit is gone: the climb is a loiter circle (loiter_to_alt) at the start of the lap, because the climb run 457 m does not fit. The layout numbers are choices for the limit, not sizing numbers."
+            "Demo: every point is inside 400 m of home. The same speeds, heights and turn radii as the study. One lap with a 200 m straight (study 1562 m). 3 survey lines of 120 m (study 6 lines of 259 m). The transit is gone: the climb is a loiter circle (loiter_to_alt) at the start of the lap, because the climb run 452 m does not fit. The layout numbers are choices for the limit, not sizing numbers."
+          ]
+        }
+      }
+    },
+    {
+      "name": "mission:rosella_short",
+      "description": "Mission profile rosella_short",
+      "category": "mission",
+      "priority": "medium",
+      "verification_method": "SITL run, then flight test",
+      "status": "draft",
+      "acceptance_criteria": "The aircraft flies every item and lands. The flight ends disarmed.",
+      "muas": {
+        "mission": {
+          "name": "rosella_short",
+          "site": "pdarcs",
+          "params": {
+            "AIRSPEED_CRUISE": 18.669,
+            "AIRSPEED_MIN": 17.233,
+            "Q_ASSIST_SPEED": 14.233,
+            "Q_WP_SPD_UP": 2.5,
+            "Q_WP_SPD_DN": 1.5,
+            "WP_LOITER_RAD": 65.45,
+            "Q_TRANSITION_MS": 15000.0
+          },
+          "items": [
+            {
+              "type": "vtol_takeoff",
+              "alt_agl_m": 30.0
+            },
+            {
+              "type": "transition",
+              "to": "fixed_wing"
+            },
+            {
+              "type": "speed",
+              "airspeed_ms": 18.669
+            },
+            {
+              "label": "climb_end",
+              "type": "waypoint",
+              "ahead_m": 215.42,
+              "right_m": 0.0,
+              "alt_agl_m": 60.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 565.42,
+              "right_m": 0.0,
+              "alt_agl_m": 60.0
+            },
+            {
+              "type": "waypoint",
+              "ahead_m": 565.42,
+              "right_m": 123.12,
+              "alt_agl_m": 60.0
+            },
+            {
+              "label": "descent_start",
+              "type": "waypoint",
+              "ahead_m": 877.48,
+              "right_m": 0.0,
+              "alt_agl_m": 60.0
+            },
+            {
+              "label": "descent_end",
+              "type": "waypoint",
+              "ahead_m": 317.4,
+              "right_m": 0.0,
+              "alt_agl_m": 30.0
+            },
+            {
+              "label": "return_end",
+              "type": "waypoint",
+              "ahead_m": 130.7,
+              "right_m": 0.0,
+              "alt_agl_m": 30.0
+            },
+            {
+              "type": "transition",
+              "to": "multicopter"
+            },
+            {
+              "type": "loiter_time",
+              "time_s": 10.0,
+              "ahead_m": 0.0,
+              "right_m": 0.0,
+              "alt_agl_m": 30.0
+            },
+            {
+              "type": "vtol_land",
+              "ahead_m": 0.0,
+              "right_m": 0.0
+            }
+          ],
+          "notes": [
+            "Placeholder mission: the speeds Vs, V_lap and V_map are results of the H4_12S sizing (an estimate, not a flight test).",
+            "Heights, rates, distances and times: settings/rosella.json components.mission.params. Speeds: V_lap 18.669, V_map 19.250, Vs 14.361 m/s (sizing result names).",
+            "Turn radius V^2 / (g tan 30 deg): 61.6 m at V_lap (laps), 65.5 m at V_map (survey, line spacing 130.9 m). The sizing model uses the stand-in 40 m (cruise_aero.map_turn_radius_m): its survey path is shorter. The lap bank angle is the survey bank angle (the sizing has none for the laps).",
+            "AIRSPEED_MIN is 1.2 Vs: ArduPlane 4.7.0 AIRSPEED_MIN says 'Should be set to 20% higher than level flight stall speed'. Q_ASSIST_SPEED is AIRSPEED_MIN less 3 m/s: ArduPlane 4.7.0 Q_ASSIST_SPEED says 'set to 3 m/s below the minimum airspeed you will fly at'.",
+            "Q_WP_SPD_UP and Q_WP_SPD_DN are in m/s in Plane-4.7.0 (the old names Q_WP_SPEED_UP and Q_WP_SPEED_DN were in cm/s). Q_TRANSITION_MS is the time after the minimum airspeed is reached: the sizing transition_s (the whole transition) is a stand-in for it. WP_LOITER_RAD is the survey turn radius.",
+            "The back transition ends over home. Its start is 131 m before home at 30 m: 1.5 V_lap^2 / (2 Q_TRANS_DECEL), Q_TRANS_DECEL 2 m/s^2 (ArduPlane default). The descent leg ends 10 s (187 m) before it, so the aircraft is level at the VTOL height when the transition starts. The descent sinks at 1 m/s (idle glide of the twin), so it takes 1176 m.",
+            "Survey: the lines run along the take-off heading from the end of the laps, to the right. Each turn has three waypoints on its half circle. The place of the survey is a stand-in: no site survey area exists yet.",
+            "Short SITL test: one leg of 350 m after the climb, one half circle, the study return and back transition, a hover of 10 s (study 60 s). About 3.5 min of simulation. Not a sizing mission."
           ]
         }
       }

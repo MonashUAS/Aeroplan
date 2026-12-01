@@ -40,14 +40,14 @@ ASSIST_BELOW_MIN_MS = 3.0
 #: height, and the transition point at BACK_STOP_MARGIN times the stopping distance V^2 / (2 Q_TRANS_DECEL) before the loiter point.
 #: Q_TRANS_DECEL default 2.0 m/s^2 (ArduPlane/quadplane.cpp, Plane-4.7.0). The factor 1.5 is the one that quadplane.cpp
 #: `transition_threshold_m` uses for the approach decision.
-#: The twin sinks at 1.17 m/s at idle throttle and 20 m/s (SITL flight rosella_20261130_221802, 116 to 136 s, 86.3 to 62.9 m). The
-#: descent leg uses 1.0 m/s, with margin: the aircraft cannot sink faster without gaining speed (TECS holds the speed).
-BACK_SINK_MS = 1.0
+#: The twin sinks at 1.17 m/s at idle throttle and 20 m/s (SITL flight rosella_20261130_221802, 116 to 136 s, 86.3 to 62.9 m).
+#: The model file uses a 1.0 m/s descent rate, with margin: the aircraft cannot sink faster without gaining speed (TECS holds
+#: the speed).
 Q_TRANS_DECEL_MSS = 2.0
 BACK_STOP_MARGIN = 1.5
 BACK_LEVEL_S = 10.0
 #: The short SITL mission (rosella_short): the same take-off, climb, speeds, heights and back transition as the study, with one
-#: leg out and one back and a short hover. About 5 min of simulation, so that a test of the back transition costs minutes.
+#: leg out and one back and a short hover. About 3.5 min of simulation, so that a test of the back transition costs minutes.
 SHORT_OUT_M = 350.0
 SHORT_HOVER_S = 10.0
 #: The short mission cruises this far above the VTOL height, so that the descent run is half of the study descent run.
@@ -58,7 +58,7 @@ SOURCES = ("Plane-4.7.0 sources: ArduPlane/Parameters.cpp (AIRSPEED_MIN), ArduPl
 
 PARAMS = ("climb_height_m", "climb_rate_m_s", "transit_m", "lap_length_m", "lap_count", "rtl_m", "survey_lines",
           "survey_line_length_m", "survey_turn_bank_deg", "deployment_hover_s", "vtol_climb_m", "vtol_climb_rate_m_s",
-          "vtol_descent_rate_m_s", "transition_s")
+          "vtol_descent_rate_m_s", "transition_s", "back_sink_m_s")
 
 
 def turn_radius_m(speed_ms: float, bank_deg: float) -> float:
@@ -121,9 +121,9 @@ def back_transition_x(v_lap: float) -> float:
 def _return(it: _Items, x0: float, y0: float, p: Dict[str, float], v_lap: float, *, alt: float | None = None,
             loiter_descent: bool = False) -> None:
     """The return from the point (x0, y0) at the height `alt` (default the cruise height): a descent leg, a level leg, then the
-    transition point. The descent has the sink BACK_SINK_MS. It starts on the x axis, at `descent_start`, when the direct leg from
-    (x0, y0) is too short. The level leg is BACK_LEVEL_S long. `loiter_descent`: the descent is a loiter circle (loiter_to_alt) at
-    the end of the descent leg, as the demo climb, because the demo has no room for the descent run."""
+    transition point. The descent has the sink `back_sink_m_s` from the model file. It starts on the x axis, at `descent_start`,
+    when the direct leg from (x0, y0) is too short. The level leg is BACK_LEVEL_S long. `loiter_descent`: the descent is a loiter
+    circle (loiter_to_alt) at the end of the descent leg, as the demo climb, because the demo has no room for the descent run."""
     alt = p["climb_height_m"] if alt is None else alt
     vtol_alt = p["vtol_climb_m"]
     x_mc = back_transition_x(v_lap)
@@ -131,7 +131,8 @@ def _return(it: _Items, x0: float, y0: float, p: Dict[str, float], v_lap: float,
     if loiter_descent:
         it.add("loiter_to_alt", radius_m=turn_radius_m(v_lap, p["survey_turn_bank_deg"]), ahead_m=x_d, right_m=0.0, alt_agl_m=vtol_alt)
     else:
-        run = v_lap * (alt - vtol_alt) / BACK_SINK_MS                # ground run of the descent: V t, t = dh / sink
+        sink = p["back_sink_m_s"]
+        run = v_lap * (alt - vtol_alt) / sink                        # ground run of the descent: V t, t = dh / sink
         if math.hypot(x0 - x_d, y0) < run:
             it.wp(x_d + run, 0.0, alt, "descent_start")
         it.wp(x_d, 0.0, vtol_alt, "descent_end")
@@ -196,7 +197,7 @@ def _short(p: Dict[str, float], v_lap: float, v_map: float, vs: float, notes: Li
     return Mission(name="rosella_short", site="pdarcs", params=_params(p, v_lap, v_map, vs), items=it.items,
                    notes=notes + [f"Short SITL test: one leg of {SHORT_OUT_M:g} m after the climb, one half circle, the study return and "
                                   f"back transition, a hover of {SHORT_HOVER_S:g} s (study {p['deployment_hover_s']:g} s). "
-                                  "About 5 min of simulation. Not a sizing mission."])
+                                  "About 3.5 min of simulation. Not a sizing mission."])
 
 
 def study_notes(p: Dict[str, float], v_lap: float, v_map: float, vs: float) -> List[str]:
@@ -219,7 +220,8 @@ def study_notes(p: Dict[str, float], v_lap: float, v_map: float, vs: float) -> L
         f"{p['vtol_climb_m']:g} m: {BACK_STOP_MARGIN:g} V_lap^2 / (2 Q_TRANS_DECEL), Q_TRANS_DECEL {Q_TRANS_DECEL_MSS:g} m/s^2 "
         f"(ArduPlane default). The descent leg ends {BACK_LEVEL_S:g} s ({v_lap * BACK_LEVEL_S:.0f} m) before it, so the aircraft "
         "is level at the VTOL height when the transition starts. The descent sinks at "
-        f"{BACK_SINK_MS:g} m/s (idle glide of the twin), so it takes {v_lap * (p['climb_height_m'] - p['vtol_climb_m']) / BACK_SINK_MS:.0f} m.",
+        f"{p['back_sink_m_s']:g} m/s (idle glide of the twin), so it takes "
+        f"{v_lap * (p['climb_height_m'] - p['vtol_climb_m']) / p['back_sink_m_s']:.0f} m.",
         "Survey: the lines run along the take-off heading from the end of the laps, to the right. Each turn has three waypoints "
         "on its half circle. The place of the survey is a stand-in: no site survey area exists yet.",
     ]

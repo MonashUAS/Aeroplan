@@ -2,7 +2,7 @@
   "wbs_no": "1.2.2.4.1",
   "name": "Stabilizer",
   "muas": {
-    "ext_version": "0.6.2",
+    "ext_version": "0.6.3",
     "instance": "stabilizer"
   },
   "subcomponents": [
@@ -10,7 +10,7 @@
       "name": "Horizontal tail",
       "description": "Currawong horizontal tail (flow5 Elevator wing)",
       "muas": {
-        "ext_version": "0.6.2",
+        "ext_version": "0.6.3",
         "instance": "htail",
         "lifting_surface": {
           "surface_name": "Elevator",
@@ -52,7 +52,7 @@
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S",
             "note": "copy of aircraft/currawong htail"
           }
@@ -80,7 +80,7 @@
             }
           },
           "muas": {
-            "ext_version": "0.6.2",
+            "ext_version": "0.6.3",
             "instance": "elevator",
             "fidelity": "L0",
             "control_surface": {
@@ -3182,7 +3182,7 @@
       "name": "Fin",
       "description": "Currawong fin (flow5 Fin wing)",
       "muas": {
-        "ext_version": "0.6.2",
+        "ext_version": "0.6.3",
         "instance": "fin",
         "lifting_surface": {
           "surface_name": "Fin",
@@ -3223,7 +3223,7 @@
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S",
             "note": "copy of aircraft/currawong fin"
           }
@@ -3251,7 +3251,7 @@
             }
           },
           "muas": {
-            "ext_version": "0.6.2",
+            "ext_version": "0.6.3",
             "instance": "rudder",
             "fidelity": "L0",
             "control_surface": {

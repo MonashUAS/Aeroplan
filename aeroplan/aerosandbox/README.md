@@ -20,8 +20,8 @@ tree. `generate` runs the jobs on the tree.
 
 ## Size a quadplane (Rosella)
 
-The notebook `notebooks/rosella_sizing.ipynb` builds the model from components and runs the fidelity ladder. It saves
-the model file `settings/rosella.json`. It never writes the source tree.
+The notebook `notebooks/rosella_sizing.ipynb` loads the complete model from `settings/rosella.json` and runs the fidelity
+ladder. It saves the updated model back to that file, preserving its other component parameters. It never writes the source tree.
 
 | Level | Rotor model | Limits on |
 |---|---|---|
@@ -40,12 +40,16 @@ To check your own parts, run the last cell (`Window(model, "L1").show()`). Type 
 
 Then build the tree: `python -m aeroplan build rosella`. The spoke reads the model file and writes the booms, rotors,
 masses, the `sizing` record and the limits as `muas.target` requirements of node 1.2.
+The copied tail boom is rendered from its ADH body sections. Rotor blade meshes require the `prop` extra
+(`pip install -e '.[prop]'`) and the blade files described below; otherwise the build reports that it uses translucent discs.
+Rebuild and export the Aerolink package after installing the extra.
 
 ## The aero dataset of a quadplane
 
 1. `python -m aeroplan build rosella`
 2. `python -m aeroplan generate AeroSandbox rosella` (about 2.5 minutes)
-3. `python -m aeroplan build rosella`
+3. `python -m aeroplan sweep OpenVSP rosella`
+4. `python -m aeroplan build rosella`
 
 `generate` runs the fixed-wing jobs on the tree and the job `stability` at the cruise trim. The next build writes the
 aero dataset (contract C, DAVE-ML in ADH form) and the ground contacts. It writes the dataset only when the sha256 of
@@ -58,8 +62,10 @@ The settings key `aero_method` selects the method of `stability`:
 | `combined` (default) | Vortex lattice of the surfaces (with the downwash on the tail) plus the AeroBuildup bodies | The aero dataset |
 | `aerobuildup` | AeroBuildup of the whole airplane (no downwash: Cma 2.5 to 3.4 times too stable) | A comparison only |
 
-CD0 and K always come from the AeroBuildup polar. The sizing drag areas of the lift booms, nacelles and stopped props
-go into CD0.
+K comes from the AeroBuildup polar. For Rosella fusion, CD0 uses the current-version OpenVSP sweep's wings-and-body
+parasite-drag result (recorded with the VSPAERO sweep); the sizing drag areas of the lift booms, nacelles and stopped
+props are added to that value. The sweep result must exist under `work/openvsp/rosella/sweeps/` before the final
+build can write the aero dataset.
 
 Two guards stop the job with an error when the vortex lattice fails. The lattice runs again at coarser panels
 (`panel_mismatch`). For each control, the slope below the trim must agree with the slope above it (`slope_mismatch`).

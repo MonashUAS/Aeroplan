@@ -2,7 +2,7 @@
   "wbs_no": "1.10.2",
   "name": "DataRepository",
   "muas": {
-    "ext_version": "0.6.2",
+    "ext_version": "0.6.3",
     "instance": "data_repository",
     "assets": [
       {
@@ -26,7 +26,7 @@
         "name": "AeroSandbox.Currawong_V1.yaml",
         "role": "Proptimiser design file of Currawong_V1",
         "tool": "AeroSandbox",
-        "media_type": "application/octet-stream",
+        "media_type": "application/yaml",
         "size": 3353,
         "locations": [
           {
@@ -56,7 +56,7 @@
         "name": "AeroSandbox.MAD_FLUXER_22x6_6_jung.yaml",
         "role": "Proptimiser design file of MAD_FLUXER_22x6_6_jung",
         "tool": "AeroSandbox",
-        "media_type": "application/octet-stream",
+        "media_type": "application/yaml",
         "size": 3781,
         "locations": [
           {
@@ -66,28 +66,28 @@
         "derived_from": []
       },
       {
-        "id": "asset:sha256:f8749418cf0a7e6d529a98e77f77f5a5e0910d55c5cc69f02e543a2729c98c0d",
+        "id": "asset:sha256:c326fe48af8c6d30ad842aff2d131124066da3b987cf061d512b232c6003997b",
         "kind": "file",
         "name": "AeroSandbox.results.json",
-        "role": "AeroSandbox jobs: stability derivatives, AeroBuildup polar and cruise trim",
+        "role": "OpenVSP sweep: wings-and-body parasite-drag CD0",
         "tool": "AeroSandbox",
         "media_type": "application/json",
-        "size": 5113,
+        "size": 147575,
         "locations": [
           {
-            "repo": "work/aerosandbox/rosella/asb/results.json"
+            "repo": "work/openvsp/rosella/sweeps/rosella_visual_update/results.json"
           }
         ],
         "derived_from": []
       },
       {
-        "id": "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6",
+        "id": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
         "kind": "file",
         "name": "AeroSandbox.rosella.json",
         "role": "Rosella model file and sizing result H4_12S",
         "tool": "AeroSandbox",
         "media_type": "application/json",
-        "size": 55818,
+        "size": 56661,
         "locations": [
           {
             "repo": "aeroplan/aerosandbox/settings/rosella.json"
@@ -96,62 +96,63 @@
         "derived_from": []
       },
       {
-        "id": "asset:sha256:f2f85a81f63c572d30c007c268a9ba8445af2eb23db1d064a7c33a9bfc69ae6e",
+        "id": "asset:sha256:6b7d58bd3c86a03731341157f7bfb2b3e04a816df27339666e17e544584424a5",
         "kind": "dataset",
         "name": "aero.rosella",
         "role": "aero model (DAVE-ML in ADH form)",
         "tool": "AeroSandbox",
         "media_type": "application/json",
-        "size": 18620,
+        "size": 18618,
         "locations": [
           {
             "repo": "aircraft/rosella/datasets/aero.rosella.json"
           }
         ],
         "derived_from": [
-          "asset:sha256:f8749418cf0a7e6d529a98e77f77f5a5e0910d55c5cc69f02e543a2729c98c0d"
+          "asset:sha256:c326fe48af8c6d30ad842aff2d131124066da3b987cf061d512b232c6003997b",
+          "asset:sha256:d2314e1c2cccabb85ce876fadca9693b7ec218451f9b2f035d32d18f0dee95d6"
         ],
-        "built_against": "rosella@0.1.27",
+        "built_against": "rosella@0.1.32",
         "dataset": {
           "form": "daveml-adh",
           "model_description": {
             "generation_tool": "AeroSandbox + AeroPlan aero build-up",
             "model_name": "rosella aero build-up",
-            "description": "AeroSandbox combined stability job (2026-11-30), model file sha256 f55671a07b51"
+            "description": "AeroSandbox combined stability job (2026-12-01), model file sha256 c4335dacde6a"
           },
           "fidelity": "L1",
           "mrp": {
             "frame": "design",
             "xyz": [
               -0.13899601087098234,
-              -6.465289360578834e-18,
-              0.00208217928899778
+              -6.465289360578086e-18,
+              0.0020821792889986457
             ],
             "units": "m"
           },
           "analysis_mass_model": {
             "mass": {
-              "value": 17.1720546862849,
+              "value": 17.172054686286884,
               "units": "kg"
             },
             "cg": {
               "frame": "design",
               "xyz": [
                 -0.13899601087098234,
-                -6.465289360578834e-18,
-                0.00208217928899778
+                -6.465289360578086e-18,
+                0.0020821792889986457
               ],
               "units": "m"
             },
             "inertia": {
               "axes": "parallel_to_design",
               "products_convention": "+integral(xy dm)",
-              "ixx": 3.2340619424955173,
-              "iyy": 4.135033660662183,
-              "izz": 7.338237603817682,
-              "ixy": 2.775557561561974e-17,
-              "ixz": -0.0575078508565318,
-              "iyz": -4.29717590059582e-18,
+              "ixx": 3.234061942495562,
+              "iyy": 4.135033660662012,
+              "izz": 7.338237603817556,
+              "ixy": 2.7755575615620415e-17,
+              "ixz": -0.05750785085652853,
+              "iyz": 4.051180827542653e-18,
               "units": "kg*m^2",
               "unverified_products": []
             },
@@ -169,10 +170,10 @@
           "notes": [
             "No uncertainty estimate exists in the source (sigma not given).",
             "Placeholder: the stall values, the nacelle and stopped-propeller drag areas and the mass model are stand-ins.",
-            "Method combined. Trim point of the cruise_trim job (AeroBuildup of the tree): V 18.8445 m/s, alpha 0.0526 deg, elevator 2.1999 deg.",
-            "Trim check: the method has the CL and Cm of that trim at alpha 1.4373 deg and elevator 6.7144 deg. The difference is the gap between the two methods.",
+            "Method combined. Trim point of the cruise_trim job (AeroBuildup of the tree): V 18.6693 m/s, alpha 0.2010 deg, elevator 2.1249 deg.",
+            "Trim check: the method has the CL and Cm of that trim at alpha 1.5836 deg and elevator 6.6575 deg. The difference is the gap between the two methods.",
             "Limits: no propeller slipstream. AeroBuildup gives the bodies no rate effect. The combined method has the inviscid lifting-surface CL0 of the vortex lattice (no viscous lift loss). Aileron and rudder are 0 at the trim.",
-            "CD0 and K come from the AeroBuildup polar, not from the method of the derivatives."
+            "CD0 comes from the OpenVSP wing/body parasite-drag result plus the sizing drag areas; K comes from the AeroBuildup polar."
           ]
         },
         "dataset_role": "aero"
@@ -191,7 +192,7 @@
           }
         ],
         "derived_from": [],
-        "built_against": "rosella@0.1.27",
+        "built_against": "rosella@0.1.32",
         "dataset": {
           "form": "tables",
           "model_description": {
@@ -210,22 +211,22 @@
         "note": "Copy of the dataset of aircraft/currawong (Currawong nose propeller)."
       },
       {
-        "id": "asset:sha256:e46d3ff617a422add710c98fd84655f657829181838413749e3aa6e4401d2e29",
+        "id": "asset:sha256:226cf5b6295b8c2cb05e55a8ed4a0e192b6e3cbc36ad59bad8f0315f243ec934",
         "kind": "dataset",
         "name": "propulsion.rosella_lift",
         "role": "Ct/Cp table and throttle map",
         "tool": "AeroSandbox",
         "media_type": "application/json",
-        "size": 1096,
+        "size": 1101,
         "locations": [
           {
             "repo": "aircraft/rosella/datasets/propulsion.rosella_lift.json"
           }
         ],
         "derived_from": [
-          "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6"
+          "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328"
         ],
-        "built_against": "rosella@0.1.27",
+        "built_against": "rosella@0.1.32",
         "dataset": {
           "form": "tables",
           "model_description": {
@@ -244,22 +245,22 @@
         "dataset_role": "propulsion"
       },
       {
-        "id": "asset:sha256:68380cd2ec12d1dcf8a16891cd6f2d663f3dec4a752efdedaa2fe0844a9724db",
+        "id": "asset:sha256:18a69b727fb66257214d8beba802b8b8230951a7405ff065a0044a0490d824c6",
         "kind": "dataset",
         "name": "propulsion.rosella_lift_bemt",
         "role": "BEMT samples of the scaled lift blade",
         "tool": "AeroSandbox",
         "media_type": "application/json",
-        "size": 3352,
+        "size": 3351,
         "locations": [
           {
             "repo": "aircraft/rosella/datasets/propulsion.rosella_lift_bemt.json"
           }
         ],
         "derived_from": [
-          "asset:sha256:f55671a07b512d17a8c0d19e4c72d1e61b994ad0bf7ee73c0a2f3ceab8b00de6"
+          "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328"
         ],
-        "built_against": "rosella@0.1.27",
+        "built_against": "rosella@0.1.32",
         "dataset": {
           "form": "tables",
           "model_description": {
@@ -278,12 +279,12 @@
         "dataset_role": "other"
       },
       {
-        "id": "asset:sha256:de02eca48226d8bb505985c61612940741012a25a0ca9fab6fc64911d850b4e6",
+        "id": "asset:sha256:4041aa72a1d0a63ceb0d1e9938935c2b1c346d1875d622ff2d630ffe322639d6",
         "kind": "file",
         "name": "visual.propeller_cruise_rotor",
         "role": "rotor mesh of Currawong_V1 (blades and hub)",
         "tool": "AeroSandbox",
-        "media_type": "application/octet-stream",
+        "media_type": "model/stl",
         "size": 123684,
         "locations": [
           {
@@ -297,12 +298,12 @@
         "note": "Triangles of the Proptimiser blade solid (OpenCascade, linear deflection 1.0 mm, angular deflection 0.5 rad), 2 blades copied about the thrust axis, and the hub, times the scale 1.0000. Spin cw (the design turns cw). A view mesh."
       },
       {
-        "id": "asset:sha256:c6228c49ff153861c1cf281d240a3ab79b42b860218740cba5c207a440d9be7e",
+        "id": "asset:sha256:fe5d0b0207a010ff609054bf86813adaea3fe690365f10c09ab52d364826f46d",
         "kind": "file",
         "name": "visual.rosella_lift_rotor",
         "role": "rotor mesh of MAD_FLUXER_22x6_6_jung (blades and hub)",
         "tool": "AeroSandbox",
-        "media_type": "application/octet-stream",
+        "media_type": "model/stl",
         "size": 117684,
         "locations": [
           {

@@ -302,6 +302,28 @@ def test_the_converter_fits_cd_inside_the_stall_range_and_adds_the_drag_areas():
     assert bu.coefs["CD0"].units == bu.coefs["K"].units == bu.coefs["CL0"].units == "nd"
 
 
+def test_the_converter_uses_the_vspaero_wing_body_cd0_when_supplied():
+    bu = asb_spoke.from_aerosandbox(_synthetic_polar(), _synthetic_stability(), SYN_CDA, SYN_S, SYN_STALL, 10.0,
+                                    [0.1, 0.0, 0.0], "test/asb/results.json", wing_body_cd0=0.0194,
+                                    wing_body_cd0_source="test VSPAERO wings_body CD0")
+    assert bu.coefs["CD0"].value == pytest.approx(0.0194 + sum(SYN_CDA.values()) / SYN_S, abs=1e-12)
+    assert "test VSPAERO wings_body CD0" in bu.coefs["CD0"].source
+
+
+def test_vspaero_cd0_comes_from_the_latest_sweep_for_the_current_aircraft_version(tmp_path):
+    ctx = _fake_context(tmp_path)
+    sweep_dir = tmp_path / "work" / "openvsp" / "rosella" / "sweeps"
+    for folder, version, date, cd0 in (("current", "0.0.0", "2026-11-29T00:00:00Z", 0.0194),
+                                       ("stale", "0.0.1", "2026-11-30T00:00:00Z", 0.025)):
+        path = sweep_dir / folder / "results.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"aircraft_version": version, "created_utc": date,
+                                    "geometry": {"wings_body": {"parasite_drag": {"cd0": cd0}}}}), encoding="utf-8")
+    path, cd0, source = asb_spoke._openvsp_cd0(ctx)
+    assert path == sweep_dir / "current" / "results.json" and cd0 == pytest.approx(0.0194)
+    assert "geometry.wings_body.parasite_drag.cd0" in source
+
+
 def test_every_converted_coefficient_names_its_run_and_method():
     bu = _synthetic_buildup()
     assert len(bu.coefs) == 25
@@ -404,6 +426,19 @@ def test_the_quadplane_view_draws_the_control_surfaces_with_their_hinges(quadpla
 
     inward = [n for n, p in got.items() if signed_volume(p.tri) <= 0.0]
     assert not inward, f"parts with inward normals (glTF draws them dark): {inward}"
+
+
+def test_the_quadplane_view_draws_the_tail_boom_from_its_body(quadplane):
+    from aeroplan import parts
+
+    doc, _ = quadplane
+    boom = adh_doc.find(doc, "tail_boom")
+    triangles = parts.part_meshes(doc, REPO_ROOT).parts["tail_boom"].tri
+    frames = np.concatenate(body_frames(boom["geometry"]["body"]))
+    assert len(triangles) > 0
+    assert triangles[..., 0].min() == pytest.approx(frames[:, 0].min())
+    assert triangles[..., 0].max() == pytest.approx(frames[:, 0].max())
+    assert np.ptp(triangles[..., 1]) > 0 and np.ptp(triangles[..., 2]) > 0
 
 
 def test_the_quadplane_has_analysis_speeds_from_the_sizing_result(quadplane):
