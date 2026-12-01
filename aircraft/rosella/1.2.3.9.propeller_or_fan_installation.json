@@ -2,7 +2,7 @@
   "wbs_no": "1.2.3.9",
   "name": "PropellerOrFanInstallation",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.3",
     "instance": "prop_cruise",
     "fidelity": "L1",
     "propeller": {
@@ -10,7 +10,7 @@
       "hub": {
         "frame": "design",
         "xyz": [
-          0.6610039891290177,
+          0.6610039891290176,
           0.0,
           0.035
         ],
@@ -25,7 +25,8 @@
       "diameter": {
         "value": 0.508,
         "units": "m"
-      }
+      },
+      "system": "currawongcustom"
     },
     "datasets": [
       {
@@ -35,12 +36,17 @@
     ],
     "visual": [
       {
-        "part": "propeller_cruise",
-        "generator": "disc",
+        "part": "propeller",
+        "mesh": {
+          "tool": "AeroSandbox",
+          "asset": "asset:sha256:4041aa72a1d0a63ceb0d1e9938935c2b1c346d1875d622ff2d630ffe322639d6",
+          "role": "rotor mesh (blades and hub)"
+        },
+        "generator": "blade",
         "units": "m",
         "shape": {
           "centre": [
-            0.6610039891290177,
+            0.6610039891290176,
             0.0,
             0.035
           ],
@@ -49,12 +55,10 @@
             0.0,
             0.0
           ],
-          "radius_m": 0.254,
-          "thickness_m": 0.004,
-          "alpha": 0.3
+          "spin": "cw"
         },
         "material": "rotor",
-        "source": "Demo disc of the cruise propeller diameter (no CAD).",
+        "source": "Proptimiser Currawong_V1 (scale 1, 2 blades and hub). The blade solid has the tip diameter 0.5080 m, the propeller diameter of the package is 0.5080 m.",
         "placeholder": true
       }
     ],
@@ -126,7 +130,15 @@
         "vmax": {
           "value": 64.0,
           "units": "V"
-        }
+        },
+        "efficiency": 0.97,
+        "standby_current": {
+          "value": 0.05,
+          "units": "A"
+        },
+        "efficiency_source": "AIAA 2016-0581 (Bershadsky et al., EMST), section II.B: 'For all analyses, ESC efficiency E is assumed to be 97%'. The chain keeps the ESC resistance re_ohm as well (equation 9). Applied to the copied AMPX 80A cruise ESC",
+        "standby_source": "stand-in: the T-Motor V80A maker value (a 14S FOC ESC of the same class). No AMPX 80A figure was checked",
+        "placeholder": true
       },
       "battery": {
         "model": "NXE 22.2v 4500mAh 50C Hard Case LiPo (SKU 4500HC506SXT90)",
@@ -172,7 +184,7 @@
       ],
       "source": {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+        "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
         "role": "Rosella model file and sizing result H4_12S",
         "note": "copy of aircraft/currawong prop_cruise"
       },
@@ -182,260 +194,272 @@
   "description": "Currawong cruise propeller of the system currawongcustom. Diameter: the contract B file. Hub: hand config propulsion.thrust_xyz. Spin: hand config propulsion.spin (CAD blade pitch).",
   "subcomponents": [
     {
-      "name": "Lift rotor 5",
-      "description": "Lift rotor, ArduPilot motor 5, front right",
+      "name": "Lift rotor 1",
+      "description": "Lift rotor, ArduPilot motor 1, front right",
       "muas": {
-        "ext_version": "0.6.0",
-        "instance": "prop_lift_5",
+        "ext_version": "0.6.3",
+        "instance": "prop_lift_1",
         "fidelity": "L1",
         "propeller": {
           "role": "lift",
           "hub": {
             "frame": "design",
             "xyz": [
-              0.46100398912712093,
+              0.46100398912726076,
               0.55,
               0.0005520000000000004
             ],
             "units": "m"
           },
           "thrust_axis": [
-            -0.029068295707951136,
-            0.03171086804493736,
-            -0.9990742990551161
+            -0.029068295708077535,
+            0.031710868045082635,
+            -0.9990742990551079
           ],
           "spin": "cw",
           "diameter": {
-            "value": 0.6604000065970297,
+            "value": 0.6604000065971889,
             "units": "m"
           },
-          "motor": 5,
+          "motor": 1,
           "system": "rosella_lift"
         },
         "visual": [
           {
-            "part": "rotor_5",
-            "generator": "disc",
+            "part": "rotor_1",
+            "mesh": {
+              "tool": "AeroSandbox",
+              "asset": "asset:sha256:fe5d0b0207a010ff609054bf86813adaea3fe690365f10c09ab52d364826f46d",
+              "role": "rotor mesh (blades and hub)"
+            },
+            "generator": "blade",
             "units": "m",
             "shape": {
               "centre": [
-                0.46100398912712093,
+                0.46100398912726076,
                 0.55,
                 0.0005520000000000004
               ],
               "axis": [
-                -0.029068295707951136,
-                0.03171086804493736,
-                -0.9990742990551161
+                -0.029068295708077535,
+                0.031710868045082635,
+                -0.9990742990551079
               ],
-              "radius_m": 0.33020000329851484,
-              "thickness_m": 0.004,
-              "alpha": 0.3
+              "spin": "cw"
             },
             "material": "rotor",
-            "source": "Demo rotor disc of the sized diameter (no CAD). Turns about the thrust axis through the hub.",
+            "source": "Proptimiser MAD_FLUXER_22x6_6_jung scaled to 0.6604 m, 2 blades and hub. Turns about the thrust axis through the hub.",
             "placeholder": true
           }
         ],
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]
       }
     },
     {
-      "name": "Lift rotor 6",
-      "description": "Lift rotor, ArduPilot motor 6, rear left",
+      "name": "Lift rotor 2",
+      "description": "Lift rotor, ArduPilot motor 2, rear left",
       "muas": {
-        "ext_version": "0.6.0",
-        "instance": "prop_lift_6",
+        "ext_version": "0.6.3",
+        "instance": "prop_lift_2",
         "fidelity": "L1",
         "propeller": {
           "role": "lift",
           "hub": {
             "frame": "design",
             "xyz": [
-              -0.738996010872879,
+              -0.7389960108727391,
               -0.55,
               0.0005520000000000004
             ],
             "units": "m"
           },
           "thrust_axis": [
-            0.02906829570785127,
-            -0.0317108680450289,
-            -0.9990742990551161
+            0.02906829570798504,
+            -0.03171086804516743,
+            -0.9990742990551079
           ],
           "spin": "cw",
           "diameter": {
-            "value": 0.6604000065970297,
+            "value": 0.6604000065971889,
             "units": "m"
           },
-          "motor": 6,
+          "motor": 2,
           "system": "rosella_lift"
         },
         "visual": [
           {
-            "part": "rotor_6",
-            "generator": "disc",
+            "part": "rotor_2",
+            "mesh": {
+              "tool": "AeroSandbox",
+              "asset": "asset:sha256:fe5d0b0207a010ff609054bf86813adaea3fe690365f10c09ab52d364826f46d",
+              "role": "rotor mesh (blades and hub)"
+            },
+            "generator": "blade",
             "units": "m",
             "shape": {
               "centre": [
-                -0.738996010872879,
+                -0.7389960108727391,
                 -0.55,
                 0.0005520000000000004
               ],
               "axis": [
-                0.02906829570785127,
-                -0.0317108680450289,
-                -0.9990742990551161
+                0.02906829570798504,
+                -0.03171086804516743,
+                -0.9990742990551079
               ],
-              "radius_m": 0.33020000329851484,
-              "thickness_m": 0.004,
-              "alpha": 0.3
+              "spin": "cw"
             },
             "material": "rotor",
-            "source": "Demo rotor disc of the sized diameter (no CAD). Turns about the thrust axis through the hub.",
+            "source": "Proptimiser MAD_FLUXER_22x6_6_jung scaled to 0.6604 m, 2 blades and hub. Turns about the thrust axis through the hub.",
             "placeholder": true
           }
         ],
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]
       }
     },
     {
-      "name": "Lift rotor 7",
-      "description": "Lift rotor, ArduPilot motor 7, front left",
+      "name": "Lift rotor 3",
+      "description": "Lift rotor, ArduPilot motor 3, front left",
       "muas": {
-        "ext_version": "0.6.0",
-        "instance": "prop_lift_7",
+        "ext_version": "0.6.3",
+        "instance": "prop_lift_3",
         "fidelity": "L1",
         "propeller": {
           "role": "lift",
           "hub": {
             "frame": "design",
             "xyz": [
-              0.46100398912712093,
+              0.46100398912726076,
               -0.55,
               0.0005520000000000004
             ],
             "units": "m"
           },
           "thrust_axis": [
-            -0.029068295707951136,
-            -0.03171086804493736,
-            -0.9990742990551161
+            -0.029068295708077535,
+            -0.031710868045082635,
+            -0.9990742990551079
           ],
           "spin": "ccw",
           "diameter": {
-            "value": 0.6604000065970297,
+            "value": 0.6604000065971889,
             "units": "m"
           },
-          "motor": 7,
+          "motor": 3,
           "system": "rosella_lift"
         },
         "visual": [
           {
-            "part": "rotor_7",
-            "generator": "disc",
+            "part": "rotor_3",
+            "mesh": {
+              "tool": "AeroSandbox",
+              "asset": "asset:sha256:fe5d0b0207a010ff609054bf86813adaea3fe690365f10c09ab52d364826f46d",
+              "role": "rotor mesh (blades and hub)"
+            },
+            "generator": "blade",
             "units": "m",
             "shape": {
               "centre": [
-                0.46100398912712093,
+                0.46100398912726076,
                 -0.55,
                 0.0005520000000000004
               ],
               "axis": [
-                -0.029068295707951136,
-                -0.03171086804493736,
-                -0.9990742990551161
+                -0.029068295708077535,
+                -0.031710868045082635,
+                -0.9990742990551079
               ],
-              "radius_m": 0.33020000329851484,
-              "thickness_m": 0.004,
-              "alpha": 0.3
+              "spin": "ccw"
             },
             "material": "rotor",
-            "source": "Demo rotor disc of the sized diameter (no CAD). Turns about the thrust axis through the hub.",
+            "source": "Proptimiser MAD_FLUXER_22x6_6_jung scaled to 0.6604 m, 2 blades and hub. Turns about the thrust axis through the hub.",
             "placeholder": true
           }
         ],
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]
       }
     },
     {
-      "name": "Lift rotor 8",
-      "description": "Lift rotor, ArduPilot motor 8, rear right",
+      "name": "Lift rotor 4",
+      "description": "Lift rotor, ArduPilot motor 4, rear right",
       "muas": {
-        "ext_version": "0.6.0",
-        "instance": "prop_lift_8",
+        "ext_version": "0.6.3",
+        "instance": "prop_lift_4",
         "fidelity": "L1",
         "propeller": {
           "role": "lift",
           "hub": {
             "frame": "design",
             "xyz": [
-              -0.738996010872879,
+              -0.7389960108727391,
               0.55,
               0.0005520000000000004
             ],
             "units": "m"
           },
           "thrust_axis": [
-            0.02906829570785127,
-            0.0317108680450289,
-            -0.9990742990551161
+            0.02906829570798504,
+            0.03171086804516743,
+            -0.9990742990551079
           ],
           "spin": "ccw",
           "diameter": {
-            "value": 0.6604000065970297,
+            "value": 0.6604000065971889,
             "units": "m"
           },
-          "motor": 8,
+          "motor": 4,
           "system": "rosella_lift"
         },
         "visual": [
           {
-            "part": "rotor_8",
-            "generator": "disc",
+            "part": "rotor_4",
+            "mesh": {
+              "tool": "AeroSandbox",
+              "asset": "asset:sha256:fe5d0b0207a010ff609054bf86813adaea3fe690365f10c09ab52d364826f46d",
+              "role": "rotor mesh (blades and hub)"
+            },
+            "generator": "blade",
             "units": "m",
             "shape": {
               "centre": [
-                -0.738996010872879,
+                -0.7389960108727391,
                 0.55,
                 0.0005520000000000004
               ],
               "axis": [
-                0.02906829570785127,
-                0.0317108680450289,
-                -0.9990742990551161
+                0.02906829570798504,
+                0.03171086804516743,
+                -0.9990742990551079
               ],
-              "radius_m": 0.33020000329851484,
-              "thickness_m": 0.004,
-              "alpha": 0.3
+              "spin": "ccw"
             },
             "material": "rotor",
-            "source": "Demo rotor disc of the sized diameter (no CAD). Turns about the thrust axis through the hub.",
+            "source": "Proptimiser MAD_FLUXER_22x6_6_jung scaled to 0.6604 m, 2 blades and hub. Turns about the thrust axis through the hub.",
             "placeholder": true
           }
         ],
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]

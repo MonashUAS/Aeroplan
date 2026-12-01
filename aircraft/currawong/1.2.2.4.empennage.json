@@ -2,7 +2,7 @@
   "wbs_no": "1.2.2.4",
   "name": "Empennage",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.2",
     "instance": "empennage",
     "mass_properties": {
       "mass": {
@@ -709,7 +709,7 @@
         }
       },
       "muas": {
-        "ext_version": "0.6.0",
+        "ext_version": "0.6.2",
         "instance": "tail_boom",
         "tube": {
           "radius": {

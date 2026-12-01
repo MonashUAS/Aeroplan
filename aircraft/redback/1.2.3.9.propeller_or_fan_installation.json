@@ -2,7 +2,7 @@
   "wbs_no": "1.2.3.9",
   "name": "PropellerOrFanInstallation",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.2",
     "instance": "prop_lift_1",
     "propeller": {
       "role": "lift",
@@ -59,7 +59,12 @@
       },
       {
         "part": "rotor_1",
-        "generator": "disc",
+        "mesh": {
+          "tool": "AeroSandbox",
+          "asset": "asset:sha256:d5d187c3d2e46327276b37510afa877845f06b79d190f4c8b12788b5763c3d78",
+          "role": "rotor mesh (blades and hub)"
+        },
+        "generator": "blade",
         "units": "m",
         "shape": {
           "centre": [
@@ -72,12 +77,10 @@
             0.0,
             -1.0
           ],
-          "radius_m": 0.2794,
-          "thickness_m": 0.002,
-          "alpha": 0.35
+          "spin": "cw"
         },
         "material": "rotor",
-        "source": "aeroplan/aerosandbox/settings/redback.yaml (user facts of 2026-10-16). Demo rotor disc, diameter of the propeller (no CAD). Turns about the thrust axis through the hub.",
+        "source": "Proptimiser MAD_FLUXER_22x6_6_jung (scale 1, 2 blades and hub). The blade solid has the tip diameter 0.5596 m, the propeller diameter is 0.5588 m.",
         "placeholder": true
       }
     ],
@@ -201,7 +204,7 @@
       "name": "Lift rotor 2",
       "description": "Lift rotor 2 (ArduPilot motor 2, rear left)",
       "muas": {
-        "ext_version": "0.6.0",
+        "ext_version": "0.6.2",
         "instance": "prop_lift_2",
         "propeller": {
           "role": "lift",
@@ -252,7 +255,12 @@
           },
           {
             "part": "rotor_2",
-            "generator": "disc",
+            "mesh": {
+              "tool": "AeroSandbox",
+              "asset": "asset:sha256:d5d187c3d2e46327276b37510afa877845f06b79d190f4c8b12788b5763c3d78",
+              "role": "rotor mesh (blades and hub)"
+            },
+            "generator": "blade",
             "units": "m",
             "shape": {
               "centre": [
@@ -265,12 +273,10 @@
                 0.0,
                 -1.0
               ],
-              "radius_m": 0.2794,
-              "thickness_m": 0.002,
-              "alpha": 0.35
+              "spin": "cw"
             },
             "material": "rotor",
-            "source": "aeroplan/aerosandbox/settings/redback.yaml (user facts of 2026-10-16). Demo rotor disc, diameter of the propeller (no CAD). Turns about the thrust axis through the hub.",
+            "source": "Proptimiser MAD_FLUXER_22x6_6_jung (scale 1, 2 blades and hub). The blade solid has the tip diameter 0.5596 m, the propeller diameter is 0.5588 m.",
             "placeholder": true
           }
         ]
@@ -280,7 +286,7 @@
       "name": "Lift rotor 3",
       "description": "Lift rotor 3 (ArduPilot motor 3, front left)",
       "muas": {
-        "ext_version": "0.6.0",
+        "ext_version": "0.6.2",
         "instance": "prop_lift_3",
         "propeller": {
           "role": "lift",
@@ -331,7 +337,12 @@
           },
           {
             "part": "rotor_3",
-            "generator": "disc",
+            "mesh": {
+              "tool": "AeroSandbox",
+              "asset": "asset:sha256:d5d187c3d2e46327276b37510afa877845f06b79d190f4c8b12788b5763c3d78",
+              "role": "rotor mesh (blades and hub)"
+            },
+            "generator": "blade",
             "units": "m",
             "shape": {
               "centre": [
@@ -344,12 +355,10 @@
                 0.0,
                 -1.0
               ],
-              "radius_m": 0.2794,
-              "thickness_m": 0.002,
-              "alpha": 0.35
+              "spin": "ccw"
             },
             "material": "rotor",
-            "source": "aeroplan/aerosandbox/settings/redback.yaml (user facts of 2026-10-16). Demo rotor disc, diameter of the propeller (no CAD). Turns about the thrust axis through the hub.",
+            "source": "Proptimiser MAD_FLUXER_22x6_6_jung (scale 1, 2 blades and hub). The blade solid has the tip diameter 0.5596 m, the propeller diameter is 0.5588 m.",
             "placeholder": true
           }
         ]
@@ -359,7 +368,7 @@
       "name": "Lift rotor 4",
       "description": "Lift rotor 4 (ArduPilot motor 4, rear right)",
       "muas": {
-        "ext_version": "0.6.0",
+        "ext_version": "0.6.2",
         "instance": "prop_lift_4",
         "propeller": {
           "role": "lift",
@@ -410,7 +419,12 @@
           },
           {
             "part": "rotor_4",
-            "generator": "disc",
+            "mesh": {
+              "tool": "AeroSandbox",
+              "asset": "asset:sha256:d5d187c3d2e46327276b37510afa877845f06b79d190f4c8b12788b5763c3d78",
+              "role": "rotor mesh (blades and hub)"
+            },
+            "generator": "blade",
             "units": "m",
             "shape": {
               "centre": [
@@ -423,12 +437,10 @@
                 0.0,
                 -1.0
               ],
-              "radius_m": 0.2794,
-              "thickness_m": 0.002,
-              "alpha": 0.35
+              "spin": "ccw"
             },
             "material": "rotor",
-            "source": "aeroplan/aerosandbox/settings/redback.yaml (user facts of 2026-10-16). Demo rotor disc, diameter of the propeller (no CAD). Turns about the thrust axis through the hub.",
+            "source": "Proptimiser MAD_FLUXER_22x6_6_jung (scale 1, 2 blades and hub). The blade solid has the tip diameter 0.5596 m, the propeller diameter is 0.5588 m.",
             "placeholder": true
           }
         ]

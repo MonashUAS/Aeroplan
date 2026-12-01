@@ -9,8 +9,8 @@ from typing import Any, Dict, List, Literal, Optional
 
 from pydantic import Field
 
-from .aircraft import (AeroSettings, BuildRecord, LiftingSurfaceExt, PointMass, PropulsionSystemData, Skin, SourceRef, Tube,
-                       VisualPart)
+from .aircraft import (AeroSettings, AvionicsPower, BuildRecord, LiftingSurfaceExt, PointMass, PropulsionSystemData, Skin,
+                       SourceRef, Tube, VisualPart)
 from .assets import Asset
 from .base import MuasModel
 from .control_surface import ControlSurface
@@ -58,7 +58,8 @@ class MuasNodeExt(MuasModel):
     tube: Optional[Tube] = Field(None, description="The inputs, source and placeholder flag of a tube body "
                                  "(geometry.body of the same item)")
     propulsion_system: Optional[PropulsionSystemData] = None
-    sources: Optional[List[SourceRef]] = None
+    avionics_power: Optional[AvionicsPower] = Field(None, description="The electrical loads of the avionics (1.2.5 only)")
+    sources:Optional[List[SourceRef]] = None
     geometry_tool: Optional[str] = Field(None, description="The spoke that wrote the geometry of this item last "
                                          "(flow5, OpenVSP). The changed tool file wins")
     assets: Optional[List[Asset]] = Field(None, description="The asset register (1.10.2 DataRepository only)")
@@ -68,7 +69,7 @@ class MuasNodeExt(MuasModel):
 
 
 #: muas keys that belong to one WBS node only
-NODE_ONLY = {"assets": "1.10.2", "software_releases": "1.2.9", "flight_tests": "1.8.1.4"}
+NODE_ONLY = {"assets": "1.10.2", "software_releases": "1.2.9", "flight_tests": "1.8.1.4", "avionics_power": "1.2.5"}
 
 
 def validate_ext(ext: Dict[str, Any], where: str, wbs: Optional[str] = None) -> MuasNodeExt:

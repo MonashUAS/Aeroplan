@@ -582,3 +582,56 @@ def test_actuator_disk_runs_in_vspaero(tmp_path):
     assert none["CLtot"] < low["CLtot"] < high["CLtot"]
     # the swirl turns the roll moment with the sign of the rpm (positive rpm: lower CMx, measured 2026-10-18); the lift changes by a few per cent
     assert high["CMxtot"] < neg["CMxtot"] and high["CLtot"] == pytest.approx(neg["CLtot"], rel=0.1)
+
+
+def _stab_case(alpha, ail_cl, rud_cn):
+    """One stability case in the form of the worker (test values)."""
+    zero = {k: 0.0 for k in ("CL", "CD", "CS", "CMl", "CMm", "CMn")}
+    d = {v: dict(zero) for v in ("Alpha", "Beta", "p", "q", "r", "ConGrp_1", "ConGrp_2", "ConGrp_3")}
+    d["q"].update(CL=8.0, CMm=-19.0)
+    d["p"].update(CMl=-0.5)
+    d["ConGrp_1"].update(CL=0.4, CMm=-1.4)          # elevator, gains +1/-1: trailing edge down
+    d["ConGrp_2"].update(CMl=ail_cl)                # aileron, gains +1/+1
+    d["ConGrp_3"].update(CS=-0.16, CMn=rud_cn)      # rudder +1
+    return {"alpha_deg": alpha, "base": {}, "derivatives": d}
+
+
+GROUPS = [{"name": "elevator", "surfaces": [], "jsbsim_sign": 1.0}, {"name": "aileron", "surfaces": [], "jsbsim_sign": -1.0},
+          {"name": "rudder", "surfaces": [], "jsbsim_sign": -1.0}]
+
+
+def test_stability_tables_give_jsbsim_signs_sorted_by_alpha():
+    """Rates as VSPAERO gives them, controls times jsbsim_sign: Cmde < 0, Clda > 0, Cndr < 0, CYdr > 0."""
+    from aeroplan.openvsp.spoke import stability_tables
+    t = stability_tables([_stab_case(4.0, -0.28, 0.07), _stab_case(0.0, -0.30, 0.07)], GROUPS)
+    assert t["alpha_deg"] == [0.0, 4.0]
+    assert t["Cmq"] == [-19.0, -19.0] and t["CLq"] == [8.0, 8.0] and t["Clp"] == [-0.5, -0.5]
+    assert t["Cmde"][0] == -1.4 and t["CLde"][0] == 0.4
+    assert t["Clda"] == [0.30, 0.28]
+    assert t["Cndr"][0] == -0.07 and t["CYdr"][0] == 0.16
+    assert t["sign_errors"] == []
+
+
+def test_stability_tables_flag_a_wrong_control_sign():
+    """An aileron group with the wrong jsbsim_sign gives Clda < 0: the table names it."""
+    from aeroplan.openvsp.spoke import stability_tables
+    t = stability_tables([_stab_case(0.0, 0.30, 0.07)], GROUPS)
+    assert any(e.startswith("aileron") for e in t["sign_errors"])
+
+
+def test_control_groups_need_a_known_name_and_a_unit_sign():
+    from aeroplan.openvsp.spoke import control_groups
+    ok = control_groups({"control_groups": [{"name": "rudder", "jsbsim_sign": -1, "surfaces": {"fin_Surf0_rudder": 1}}]})
+    assert ok == [{"name": "rudder", "surfaces": [["fin_Surf0_rudder", 1.0]], "jsbsim_sign": -1.0}]
+    with pytest.raises(ValueError, match="must be one of"):
+        control_groups({"control_groups": [{"name": "flap", "jsbsim_sign": 1, "surfaces": {}}]})
+    with pytest.raises(ValueError, match="jsbsim_sign"):
+        control_groups({"control_groups": [{"name": "rudder", "jsbsim_sign": 2, "surfaces": {}}]})
+
+
+def test_stability_tables_drop_a_case_with_positive_pitch_damping():
+    from aeroplan.openvsp.spoke import stability_tables
+    bad = _stab_case(-6.0, -0.30, 0.07)
+    bad["derivatives"]["q"].update(CL=-2.0, CMm=10.3)
+    t = stability_tables([bad, _stab_case(0.0, -0.30, 0.07)], GROUPS)
+    assert t["alpha_deg"] == [0.0] and t["dropped_alpha_deg"] == [-6.0]

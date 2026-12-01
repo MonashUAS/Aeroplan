@@ -46,6 +46,7 @@ from __future__ import annotations
 import json
 import math
 import os
+import re
 import sys
 import traceback
 
@@ -629,6 +630,79 @@ def _check_rotor_file(path: str, expected: dict) -> list:
     return used
 
 
+def _control_groups(spec: list) -> list:
+    """Make the VSPAERO control-surface groups of a stability run. `spec`: [{name, surfaces: [[cs name, gain]]}] with the cs
+    name of GetCompleteCSNameVec, `<geom>_Surf<side>_<sub-surface>` (side 0 is the component half, 1 its mirror), and the
+    gain (+1 or -1). Gives [{name, index, surfaces}] in the order of the groups (the .stab file names them ConGrp_1, ...)."""
+    while vsp.GetNumControlSurfaceGroups():
+        vsp.DeleteVSPAEROControlSurfaceGroup(0)
+    out = []
+    for grp in spec:
+        g = vsp.CreateVSPAEROControlSurfaceGroup()
+        vsp.SetVSPAEROControlGroupName(grp["name"], g)
+        avail = list(vsp.GetAvailableCSNameVec(g))
+        want = sorted({s[0] for s in grp["surfaces"]})
+        missing = [n for n in want if n not in avail]
+        if missing:
+            raise ValueError(f"control group {grp['name']}: the model has no control surface {missing} (it has {avail})")
+        vsp.AddSelectedToCSGroup([avail.index(n) + 1 for n in want], g)
+        vsp.Update()
+        cid = vsp.FindContainer("VSPAEROSettings", 0)
+        gains = {vsp.GetParmName(p): p for p in vsp.FindContainerParmIDs(cid)
+                 if vsp.GetParmGroupName(p) == "ControlSurfaceGroup" and vsp.GetParmName(p).endswith("_Gain")}
+        for cs_name, gain in grp["surfaces"]:
+            m = re.fullmatch(r"(.+)_Surf(\d+)_(.+)", cs_name)
+            geom = vsp.FindGeomsWithName(m.group(1)) if m else []
+            ss = [s for s in (vsp.GetSubSurfIDVec(geom[0]) if geom else []) if vsp.GetSubSurfName(s) == m.group(3)]
+            key = f"Surf_{ss[0]}_{int(m.group(2))}_Gain" if len(ss) == 1 else None
+            if key not in gains:
+                raise ValueError(f"control group {grp['name']}: no gain parameter for {cs_name}")
+            vsp.SetParmVal(gains[key], float(gain))
+        vsp.Update()
+        out.append({"name": grp["name"], "index": g, "surfaces": grp["surfaces"]})
+    return out
+
+
+def _read_stab(path: str) -> list:
+    """The cases of a VSPAERO .stab file, one for each flight condition:
+    [{"alpha_deg", "beta_deg", "mach", "base": {coef: value}, "derivatives": {var: {coef: value}}, "units": {var: unit}}].
+    Each case has a condition block (`AoA_`, `Beta_`, `Mach_` lines) and a table `Coef Total Alpha Beta p q r Mach U
+    ConGrp_1 ...` whose units row says "per rad" for alpha, beta, p, q, r (p, q, r non-dimensional: pb/2V, qc/2V, rb/2V)
+    and for each control group. Coefficients: CL, CD, CS (side force, positive right), CMl, CMm, CMn (aeronautical roll,
+    pitch, yaw) and the body-axis CFx..CMz of the OpenVSP frame."""
+    lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
+    cases, cond = [], {}
+    i = 0
+    while i < len(lines):
+        parts = lines[i].split()
+        if parts[:1] and parts[0] in ("AoA_", "Beta_", "Mach_") and len(parts) >= 2:
+            cond[{"AoA_": "alpha_deg", "Beta_": "beta_deg", "Mach_": "mach"}[parts[0]]] = float(parts[1])
+        elif parts[:2] == ["Coef", "Total"]:
+            cols = parts[2:]
+            k = i + 1
+            while k < len(lines) and lines[k].lstrip().startswith("#") and "rad" not in lines[k] and " M " not in lines[k]:
+                k += 1
+            units = lines[k].lstrip("# ").split()[1:] if k < len(lines) and lines[k].lstrip().startswith("#") else []
+            k += 1
+            while k < len(lines) and lines[k].lstrip().startswith("#"):
+                k += 1
+            base, deriv = {}, {c: {} for c in cols}
+            while k < len(lines) and lines[k].split() and not lines[k].lstrip().startswith("#"):
+                row = lines[k].split()
+                base[row[0]] = float(row[1])
+                for c, v in zip(cols, row[2:]):
+                    deriv[c][row[0]] = float(v)
+                k += 1
+            cases.append({**cond, "base": base, "derivatives": deriv, "units": dict(zip(cols, units))})
+            cond = {}
+            i = k
+            continue
+        i += 1
+    if not cases:
+        raise RuntimeError(f"no derivative table in {path}")
+    return cases
+
+
 def job_vspaero(path: str, dir: str, name: str, sets: dict, thin, thick, case: dict) -> dict:
     """One VSPAERO sweep: thin surfaces (VLM) and thick surfaces (panel). Writes <dir>/<name>.* and the log."""
     import re
@@ -640,6 +714,7 @@ def job_vspaero(path: str, dir: str, name: str, sets: dict, thin, thick, case: d
     thin_i = idx[thin] if thin else -1
     thick_i = idx[thick] if thick else -1
     disks = _set_rotors(geoms, [i for i in (thin_i, thick_i) if i >= 0], case["rotors"]) if "rotors" in case else {}
+    groups = _control_groups(case.get("control_groups") or [])        # before the geometry export, which writes the surfaces
     model = os.path.join(dir, name + ".vsp3")
     vsp.SetVSP3FileName(model)
     vsp.WriteVSPFile(model, vsp.SET_ALL)
@@ -653,6 +728,8 @@ def job_vspaero(path: str, dir: str, name: str, sets: dict, thin, thick, case: d
     vsp.SetAnalysisInputDefaults(a)
     vsp.SetIntAnalysisInput(a, "GeomSet", [thick_i])
     vsp.SetIntAnalysisInput(a, "ThinGeomSet", [thin_i])
+    if case.get("stability"):
+        vsp.SetIntAnalysisInput(a, "UnsteadyType", [vsp.STABILITY_DEFAULT])
     for k, v in (("Sref", case["sref"]), ("bref", case["bref"]), ("cref", case["cref"]), ("Xcg", case["xcg"]),
                  ("Ycg", case["ycg"]), ("Zcg", case["zcg"]), ("Machref", case["mach"]), ("MachStart", case["mach"]),
                  ("MachEnd", case["mach"]), ("Vinf", case["vinf"]), ("Vref", case["vinf"]), ("Rho", case["rho"]),
@@ -673,14 +750,20 @@ def job_vspaero(path: str, dir: str, name: str, sets: dict, thin, thick, case: d
         raise RuntimeError(f"VSPAERO {name}: the mesh is not logically valid (an edge with more than 2 triangles). "
                            f"See {log}")
     polar = model[: -len(".vsp3")] + ".polar"
-    if not os.path.isfile(polar):
+    if not case.get("stability") and not os.path.isfile(polar):
         raise RuntimeError(f"VSPAERO {name}: no polar file. See {log}")
     tris = {}
     for k in ("thin", "thick"):
         m = re.search(rf"Number of {k} +tris: +(\d+)", text)
         if m:
             tris[k] = int(m.group(1))
-    out = {"rows": _read_polar(polar), "seconds": seconds, "log": log, "polar": polar, "triangles": tris}
+    out = {"rows": _read_polar(polar) if os.path.isfile(polar) else [], "seconds": seconds, "log": log, "polar": polar, "triangles": tris}
+    if case.get("stability"):
+        stab = model[: -len(".vsp3")] + ".stab"
+        if not os.path.isfile(stab):
+            raise RuntimeError(f"VSPAERO {name}: no stability file. See {log}")
+        out["stability"] = _read_stab(stab)
+        out["control_groups"] = groups
     if "rotors" in case:
         out["rotors"] = _check_rotor_file(model[: -len(".vsp3")] + ".vspaero", disks)
     return out

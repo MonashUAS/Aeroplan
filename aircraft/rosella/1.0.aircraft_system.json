@@ -3,16 +3,17 @@
   "name": "Rosella",
   "description": "Rosella aircraft system",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.3",
     "instance": "aircraft_system",
     "build": {
-      "aeroplan_commit": "01b665f5c9f6eb6dcfb60684537eacfea52d4be3",
+      "aeroplan_commit": "5b61fd93e926d35fc789c8b59c5d85d9348169b8",
       "aeroplan_dirty": true,
-      "built": "2026-11-27",
-      "author": "lmca0007",
-      "version": "0.1.17",
+      "built": "2026-12-01",
+      "author": "SlyAquaGuy",
+      "version": "0.1.33",
       "spokes": {
-        "AeroSandbox": "12 changes"
+        "AeroSandbox": "15 changes",
+        "ground contacts": "1 changes"
       },
       "placeholder_items": [
         "aircraft_system.air_vehicle.muas.mass_properties",
@@ -71,9 +72,23 @@
         "aircraft_system.air_vehicle.requirements[13].muas.target",
         "aircraft_system.air_vehicle.requirements[14].muas.target",
         "aircraft_system.air_vehicle.requirements[15].muas.target",
+        "aircraft_system.air_vehicle.requirements[16].muas.analysis_points",
         "aircraft_system.air_vehicle.airframe.muas.ground_contacts[0]",
         "aircraft_system.air_vehicle.airframe.muas.ground_contacts[1]",
         "aircraft_system.air_vehicle.airframe.muas.ground_contacts[2]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[3]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[4]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[5]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[6]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[7]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[8]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[9]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[10]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[11]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[12]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[13]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[14]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[15]",
         "aircraft_system.air_vehicle.airframe.subcomponents[0].muas.tube.material_data",
         "aircraft_system.air_vehicle.airframe.subcomponents[0].muas.visual[0]",
         "aircraft_system.air_vehicle.airframe.subcomponents[1].muas.tube.material_data",
@@ -85,6 +100,7 @@
         "aircraft_system.air_vehicle.airframe.wing.ailerons.subcomponents[1].muas.actuator",
         "aircraft_system.air_vehicle.airframe.wing.ailerons.subcomponents[1].muas.visual[0]",
         "aircraft_system.air_vehicle.airframe.empennage.subcomponents[0].muas.tube",
+        "aircraft_system.air_vehicle.airframe.empennage.subcomponents[0].muas.visual[0]",
         "aircraft_system.air_vehicle.airframe.empennage.stabilizer.subcomponents[0].muas.visual[0]",
         "aircraft_system.air_vehicle.airframe.empennage.stabilizer.subcomponents[0].subcomponents[0].muas.actuator",
         "aircraft_system.air_vehicle.airframe.empennage.stabilizer.subcomponents[0].subcomponents[0].muas.visual[0]",
@@ -92,12 +108,20 @@
         "aircraft_system.air_vehicle.airframe.empennage.stabilizer.subcomponents[1].subcomponents[0].muas.actuator",
         "aircraft_system.air_vehicle.airframe.empennage.stabilizer.subcomponents[1].subcomponents[0].muas.visual[0]",
         "aircraft_system.air_vehicle.propulsion.muas.propulsion_system",
+        "aircraft_system.air_vehicle.propulsion.muas.propulsion_system.esc",
         "aircraft_system.air_vehicle.propulsion.propeller_or_fan_installation.muas.propulsion_system",
+        "aircraft_system.air_vehicle.propulsion.propeller_or_fan_installation.muas.propulsion_system.esc",
         "aircraft_system.air_vehicle.propulsion.propeller_or_fan_installation.muas.visual[0]",
         "aircraft_system.air_vehicle.propulsion.propeller_or_fan_installation.subcomponents[0].muas.visual[0]",
         "aircraft_system.air_vehicle.propulsion.propeller_or_fan_installation.subcomponents[1].muas.visual[0]",
         "aircraft_system.air_vehicle.propulsion.propeller_or_fan_installation.subcomponents[2].muas.visual[0]",
         "aircraft_system.air_vehicle.propulsion.propeller_or_fan_installation.subcomponents[3].muas.visual[0]",
+        "aircraft_system.air_vehicle.avionics.muas.avionics_power.loads[0]",
+        "aircraft_system.air_vehicle.avionics.muas.avionics_power.loads[1]",
+        "aircraft_system.air_vehicle.avionics.muas.avionics_power.loads[2]",
+        "aircraft_system.air_vehicle.avionics.muas.avionics_power.loads[3]",
+        "aircraft_system.air_vehicle.avionics.muas.avionics_power.loads[4]",
+        "aircraft_system.air_vehicle.avionics.muas.avionics_power.loads[5]",
         "aircraft_system.air_vehicle.avionics.automatic_flight_control.muas.autopilot.outputs[0]",
         "aircraft_system.air_vehicle.avionics.automatic_flight_control.muas.autopilot.outputs[1]",
         "aircraft_system.air_vehicle.avionics.automatic_flight_control.muas.autopilot.outputs[2]",
@@ -106,16 +130,18 @@
         "aircraft_system.air_vehicle.avionics.automatic_flight_control.muas.autopilot.outputs[5]",
         "aircraft_system.air_vehicle.avionics.automatic_flight_control.muas.autopilot.outputs[6]",
         "aircraft_system.air_vehicle.avionics.automatic_flight_control.muas.autopilot.outputs[7]",
-        "aircraft_system.data.data_repository.muas.assets[2].dataset",
-        "aircraft_system.data.data_repository.muas.assets[2].dataset.analysis_mass_model",
-        "aircraft_system.data.data_repository.muas.assets[4].dataset"
+        "aircraft_system.data.data_repository.muas.assets[6].dataset",
+        "aircraft_system.data.data_repository.muas.assets[6].dataset.analysis_mass_model",
+        "aircraft_system.data.data_repository.muas.assets[8].dataset",
+        "aircraft_system.data.data_repository.muas.assets[9].dataset"
       ]
     },
     "package": {
       "kind": "aircraft",
       "consumers": [
         "review",
-        "archive"
+        "archive",
+        "aerolink"
       ]
     }
   }

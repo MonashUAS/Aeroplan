@@ -2,7 +2,7 @@
   "wbs_no": "1.2.2",
   "name": "Airframe",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.3",
     "instance": "airframe",
     "ground_contacts": [
       {
@@ -11,7 +11,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            0.46100398912712093,
+            0.46100398912726076,
             -0.55,
             0.30900000000000005
           ],
@@ -28,7 +28,7 @@
         "position": {
           "frame": "design",
           "xyz": [
-            0.46100398912712093,
+            0.46100398912726076,
             0.55,
             0.30900000000000005
           ],
@@ -55,12 +55,233 @@
         "damping_N_per_m_s": 450.0,
         "source": "Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.",
         "placeholder": true
+      },
+      {
+        "name": "NOSE_TIP",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            0.591,
+            0.0,
+            -0.02
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part fuselage (aeroplan.parts, generated shapes with no CAD): the most forward vertex (the nose). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.)",
+        "placeholder": true
+      },
+      {
+        "name": "TAIL_LOW",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            -1.4753,
+            -0.0,
+            0.0618
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part htail (aeroplan.parts, generated shapes with no CAD): the lowest vertex of the tail surfaces (fin, rudder, htail, elevator). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.)",
+        "placeholder": true
+      },
+      {
+        "name": "LEFT_TIP",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            -0.0294,
+            -1.65,
+            -0.0503
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part wing (aeroplan.parts, generated shapes with no CAD): the lowest vertex at the left wing tip. Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.)",
+        "placeholder": true
+      },
+      {
+        "name": "RIGHT_TIP",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            -0.0294,
+            1.65,
+            -0.0503
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part wing (aeroplan.parts, generated shapes with no CAD): the lowest vertex at the right wing tip. Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.)",
+        "placeholder": true
+      },
+      {
+        "name": "PROP_CRUISE_LOW",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            0.661,
+            0.0,
+            0.289
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part propeller (aeroplan.parts, generated shapes with no CAD): the lowest point of the propeller disc (a stopped blade can point down). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.)",
+        "placeholder": true
+      },
+      {
+        "name": "PROP_LIFT_1_LOW",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            0.3675,
+            0.508,
+            0.0162
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part rotor_1 (aeroplan.parts, generated shapes with no CAD): the lowest point of the propeller disc (a stopped blade can point down). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.)",
+        "placeholder": true
+      },
+      {
+        "name": "PROP_LIFT_2_LOW",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            -0.6455,
+            -0.508,
+            0.0162
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part rotor_2 (aeroplan.parts, generated shapes with no CAD): the lowest point of the propeller disc (a stopped blade can point down). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.)",
+        "placeholder": true
+      },
+      {
+        "name": "PROP_LIFT_3_LOW",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            0.3675,
+            -0.508,
+            0.0162
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part rotor_3 (aeroplan.parts, generated shapes with no CAD): the lowest point of the propeller disc (a stopped blade can point down). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.)",
+        "placeholder": true
+      },
+      {
+        "name": "PROP_LIFT_4_LOW",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            -0.6455,
+            0.508,
+            0.0162
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part rotor_4 (aeroplan.parts, generated shapes with no CAD): the lowest point of the propeller disc (a stopped blade can point down). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.)",
+        "placeholder": true
+      },
+      {
+        "name": "BOOM_LEFT_END_1",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            -0.799,
+            -0.55,
+            0.0333
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part boom_left (aeroplan.parts, generated shapes with no CAD): the lowest vertex at the end of the boom (smaller x). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.)",
+        "placeholder": true
+      },
+      {
+        "name": "BOOM_LEFT_END_2",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            0.521,
+            -0.55,
+            0.0333
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part boom_left (aeroplan.parts, generated shapes with no CAD): the lowest vertex at the end of the boom (larger x). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.)",
+        "placeholder": true
+      },
+      {
+        "name": "BOOM_RIGHT_END_1",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            -0.799,
+            0.55,
+            0.0333
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part boom_right (aeroplan.parts, generated shapes with no CAD): the lowest vertex at the end of the boom (smaller x). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.)",
+        "placeholder": true
+      },
+      {
+        "name": "BOOM_RIGHT_END_2",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            0.521,
+            0.55,
+            0.0333
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 9000.0,
+        "damping_N_per_m_s": 450.0,
+        "source": "Derived from the generated part boom_right (aeroplan.parts, generated shapes with no CAD): the lowest vertex at the end of the boom (larger x). Spring and damping: placeholder values, a copy of the contact TAIL_SKID of this node (its source: Estimate: the sizing has no landing gear geometry. x: the htail root leading edge. y: the plane of symmetry. z: the lowest point of the fuselage frames (1.2.2.2, z 0.0700 m) and of the prop_cruise disc (hub z + D/2, z 0.2890 m), plus rotor.tip_clearance_m of settings/rosella.json (0.02 m, stand-in: gap between prop discs and the nearest structure). Spring and damping: copy of the TAIL_SKID of aircraft/currawong.)",
+        "placeholder": true
       }
     ],
     "sources": [
       {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+        "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
         "role": "Rosella model file and sizing result H4_12S"
       }
     ]
@@ -70,7 +291,7 @@
       "name": "Lift boom left",
       "description": "Lift boom, left side: a carbon tube clamped to the wing, a rotor at each end",
       "muas": {
-        "ext_version": "0.6.0",
+        "ext_version": "0.6.3",
         "instance": "boom_left",
         "fidelity": "L1",
         "visual": [
@@ -80,12 +301,12 @@
             "units": "m",
             "shape": {
               "p0": [
-                0.5210039891271209,
+                0.5210039891272606,
                 -0.55,
                 0.020552
               ],
               "p1": [
-                -0.798996010872879,
+                -0.7989960108727392,
                 -0.55,
                 0.020552
               ],
@@ -132,12 +353,12 @@
             "placeholder": true
           },
           "p0": [
-            0.5210039891271209,
+            0.5210039891272606,
             -0.55,
             0.020552
           ],
           "p1": [
-            -0.798996010872879,
+            -0.7989960108727392,
             -0.55,
             0.020552
           ],
@@ -147,7 +368,7 @@
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]
@@ -157,7 +378,7 @@
       "name": "Lift boom right",
       "description": "Lift boom, right side: a carbon tube clamped to the wing, a rotor at each end",
       "muas": {
-        "ext_version": "0.6.0",
+        "ext_version": "0.6.3",
         "instance": "boom_right",
         "fidelity": "L1",
         "visual": [
@@ -167,12 +388,12 @@
             "units": "m",
             "shape": {
               "p0": [
-                0.5210039891271209,
+                0.5210039891272606,
                 0.55,
                 0.020552
               ],
               "p1": [
-                -0.798996010872879,
+                -0.7989960108727392,
                 0.55,
                 0.020552
               ],
@@ -219,12 +440,12 @@
             "placeholder": true
           },
           "p0": [
-            0.5210039891271209,
+            0.5210039891272606,
             0.55,
             0.020552
           ],
           "p1": [
-            -0.798996010872879,
+            -0.7989960108727392,
             0.55,
             0.020552
           ],
@@ -234,7 +455,7 @@
         "sources": [
           {
             "tool": "AeroSandbox",
-            "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+            "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
             "role": "Rosella model file and sizing result H4_12S"
           }
         ]

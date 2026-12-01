@@ -1,8 +1,8 @@
 """`aeroplan build <aircraft>`: run the spokes, check the ADH document, write the source tree `aircraft/<aircraft>/`.
 
 Order: read the source tree (or start a new aircraft), let each spoke with input change the aircraft
-(spokes.SPOKES order), check the document against upstream ADH, run the datum checks, record the build, then write
-the source tree. A failed check writes nothing. `aeroplan pack` makes a `.muas` package from the source tree.
+(spokes.SPOKES order), derive the STRUCTURE ground contacts from the parts (ground.py), check the document against upstream
+ADH, run the datum checks, record the build, then write the source tree. A failed check writes nothing. `aeroplan pack` makes a `.muas` package from the source tree.
 """
 from __future__ import annotations
 
@@ -12,7 +12,7 @@ from datetime import date
 from pathlib import Path
 from typing import Any, Dict, List, Optional
 
-from . import adh_doc, assets, source_tree
+from . import adh_doc, assets, ground, source_tree
 from .consumers import missing_for_flight
 from .spokes import SPOKES, context, load, repo_root
 
@@ -98,6 +98,9 @@ def build(aircraft: str, *, author: str, version: Optional[str] = None, new: boo
             res.skipped.append(name)
         else:
             res.changes[name] = changes
+    lines = ground.update_contacts(acft.doc, repo_root())
+    if lines:
+        res.changes["ground contacts"] = lines
     acft.prune()
     gone = assets.collect(acft.doc)
     if gone:

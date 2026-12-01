@@ -2,7 +2,7 @@
   "wbs_no": "1.2.2",
   "name": "Airframe",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.2",
     "instance": "airframe",
     "mass_properties": {
       "mass": {
@@ -91,6 +91,142 @@
         "spring_N_per_m": 3000.0,
         "damping_N_per_m_s": 150.0,
         "source": "aeroplan/aerosandbox/settings/redback.yaml (user facts of 2026-10-16). Landing gear foot: stand-in, measure the gear. z = the lowest point of the airframe (0.1000 m) less the leg length. Spring and damping: the stand-in values of the Currawong ground contacts (aircraft/currawong, placeholder)",
+        "placeholder": true
+      },
+      {
+        "name": "PROP_LIFT_1_LOW",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            0.3586,
+            0.45,
+            -0.0359
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 3000.0,
+        "damping_N_per_m_s": 150.0,
+        "source": "Derived from the generated part rotor_1 (aeroplan.parts, generated shapes with no CAD): the lowest point of the propeller disc (a stopped blade can point down). Spring and damping: placeholder values, a copy of the contact FOOT_FR of this node (its source: aeroplan/aerosandbox/settings/redback.yaml (user facts of 2026-10-16). Landing gear foot: stand-in, measure the gear. z = the lowest point of the airframe (0.1000 m) less the leg length. Spring and damping: the stand-in values of the Currawong ground contacts (aircraft/currawong, placeholder))",
+        "placeholder": true
+      },
+      {
+        "name": "PROP_LIFT_2_LOW",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            -0.4425,
+            -0.2977,
+            -0.0359
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 3000.0,
+        "damping_N_per_m_s": 150.0,
+        "source": "Derived from the generated part rotor_2 (aeroplan.parts, generated shapes with no CAD): the lowest point of the propeller disc (a stopped blade can point down). Spring and damping: placeholder values, a copy of the contact FOOT_FR of this node (its source: aeroplan/aerosandbox/settings/redback.yaml (user facts of 2026-10-16). Landing gear foot: stand-in, measure the gear. z = the lowest point of the airframe (0.1000 m) less the leg length. Spring and damping: the stand-in values of the Currawong ground contacts (aircraft/currawong, placeholder))",
+        "placeholder": true
+      },
+      {
+        "name": "PROP_LIFT_3_LOW",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            0.3586,
+            -0.45,
+            -0.0359
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 3000.0,
+        "damping_N_per_m_s": 150.0,
+        "source": "Derived from the generated part rotor_3 (aeroplan.parts, generated shapes with no CAD): the lowest point of the propeller disc (a stopped blade can point down). Spring and damping: placeholder values, a copy of the contact FOOT_FR of this node (its source: aeroplan/aerosandbox/settings/redback.yaml (user facts of 2026-10-16). Landing gear foot: stand-in, measure the gear. z = the lowest point of the airframe (0.1000 m) less the leg length. Spring and damping: the stand-in values of the Currawong ground contacts (aircraft/currawong, placeholder))",
+        "placeholder": true
+      },
+      {
+        "name": "PROP_LIFT_4_LOW",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            -0.4425,
+            0.2977,
+            -0.0359
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 3000.0,
+        "damping_N_per_m_s": 150.0,
+        "source": "Derived from the generated part rotor_4 (aeroplan.parts, generated shapes with no CAD): the lowest point of the propeller disc (a stopped blade can point down). Spring and damping: placeholder values, a copy of the contact FOOT_FR of this node (its source: aeroplan/aerosandbox/settings/redback.yaml (user facts of 2026-10-16). Landing gear foot: stand-in, measure the gear. z = the lowest point of the airframe (0.1000 m) less the leg length. Spring and damping: the stand-in values of the Currawong ground contacts (aircraft/currawong, placeholder))",
+        "placeholder": true
+      },
+      {
+        "name": "ARM_1_END",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            0.4013,
+            0.3746,
+            -0.0355
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 3000.0,
+        "damping_N_per_m_s": 150.0,
+        "source": "Derived from the generated part arm_1 (aeroplan.parts, generated shapes with no CAD): the lowest vertex at the outer end of the arm. Spring and damping: placeholder values, a copy of the contact FOOT_FR of this node (its source: aeroplan/aerosandbox/settings/redback.yaml (user facts of 2026-10-16). Landing gear foot: stand-in, measure the gear. z = the lowest point of the airframe (0.1000 m) less the leg length. Spring and damping: the stand-in values of the Currawong ground contacts (aircraft/currawong, placeholder))",
+        "placeholder": true
+      },
+      {
+        "name": "ARM_2_END",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            -0.4013,
+            -0.3746,
+            -0.0355
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 3000.0,
+        "damping_N_per_m_s": 150.0,
+        "source": "Derived from the generated part arm_2 (aeroplan.parts, generated shapes with no CAD): the lowest vertex at the outer end of the arm. Spring and damping: placeholder values, a copy of the contact FOOT_FR of this node (its source: aeroplan/aerosandbox/settings/redback.yaml (user facts of 2026-10-16). Landing gear foot: stand-in, measure the gear. z = the lowest point of the airframe (0.1000 m) less the leg length. Spring and damping: the stand-in values of the Currawong ground contacts (aircraft/currawong, placeholder))",
+        "placeholder": true
+      },
+      {
+        "name": "ARM_3_END",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            0.4013,
+            -0.3746,
+            -0.0355
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 3000.0,
+        "damping_N_per_m_s": 150.0,
+        "source": "Derived from the generated part arm_3 (aeroplan.parts, generated shapes with no CAD): the lowest vertex at the outer end of the arm. Spring and damping: placeholder values, a copy of the contact FOOT_FR of this node (its source: aeroplan/aerosandbox/settings/redback.yaml (user facts of 2026-10-16). Landing gear foot: stand-in, measure the gear. z = the lowest point of the airframe (0.1000 m) less the leg length. Spring and damping: the stand-in values of the Currawong ground contacts (aircraft/currawong, placeholder))",
+        "placeholder": true
+      },
+      {
+        "name": "ARM_4_END",
+        "type": "STRUCTURE",
+        "position": {
+          "frame": "design",
+          "xyz": [
+            -0.4013,
+            0.3746,
+            -0.0355
+          ],
+          "units": "m"
+        },
+        "spring_N_per_m": 3000.0,
+        "damping_N_per_m_s": 150.0,
+        "source": "Derived from the generated part arm_4 (aeroplan.parts, generated shapes with no CAD): the lowest vertex at the outer end of the arm. Spring and damping: placeholder values, a copy of the contact FOOT_FR of this node (its source: aeroplan/aerosandbox/settings/redback.yaml (user facts of 2026-10-16). Landing gear foot: stand-in, measure the gear. z = the lowest point of the airframe (0.1000 m) less the leg length. Spring and damping: the stand-in values of the Currawong ground contacts (aircraft/currawong, placeholder))",
         "placeholder": true
       }
     ],

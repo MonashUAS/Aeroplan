@@ -4,9 +4,12 @@
 #   the old inventory note "run by the Aerolink sweep runner on 2026-10-04"; the export does not record it).
 # surfaces: flow5 surface name -> the ADH node. The horizontal tail and the fin are subcomponents of 1.2.2.4.1
 #   Stabilizer (ADH has one Stabilizer node).
+# aero_dataset_role: other keeps the flow5 aero model as a comparison. The AeroSandbox spoke (its `aero_dataset` setting)
+#   gives the role aero, so the packages carry that one. The default is aero.
 # mesh: the panel counts of plane_with_body.xml of that sweep, used by `aeroplan generate flow5`.
 sweep: currawong_2026-10-30
 sweep_date: '2026-10-30'
+aero_dataset_role: other
 foils: plane
 surfaces:
   Main Wing:

@@ -3,21 +3,22 @@
   "name": "Currawong",
   "description": "Currawong aircraft system",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.2",
     "instance": "aircraft_system",
     "build": {
-      "aeroplan_commit": "1ecb7dfe1246ce4336c340661ae264aa551e9607",
+      "aeroplan_commit": "f195d453f4b102d16d13b5a98facaa3f68488f1c",
       "aeroplan_dirty": true,
-      "built": "2026-10-30",
-      "author": "Liam M.",
-      "version": "0.2.22",
+      "built": "2026-11-30",
+      "author": "lmca0007",
+      "version": "0.2.26",
       "spokes": {
-        "AeroSandbox": "1 changes",
-        "flow5": "8 changes",
+        "AeroSandbox": "2 changes",
+        "flow5": "5 changes",
         "SpecSheet": "8 changes",
         "Propalyser": "1 changes",
-        "CREO": "11 changes",
-        "OpenVSP": "0 changes"
+        "CREO": "12 changes",
+        "OpenVSP": "0 changes",
+        "ground contacts": "1 changes"
       },
       "placeholder_items": [
         "aircraft_system.air_vehicle.muas.mass_properties",
@@ -61,8 +62,13 @@
         "aircraft_system.air_vehicle.airframe.muas.ground_contacts[3]",
         "aircraft_system.air_vehicle.airframe.muas.ground_contacts[4]",
         "aircraft_system.air_vehicle.airframe.muas.ground_contacts[5]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[6]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[7]",
+        "aircraft_system.air_vehicle.airframe.muas.ground_contacts[8]",
         "aircraft_system.air_vehicle.airframe.subcomponents[0].muas.mass_properties",
         "aircraft_system.air_vehicle.airframe.subcomponents[0].muas.point_masses[1]",
+        "aircraft_system.air_vehicle.airframe.subcomponents[1].muas.visual[0]",
+        "aircraft_system.air_vehicle.airframe.subcomponents[1].muas.visual[1]",
         "aircraft_system.air_vehicle.airframe.fuselage.muas.mass_properties",
         "aircraft_system.air_vehicle.airframe.fuselage.muas.point_masses[0]",
         "aircraft_system.air_vehicle.airframe.fuselage.muas.visual[1]",
@@ -95,7 +101,9 @@
         "aircraft_system.air_vehicle.avionics.automatic_flight_control.muas.autopilot.outputs[2]",
         "aircraft_system.air_vehicle.avionics.automatic_flight_control.muas.autopilot.outputs[3]",
         "aircraft_system.data.data_repository.muas.assets[14].dataset",
-        "aircraft_system.data.data_repository.muas.assets[14].dataset.analysis_mass_model"
+        "aircraft_system.data.data_repository.muas.assets[14].dataset.analysis_mass_model",
+        "aircraft_system.data.data_repository.muas.assets[15].dataset",
+        "aircraft_system.data.data_repository.muas.assets[15].dataset.analysis_mass_model"
       ]
     },
     "package": {

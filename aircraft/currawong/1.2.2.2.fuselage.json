@@ -2,7 +2,7 @@
   "wbs_no": "1.2.2.2",
   "name": "Fuselage",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.2",
     "instance": "fuselage",
     "mass_properties": {
       "mass": {

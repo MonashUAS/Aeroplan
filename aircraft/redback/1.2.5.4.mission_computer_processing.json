@@ -2,7 +2,7 @@
   "wbs_no": "1.2.5.4",
   "name": "MissionComputerProcessing",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.2",
     "instance": "mission_computer",
     "mass_properties": {
       "mass": {

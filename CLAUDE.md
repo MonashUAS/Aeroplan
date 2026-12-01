@@ -37,8 +37,6 @@ Ownership:
 - Nobody edits `aircraft/` by hand. Only spokes and code write it. A one-time migration is a script that reads and writes
   the tree through `source_tree`. Delete the script in the next commit.
 - The changed file wins: a geometry spoke writes an item only when its input file differs from the asset that the item names.
-- Only the SpecSheet spoke writes the mass roll-up of node 1.2. Exceptions: the Rosella sizing (the AeroSandbox spoke, until
-  a SpecSheet exists) and the CSV mode of a multirotor.
 - A sizing notebook never writes the source tree. The AeroSandbox spoke writes it from the model file
   `aeroplan/aerosandbox/settings/<aircraft>.json` (one model file for each aircraft).
 - Never edit `standards/adh/upstream/`. A fix is a patch in `standards/adh/patches/`.
@@ -77,13 +75,16 @@ Made from the first line of each module docstring. Do not edit it by hand: run `
 | `adh_doc.py` | The nested ADH document: one `AircraftSystem` tree, as upstream ADH defines it. |
 | `aero_buildup.py` | The aero build-up of contract C (`dml/aero.dml`): coefficients from flow5, written as DAVE-ML 2.0. |
 | `aerolink/spoke.py` | Aerolink spoke: the `.muas` package that Aerolink flies. |
+| `aerosandbox/blade.py` | Rotor mesh: the Proptimiser blade solid and hub, as triangles in metres (the visual part `blade` of a rotor). |
 | `aerosandbox/component.py` | Components of an aircraft model, and the functions that give a component at a chosen fidelity level. |
+| `aerosandbox/design.py` | The AeroSandbox side of a live design: the fixed-wing model of an aircraft in memory, and its aero dataset. |
 | `aerosandbox/mission.py` | The mission of a quadplane: the flight conditions the model evaluates, and the segments that add up to the energy. |
 | `aerosandbox/model.py` | Aircraft models. One class for each class of aircraft. A model holds components (component.py) and evaluates one flight |
 | `aerosandbox/optimise.py` | The solver driver. It turns a model (model.py) into one `asb.Opti` problem, solves it, and gives a `Result` (result.py). |
 | `aerosandbox/plot.py` | Plots of a model, a `Result` or a `Snapshot`. Nothing here calls the solver: the plotter only reads numbers. |
 | `aerosandbox/result.py` | The result of a solve, and a snapshot of one iterate. |
 | `aerosandbox/spoke.py` | AeroSandbox spoke: the initial sizing -> ADH performance record of the air vehicle, the ADH aircraft -> an AeroSandbox model |
+| `aerosandbox/study_missions.py` | The Rosella missions: the study mission, the demo mission and the short SITL test mission, as `muas.mission` profiles (schema 0.6.2). |
 | `aerosandbox/window.py` | The window: change a few params of a model, see the design and the limits change, and optimise the free ones in front of you. |
 | `ardupilot/spoke.py` | ArduPilot spoke: flight events and flight files of the autopilot. |
 | `assets.py` | The asset register (1.10.2 DataRepository `muas.assets`) and the datasets it names. |
@@ -91,6 +92,7 @@ Made from the first line of each module docstring. Do not edit it by hand: run `
 | `checks.py` | `aeroplan check <aircraft>`: every check of the source tree of one aircraft. |
 | `cli.py` | aeroplan command line. |
 | `codemap.py` | The code map: one row for each module of the package, made from the first line of its docstring (rule AP015). |
+| `conditions.py` | Flight conditions of a fixed-wing aircraft: one steady state each, with an objective weight (SI units, radians). |
 | `constants.py` | Physical constants and unit factors, written once (rule AP011). Import them from here: never type the number again. |
 | `consumers.py` | Packing profiles and what each consumer of a `.muas` package needs. |
 | `creo/spoke.py` | CREO spoke: the CAD part exports -> `muas.visual` of their ADH items (pointer, pose and hinge of each mesh). |
@@ -98,6 +100,9 @@ Made from the first line of each module docstring. Do not edit it by hand: run `
 | `daveml/spoke.py` | DAVEML spoke: published DAVE-ML 2.0 models (for example the NASA F-16 check-case model) -> datasets of the ADH items. |
 | `daveml_adh.py` | DAVE-ML 2.0 (ANSI/AIAA S-119) XML <-> the ADH `DAVEfunc` form (upstream behavior.py). |
 | `daveml_eval.py` | Evaluate a DAVE-ML model in its ADH `DAVEfunc` form, and run its checkData static shots. |
+| `design/params.py` | Named design parameters of a fixed-wing aircraft: read, set and apply them on an ADH document in memory. |
+| `design/settings.py` | The design settings of one aircraft: `aeroplan/design/settings/<aircraft>.yaml` (parts, mass groups, changes). |
+| `design/spoke.py` | Design spoke: a saved design (parameter changes) -> the geometry and mass model of the ADH document. See README.md. |
 | `dml_validate.py` | Validate DAVE-ML bytes against the vendored DAVE-ML 2.0 DTD (spec/dave-ml/2p0). |
 | `doctor.py` | `aeroplan doctor`: what this computer has and lacks for AeroPlan, with one fix line for each missing item. |
 | `flightfiles.py` | The flight files of an aircraft: ArduPilot parameters, the waypoint plan and the geofence. |
@@ -110,6 +115,7 @@ Made from the first line of each module docstring. Do not edit it by hand: run `
 | `frame.py` | The design frame: FRD (x forward, y right, z down, metres) with its origin at the wing root leading edge. |
 | `geometry.py` | Shape helpers between the ADH geometry classes and the tool shapes (flow5 wings and bodies, meshes). |
 | `gltf.py` | glTF 2.0 binary (GLB): the 3D view of the aircraft in a `.muas` package (`preview/aircraft.glb`). |
+| `ground.py` | Ground contacts from the parts: STRUCTURE points at the extreme points of the generated part meshes. |
 | `h5json.py` | JSON <-> HDF5: the data files of a `.muas` package (`data/<name>.h5`). |
 | `mass_model.py` | The mass model: point masses -> mass, CG and inertia. Design frame (FRD: x forward, y right, z down), SI. |
 | `muas/aircraft.py` | MUAS extension types of the aircraft ADH document. |

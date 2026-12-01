@@ -69,11 +69,12 @@ def _json_bytes(value: Any) -> bytes:
     return (json.dumps(value, indent=1, ensure_ascii=False, allow_nan=False) + "\n").encode("utf-8")
 
 
-def _preview(acft, root: Path) -> Optional[bytes]:
+def _preview(acft, root: Path, generated_only: bool = False, detail: str = "coarse") -> Optional[bytes]:
     from .gltf import write_glb
     from .parts import part_meshes
+    from .visual import detail_of
 
-    ps = part_meshes(acft.doc, root)
+    ps = part_meshes(acft.doc, root, generated_only=generated_only, detail=detail_of(detail))
     if not ps.parts:
         return None
     parts = []
@@ -95,9 +96,11 @@ def package_name(acft, profile: str) -> str:
     return f"{acft.name}-{acft.version}-{profile}.muas"
 
 
-def pack(acft, profile: str, root: Path, out_dir: Path, *, supersedes: Optional[str] = None) -> Path:
-    """Write `<out_dir>/<name>-<version>-<profile>.muas`. Raises PackageError when the profile needs an item that
-    the aircraft lacks, or when a package of that name with other bytes exists."""
+def pack(acft, profile: str, root: Path, out_dir: Path, *, supersedes: Optional[str] = None,
+         suffix: str = "", generated_only: bool = False) -> Path:
+    """Write `<out_dir>/<name>-<version>-<profile><suffix>.muas`. Raises PackageError when the profile needs an item
+    that the aircraft lacks, or when a package of that name with other bytes exists. With `generated_only` the glTF
+    preview uses the ADH shapes only (no CAD mesh)."""
     problems = consumers.profile_problems(acft, profile)
     if problems:
         raise PackageError(f"cannot pack {acft.name} as {profile}:\n  " + "\n  ".join(problems))
@@ -128,7 +131,7 @@ def pack(acft, profile: str, root: Path, out_dir: Path, *, supersedes: Optional[
         else:
             e["storage"] = "linked"
     if consumers.PREVIEW.get(profile):
-        glb = _preview(acft, root)
+        glb = _preview(acft, root, generated_only, consumers.PREVIEW_DETAIL.get(profile, "coarse"))
         if glb is None and consumers.PREVIEW[profile] == "required":
             raise PackageError(f"the {profile} profile needs the glTF preview: the aircraft has no visual parts")
         if glb is not None:
@@ -143,7 +146,7 @@ def pack(acft, profile: str, root: Path, out_dir: Path, *, supersedes: Optional[
             f["asset"] = aid
         files.append(f)
     out_dir = Path(out_dir)
-    name = package_name(acft, profile)
+    name = package_name(acft, profile)[: -len(".muas")] + suffix + ".muas"
     manifest = {"format": FORMAT, "format_version": FORMAT_VERSION, "kind": acft.info.get("kind", "aircraft"),
                 "aircraft": acft.name, "version": acft.version, "profile": profile,
                 "consumers": list(acft.info.get("consumers") or []),
@@ -166,6 +169,16 @@ def pack(acft, profile: str, root: Path, out_dir: Path, *, supersedes: Optional[
     tmp.write_bytes(data)
     tmp.replace(out)
     return out
+
+
+def pack_draft(acft, root: Path, out_dir: Path, profile: str = "aerolink") -> Path:
+    """A package of an aircraft in memory (a design session), `<name>-<version>-<profile>-draft.muas`: the same format,
+    with the glTF view made from the ADH shapes only. A draft never goes into `dist/`."""
+    out_dir = Path(out_dir).resolve()
+    dist = (Path(root) / "dist").resolve()
+    if out_dir == dist or dist in out_dir.parents:
+        raise PackageError("a draft package does not go into dist/: give a temporary folder")
+    return pack(acft, profile, root, out_dir, supersedes="", suffix="-draft", generated_only=True)
 
 
 def _version_key(v: str):

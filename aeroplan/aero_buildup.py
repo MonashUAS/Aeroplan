@@ -104,6 +104,25 @@ def _ci(parent, var):
     _sub(parent, "ci", var, ns=MATHML)
 
 
+def _check_outputs(shot, results):
+    """Write the checkOutputs of a static shot: one signal per output, tolerance 1e-9."""
+    outs = _sub(shot, "checkOutputs")
+    for var, value in results.items():
+        sig = _sub(outs, "signal")
+        _sub(sig, "varID", var)
+        _sub(sig, "signalValue", _num(value))
+        _sub(sig, "tol", "1e-09")
+
+
+def _to_bytes(root) -> bytes:
+    """Indent the tree and write it as the UTF-8 text of a DAVE-ML 2.0 file (the mathml prefix becomes the default namespace)."""
+    ET.indent(root, space="  ")
+    body = ET.tostring(root, encoding="unicode")
+    body = body.replace(f' xmlns:mathml="{MATHML}"', "").replace("<mathml:math>", f'<math xmlns="{MATHML}">')
+    body = body.replace("<mathml:", "<").replace("</mathml:", "</")
+    return ('<?xml version="1.0" encoding="UTF-8"?>\n' + DOCTYPE + "\n" + body + "\n").encode("utf-8")
+
+
 def _term(parent, coef, var):
     if var is None:
         _ci(parent, coef)
@@ -187,14 +206,5 @@ def to_daveml(b: AeroBuildUp, *, name: str, author: str, org: str, created: str,
             sig = _sub(ins, "signal")
             _sub(sig, "varID", var)
             _sub(sig, "signalValue", _num(x[var]))
-        outs = _sub(shot, "checkOutputs")
-        for var, value in evaluate(b, x).items():
-            sig = _sub(outs, "signal")
-            _sub(sig, "varID", var)
-            _sub(sig, "signalValue", _num(value))
-            _sub(sig, "tol", "1e-09")
-    ET.indent(root, space="  ")
-    body = ET.tostring(root, encoding="unicode")
-    body = body.replace(f' xmlns:mathml="{MATHML}"', "").replace("<mathml:math>", f'<math xmlns="{MATHML}">')
-    body = body.replace("<mathml:", "<").replace("</mathml:", "</")
-    return ('<?xml version="1.0" encoding="UTF-8"?>\n' + DOCTYPE + "\n" + body + "\n").encode("utf-8")
+        _check_outputs(shot, evaluate(b, x))
+    return _to_bytes(root)

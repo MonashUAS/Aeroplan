@@ -3,28 +3,32 @@
   "name": "Propulsion",
   "description": "Rosella propulsion: the Currawong nose propeller (cruise) and the sized lift rotors",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.3",
     "instance": "propulsion",
     "datasets": [
       {
         "role": "other",
-        "ref": "asset:sha256:68380cd2ec12d1dcf8a16891cd6f2d663f3dec4a752efdedaa2fe0844a9724db"
+        "ref": "asset:sha256:18a69b727fb66257214d8beba802b8b8230951a7405ff065a0044a0490d824c6"
+      },
+      {
+        "role": "propulsion",
+        "ref": "asset:sha256:226cf5b6295b8c2cb05e55a8ed4a0e192b6e3cbc36ad59bad8f0315f243ec934"
       }
     ],
     "propulsion_system": {
       "system_id": "rosella_lift",
       "basis": "sizing estimate",
       "p_max": {
-        "value": 1423.1159550614398,
+        "value": 1468.471481849996,
         "units": "W"
       },
       "diameter": {
-        "value": 0.6604000065970297,
+        "value": 0.6604000065971889,
         "units": "m"
       },
       "blades": 2,
       "ixx": {
-        "value": 0.002481423958333756,
+        "value": 0.002481423958336266,
         "units": "kg * m ** 2"
       },
       "model": "Rosella lift rotor: MAD_FLUXER_22x6_6_jung scaled to 0.6604 m (Proptimiser scale 1.1818)",
@@ -42,30 +46,50 @@
           "value": 1.1,
           "units": "A"
         },
+        "r_tot": {
+          "value": 0.10881617760524417,
+          "units": "ohm"
+        },
         "mass": {
           "value": 0.3,
           "units": "kg"
         },
         "imax_continuous": {
-          "value": 53.99711475422643,
+          "value": 53.99711475435931,
           "units": "A"
         }
       },
       "esc": {
         "model": "T-Motor V80A 14S",
+        "pwm_low": {
+          "value": 0.001,
+          "units": "s"
+        },
+        "pwm_high": {
+          "value": 0.002,
+          "units": "s"
+        },
         "imax_continuous": {
           "value": 40.0,
           "units": "A"
         },
         "vmax": {
-          "value": 50.400000000000006,
+          "value": 60.0,
           "units": "V"
-        }
+        },
+        "efficiency": 0.97,
+        "standby_current": {
+          "value": 0.05,
+          "units": "A"
+        },
+        "efficiency_source": "AIAA 2016-0581 (Bershadsky et al., EMST), section II.B: 'For all analyses, ESC efficiency E is assumed to be 97%'. The chain keeps the ESC resistance re_ohm as well (equation 9)",
+        "standby_source": "T-Motor store, V80A BLDC FOC drone ESC page (store.tmotor.com/product/v80a-bldc-foc-drone-esc.html, read 2026-11-30): Standby Consumption <=50mA@48V (the upper bound)",
+        "placeholder": true
       },
       "battery": {
         "model": "sized pack (not a maker part)",
         "cells_s": 12,
-        "cells_p": 1,
+        "cells_p": 2,
         "capacity": {
           "value": 32400.0,
           "units": "A * s"
@@ -77,6 +101,10 @@
         "mass": {
           "value": 2.524,
           "units": "kg"
+        },
+        "resistance": {
+          "value": 0.03,
+          "units": "ohm"
         }
       },
       "warnings": [
@@ -84,13 +112,18 @@
         "Propeller inertia: a rod of the propeller mass and length D (stand-in).",
         "Blade count 2: from the Proptimiser design MAD_FLUXER_22x6_6_jung.",
         "Each lift rotor tilts about its radial axis (CG to hub) by the cant. The tilt sign follows the spin, so the tilts cancel in hover. the sizing gives the cant size only.",
-        "H4: motors 5 to 8 follow the ArduPilot Quad X order (front right, rear left, front left, rear right).",
+        "H4: motors 1 to 4 follow the ArduPilot Quad X order (front right, rear left, front left, rear right).",
         "Motor imax_continuous is the largest motor current of the sizing (54.0 A at full throttle), not a maker rating.",
-        "ESC imax_continuous is the maker continuous rating. The sizing needs 64.8 A at full throttle (peak factor times the motor current). The maker peak rating is 80 A."
+        "ESC imax_continuous is the maker continuous rating. The sizing needs 64.8 A at full throttle (peak factor times the motor current). The maker peak rating is 80 A.",
+        "P_max 1468 W is the shaft power of the static chain at ESC command 1 (motor current 55.0 A, battery current 52.2 A, bus 42.8 V). The sizing peak is 1423 W. The throttle map is the chain model, not a bench measurement.",
+        "Throttle map placeholders until bench data: duty_max 0.95 (the ESC command 1 gives this duty, model file esc.duty_max), R_pack 30.0 mohm (12 cells in series, 2 strings, cell resistance model file battery.cell_resistance_mohm), and I_cap 55.0 A (the motor peak current: I0 + q_cap Kv, maker rating). The motor current stays at I_cap above that point.",
+        "Battery resistance 30.0 mohm = 12 cells in series x 5.0 mohm per cell / 2 strings. Placeholder: the cell value is a stand-in (model file battery.cell_resistance_mohm: stand-in: makers say 'low IR' only. aerolink flight battery fits R_b from a flight log).",
+        "Motor r_tot 0.1088 ohm = motor resistance 0.080 + ESC resistance (model file esc.re_ohm, stand-in) + the mean lead resistance of the front and rear runs (sizing). The motor is first order (kappa 1, no friction torque).",
+        "ESC end points 1000 to 2000 us: the ArduPilot QuadPlane defaults (Q_M_PWM_MIN, Q_M_PWM_MAX). They change when the maker ESC is calibrated."
       ],
       "source": {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+        "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
         "role": "Rosella model file and sizing result H4_12S"
       },
       "placeholder": true
@@ -98,7 +131,7 @@
     "sources": [
       {
         "tool": "AeroSandbox",
-        "asset": "asset:sha256:a0ce7b226b6fe3f3f5aea63868adf78ff2f2735eb2b265bf632dde22a1f79944",
+        "asset": "asset:sha256:c4335dacde6a566e4b704385ef9113a3f53c069e2240ab3704bc6a5aef989328",
         "role": "Rosella model file and sizing result H4_12S"
       }
     ]

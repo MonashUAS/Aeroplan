@@ -8,6 +8,9 @@
 #   Copy both files by hand into work/aerosandbox/<aircraft>/proptimiser/designs and .../propellers.
 # Proptimiser itself comes from the `sizing` extra of pyproject.toml.
 # cruise_speed_output: the name of the sizing output (node 1.2 performance "sizing") that gives the cruise speed.
+# aero_dataset: the aero dataset (role aero) of the Currawong comes from AeroSandbox: `method` of the stability job
+#   (combined or aerobuildup) and the vortex lattice `panels` (spanwise, chordwise). See `_ingest_fixed_wing_aero`.
+#   The flow5 settings keep the flow5 model as a comparison (`aero_dataset_role: other`).
 # alpha_deg: the angles of attack of the polar job.
 wings: [wing_main, htail, fin]
 bodies: [fuselage, tail_boom]
@@ -17,3 +20,4 @@ cruise_speed_output: Cruise speed
 alpha_deg: [-4, -2, 0, 2, 4, 6, 8, 10, 12]
 # altitude_m: the altitude of the flight state. 0 is ISA sea level, the air of the Proptimiser and Propalyser tables.
 altitude_m: 0.0
+aero_dataset: {method: combined, panels: [16, 12]}

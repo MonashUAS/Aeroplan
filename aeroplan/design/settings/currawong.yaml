@@ -1,0 +1,28 @@
+# Design spoke settings of the Currawong (tool settings, not aircraft data).
+# parts: the ADH item (muas.instance) of each role that a design parameter changes.
+parts:
+  wing: wing_main
+  htail: htail
+  fin: fin
+  fuselage: fuselage
+  tail_boom: tail_boom
+  propeller: prop_cruise
+# masses: the point mass tag prefixes that move (and scale with the area) with a part.
+masses:
+  wing: [WINGS-]
+  htail: [TAIL-S]
+  tail_boom: [TAIL-BOOM]
+  nose: [PROPULSION-, LANDING_GEAR-FRONT]
+# movable_masses: point masses with their own x parameter (mass.<TAG>.x).
+movable_masses: [PROPULSION-BAT]
+# mass_follows_area: a surface mass is proportional to its planform area (constant areal density, a stand-in).
+mass_follows_area: true
+# changes: the saved design (parameter id -> value). `aeroplan build currawong` applies it. Empty: no change.
+changes: {}
+# conditions: the saved flight conditions (SI, gamma_rad). Empty: the design session makes them from the sizing speed.
+conditions: []
+# closure: the parameter that holds the static margin, and the target. 0.09 is near the start value of the design
+# (0.086, the fast value of the unchanged aircraft). The battery reaches about 0.11 at the front of the fuselage.
+closure:
+  param: mass.PROPULSION-BAT.x
+  static_margin: 0.09

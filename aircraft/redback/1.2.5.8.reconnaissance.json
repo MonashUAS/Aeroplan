@@ -2,7 +2,7 @@
   "wbs_no": "1.2.5.8",
   "name": "Reconnaissance",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.2",
     "instance": "payload_vision",
     "mass_properties": {
       "mass": {

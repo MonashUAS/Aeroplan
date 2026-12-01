@@ -30,11 +30,13 @@ Quadplane (Rosella): the aircraft has a model file `settings/<aircraft>.json`, w
 (`notebooks/rosella_sizing.ipynb`, `model.AircraftModel.save`). `ingest` reads it and writes the whole tree. It copies the Currawong
 wing, ailerons, empennage and tail boom. It adds the new fuselage, the lift booms (with their material), the cruise propeller and the
 lift rotors, the lift propulsion system, the point masses, the roll-up (mass, CG, inertia), the quadplane reference (MRP = the sized
-CG), the `sizing` record, the limits as `muas.target` requirements, and the motor outputs 5 and up. See `_ingest_quadplane`. The sizing
+CG), the `sizing` record, the limits as `muas.target` requirements, and the motor outputs 5 and up (motor n on output 4 + n). See `_ingest_quadplane`. The sizing
 runs in the notebook, not in this spoke. `generate` runs the fixed-wing jobs on the built tree and the job `stability` (settings key
 `aero_method`: combined or aerobuildup) at the cruise trim. It writes `asb/results.json` with the sha256 of the model file.
-`from_aerosandbox` turns that file into the aero build-up. The next `ingest` writes the aero dataset (DAVE-ML in ADH form) only when
-the sha256 and the CG of the file match the model file and the tree. Else it gives one change line and no dataset.
+`from_aerosandbox` turns that file into the aero build-up. The fusion takes CD0 from the current-version OpenVSP sweep's
+wings-and-body parasite-drag result and K from the AeroBuildup polar. The next `ingest` writes the aero dataset (DAVE-ML in ADH
+form) only when the sha256 and the CG of the AeroSandbox file match the model file and the tree, and the OpenVSP sweep exists.
+Else it gives one change line and no dataset.
 
 Multirotor (settings `kind: multirotor`): there is no Athena printout. `ingest` seeds the aircraft from the `multirotor`
 block of the settings (aeroplan.multirotor.seed: reference, four lift rotors, motor outputs, ground contacts, demo
@@ -59,7 +61,7 @@ import sys
 import tempfile
 from datetime import date
 from pathlib import Path
-from typing import Any, Dict, List, Optional
+from typing import Any, Dict, List, Optional, Tuple
 
 import numpy as np
 
@@ -71,10 +73,12 @@ from aeroplan.daveml_adh import from_xml
 from aeroplan.dml_validate import validate_dml
 from aeroplan.frame import flip_array, flip_doc, flip_point, planform_le_x
 from aeroplan.geometry import body_adh, body_frames, planform_of, planform_reference
-from aeroplan.muas.requirement import Target, target_requirement
+from aeroplan.muas.mission import mission_requirement
+from aeroplan.muas.requirement import AnalysisPoints, Target, analysis_requirement, target_requirement
 from aeroplan.spokes import Context, set_sources
 
 from . import component
+from .study_missions import PARAMS as MISSION_PARAMS, rosella_missions
 
 NAME = "AeroSandbox"
 FILE = "athena_outputs.txt"
@@ -239,9 +243,33 @@ def _emst_outputs(res: Dict[str, Any]) -> List[Dict[str, Any]]:
     return out
 
 
+def _blade_lift_rotors(doc: Dict[str, Any], ctx: Context, rotor: Dict[str, Any]) -> str:
+    """Give each rotor part of the multirotor the generator `blade` (the Proptimiser blade and hub, `_rotor_mesh`) in place of
+    the demo disc, and return the line for `changes`. The disc stays when the settings name no mesh design or the design files
+    are missing. The mesh scale is 1: the design is the blade of the rotor (its tip diameter must match the package diameter)."""
+    design = rotor.get("mesh_design")
+    if not design:
+        return "lift rotors stay discs: the settings name no rotor.mesh_design"
+    ref, mesh = _rotor_mesh(ctx, str(design), ctx.aircraft, 1.0, LIFT_SYSTEM_MULTIROTOR)
+    if ref is None:
+        return f"lift rotors stay discs (no rotor mesh): {mesh}"
+    node = adh_doc.node(doc, "1.2.3.9")
+    d_mesh, d_pkg = 2.0 * mesh.tip_radius_m, float(rotor["diameter_m"])
+    for item in [node] + list(node.get("subcomponents") or []):
+        m = item["muas"]
+        for v in m.get("visual") or []:
+            if v.get("generator") == "disc":
+                v.update({"generator": "blade", "mesh": ref, "shape": {"centre": v["shape"]["centre"], "axis": v["shape"]["axis"],
+                          "spin": m["propeller"]["spin"]},
+                          "source": f"Proptimiser {design} (scale 1, {mesh.n_blades} blades and hub). The blade solid has the tip "
+                                    f"diameter {d_mesh:.4f} m, the propeller diameter is {d_pkg:.4f} m."})
+    return f"lift rotor mesh {design}: {len(mesh.tri)} triangles, tip diameter {d_mesh:.4f} m (package diameter {d_pkg:.4f} m)"
+
+
 def _ingest_multirotor(doc: Dict[str, Any], ctx: Context, st: Dict[str, Any]):
     """Seed the multirotor from the settings, then read the results of `generate` when they exist."""
     changes = multirotor.seed(doc, ctx.aircraft, st["multirotor"])
+    changes.append(_blade_lift_rotors(doc, ctx, st["multirotor"]["rotor"]))
     path = ctx.work / "asb" / RESULTS
     if not path.is_file():
         changes.append(f"no {path.relative_to(ctx.root).as_posix()}: no body-drag aero dataset and no EMST record yet. "
@@ -389,7 +417,8 @@ def flow5_polar(doc: Dict[str, Any], ctx: Context, alphas_deg: List[float]) -> O
     from aeroplan.daveml_eval import Model
 
     air = adh_doc.node(doc, "1.2")["muas"]
-    ref_id = next((d["ref"] for d in air.get("datasets", []) if d["role"] == "aero"), None)
+    ref_id = next((d["ref"] for d in air.get("datasets", [])
+                   if assets.entry(doc, d["ref"].partition("#")[0]).get("tool") == "flow5"), None)
     if ref_id is None:
         return None
     model = Model(ctx.dataset(ref_id))
@@ -626,6 +655,7 @@ def multirotor_report(spec: Dict[str, Any], results: Dict[str, Any], ph: List[st
 # ======================================================================================================== quadplane
 RHO0 = 1.225                       # kg/m3, the air of the Proptimiser tables (component.RHO0)
 LIFT_SYSTEM = "rosella_lift"
+LIFT_SYSTEM_MULTIROTOR = "lift"
 #: view values of the demo rotor discs (drawing only, no sizing meaning): thickness (m) and alpha
 DISC_THICKNESS_M, DISC_ALPHA = 0.004, 0.3
 #: the copied Currawong nodes. Each copy keeps its child nodes (ailerons under the wing, stabilizer under the empennage).
@@ -635,6 +665,13 @@ SEGMENTS = ("vtol_takeoff_climb", "transitions", "fw_climb", "transit_laps_rtl",
             "reserve")
 #: ArduPilot SERVOn_FUNCTION of the motor outputs (motor1 to motor8 are 33 to 40, motor9 to motor12 are 82 to 85)
 MOTOR_FUNCTION = {**{k: 32 + k for k in range(1, 9)}, **{k: 73 + k for k in range(9, 13)}}
+#: ESC end points of the lift outputs (us). Source: ArduPilot parameter list, Q_M_PWM_MIN 1000 and Q_M_PWM_MAX 2000 (the
+#: QuadPlane motor library default, ardupilot.org/plane/docs/parameters.html). A stand-in until the maker ESC is set up.
+ESC_PWM_US = (1000, 2000)
+#: the plane keeps the autopilot outputs 1 to 4 (aileron, elevator, throttle, rudder): lift motor n is on output 4 + n
+PLANE_OUTPUTS = 4
+#: points of the ESC command grid of the lift throttle map (0 to 1 in steps of 1/20)
+THROTTLE_MAP_STEPS = 20
 #: where each point mass of the sizing result comes from (model.QuadplaneModel.design, section "mass list")
 ORIGIN = {
     "wing": "kept from the Currawong wing mass (WINGS point masses, weighed)",
@@ -738,6 +775,18 @@ def _targets(mf: ModelFile) -> List[Dict[str, Any]]:
     return out
 
 
+def _analysis_points(rep: Dict[str, Any], case: str) -> Dict[str, Any]:
+    """The ADH requirement `analysis:speeds`: the airspeeds of the linear model family (Aerolink needs it for a trim).
+
+    Design decision: the speeds are three results of the sizing: the stall speed Vs (the lowest speed), the lap cruise speed
+    V_lap and the map speed V_map. A sizing estimate is a stand-in, so the requirement is a placeholder."""
+    n = rep["names"]
+    speeds = sorted({round(float(n[k]), 3) for k in ("Vs", "V_lap", "V_map")})
+    src = (f"Sizing result {case} (settings/{case}.json, result.names): stall speed Vs, lap cruise speed V_lap and map speed "
+           "V_map. An estimate of the sizing, not a flight test.")
+    return analysis_requirement(AnalysisPoints(speeds_mps=speeds, source=src, placeholder=True))
+
+
 def _quad_result(ctx: Context):
     """(path, compact result, case name, model file) of settings/<aircraft>.json."""
     path = SETTINGS / f"{ctx.aircraft}.json"
@@ -814,8 +863,13 @@ def _own_inertia(name: str, m: float, names: Dict[str, float], fuselage_length: 
 
 def _rotors(rep: Dict[str, Any], st: Dict[str, Any]) -> List[Dict[str, Any]]:
     """Every lift rotor: ArduPilot motor number, hub, thrust axis, spin, in the design frame (FRD). The sizing result is x aft,
-    z up: the numbers are computed in that frame and flipped at the end. H4: motors 5 to 8 in the Quad X order of
-    multirotor.QUAD_X. H8: the same four stations, motors 5 to 8 on the upper rotors and 9 to 12 on the lower rotors."""
+    z up: the numbers are computed in that frame and flipped at the end. H4: motors 1 to 4 in the Quad X order of
+    multirotor.QUAD_X. H8: the same four stations, motors 1 to 4 on the upper rotors and 5 to 8 on the lower rotors.
+
+    Design decision (2026-11-29): the lift motors are numbered from 1, with no gap. ArduPilot QuadPlane gives the lift motors
+    the functions SERVOn_FUNCTION 33 to 36 (motor 1 to motor 4) on any output channel, and Aerolink needs the motor numbers 1 to
+    N (aerolink.model._rotors). The output channel is a different thing: a QuadPlane keeps the outputs 1 to 4 for the surfaces
+    and the cruise throttle, so motor n sits on output 4 + n (see `motor_channel`)."""
     n, d = rep["names"], rep["design"]
     z_hub = {it["name"]: it["z"] for it in rep["items"]}
     D = 2.0 * rep["R_m"]
@@ -830,15 +884,89 @@ def _rotors(rep: Dict[str, Any], st: Dict[str, Any]) -> List[Dict[str, Any]]:
         rx, ry = x - rep["airframe"]["x_cg_m"], sy * d["y_b"]
         rho, s_tilt = math.hypot(rx, ry), 1.0 if turn == "cw" else -1.0
         axis = [-s_tilt * math.sin(d["cant"]) * ry / rho, s_tilt * math.sin(d["cant"]) * rx / rho, math.cos(d["cant"])]
-        levels = [("upper", 0.0, 4 + q, turn)]
+        levels = [("upper", 0.0, q, turn)]
         if rep["config"] == "H8":
-            levels.append(("lower", -float(st["rotors"]["coaxial"]["spacing_over_D"]) * D, 8 + q,
+            levels.append(("lower", -float(st["rotors"]["coaxial"]["spacing_over_D"]) * D, 4 + q,
                            "cw" if turn == "ccw" else "ccw"))
         for tag, dz, motor, t in levels:
             out.append({"motor": motor, "position": pos, "level": tag, "turn_ardupilot": t,
                         "spin": multirotor.spin_from_ardupilot(t),
                         "hub": flip_point([x, sy * d["y_b"], z_hub[end] + dz]), "axis": flip_point(axis)})
     return sorted(out, key=lambda r: r["motor"])
+
+
+def motor_channel(motor: int) -> int:
+    """The autopilot output of lift motor `motor`: after the PLANE_OUTPUTS outputs of the plane (ArduPilot QuadPlane)."""
+    return PLANE_OUTPUTS + motor
+
+
+def lift_ctcp(cols: Dict[str, List[float]], scale: float, omega_hover: float) -> Dict[str, Any]:
+    """The prop_ctcp table (J, CT, CP) of the lift blade from the BEMT samples `cols` (`_lift_table`). It takes the samples of the
+    table scale that is nearest to `scale`. The static point (J 0) is the sample whose shaft speed is nearest to `omega_hover`.
+    The climb samples (J above 0) are all kept. J rises, so the table is a function of J. The blade coefficients hardly change
+    with the shaft speed, so the one static point loses little."""
+    sc = np.asarray(cols["scale"])
+    near = np.isclose(sc, sc[np.argmin(np.abs(sc - scale))])
+    j, w = np.asarray(cols["J"]), np.asarray(cols["omega_rad_s"])
+    keep = [i for i in np.flatnonzero(near) if j[i] > 0.0]
+    static = [i for i in np.flatnonzero(near) if j[i] == 0.0]
+    keep.append(min(static, key=lambda i: abs(w[i] - omega_hover)))
+    keep.sort(key=lambda i: j[i])
+    return {"columns": {k: [float(cols[k][i]) for i in keep] for k in ("J", "CT", "CP")},
+            "units": {"J": "nd", "CT": "nd", "CP": "nd"}}
+
+
+def lift_throttle_map(ctcp: Dict[str, Any], d_m: float, motor: Dict[str, float], v_nom_V: float, r_pack_ohm: float,
+                      duty_max: float, i_cap_A: float) -> Dict[str, Any]:
+    """The throttle map (esc_command_norm -> power_fraction) and p_max of the lift system, from the electric chain.
+
+    Design decision: no maker bench data exists yet (the aircraft is in the design phase). The map is the static chain of
+    component.electric_chain at the static point of the blade (the first row of `ctcp`, J 0). The motor is first order
+    (kappa 1, no friction torque). The propeller load is Q = CP rho omega^2 D^5 / (2 pi)^3. Four limits of the real
+    hardware stay in the map:
+      1. The ESC command c gives the duty c * duty_max. The ESC never reaches duty 1.
+      2. The pack sags. The bus voltage is V_nom - I_bat R_pack, with I_bat = duty I_motor (the electric_chain battery
+         current). The shaft speed solves duty V_bus = omega / Kv + R_tot (I0 + Q Kv) with this V_bus.
+      3. The motor current has a cap I_cap (the motor peak current, I0 + q_cap Kv). Where the solution is above the cap,
+         the current stays at I_cap. The shaft torque is then (I_cap - I0) / Kv and the speed comes from the blade load.
+         The map is flat from that command up.
+      4. P_max is the shaft power at command 1. The power fraction is the shaft power over P_max.
+    The duty_max, R_pack and I_cap values are placeholders until bench data of the motor, the ESC and the pack exist.
+    `motor`: kv_rad_s_V, i0_A, r_tot_ohm. The result also gives the motor and battery current and the bus voltage at command 1."""
+    cp0 = ctcp["columns"]["CP"][0]
+    chain = {**motor, "kappa": 1.0, "q0_Nm": 0.0}
+    kv, i0 = motor["kv_rad_s_V"], motor["i0_A"]
+    k_blade = cp0 * RHO0 * d_m ** 5 / (2.0 * math.pi) ** 3          # Q = k_blade omega^2
+
+    def state(command: float) -> Dict[str, float]:
+        duty = command * duty_max
+
+        def resid(w):
+            c = component.electric_chain(k_blade * w ** 2, w, duty, chain, v_nom_V)
+            return c["residual_V"] - duty * r_pack_ohm * c["i_bat_A"]       # duty (V_nom - I_bat R_pack) - V_term
+
+        w = 0.0
+        if resid(0.0) > 0.0:                         # else the duty does not overcome the no-load drop: the rotor stands
+            lo, hi = 0.0, duty * v_nom_V * kv                   # the speed with no load and no resistance
+            for _ in range(100):
+                mid = 0.5 * (lo + hi)
+                lo, hi = (mid, hi) if resid(mid) > 0.0 else (lo, mid)
+            w = 0.5 * (lo + hi)
+        i_m = i0 + k_blade * w ** 2 * kv
+        if i_m > i_cap_A:                            # the cap binds: torque from the cap, speed from the blade load
+            i_m = i_cap_A
+            w = math.sqrt((i_cap_A - i0) / kv / k_blade)
+        return {"p_shaft_W": k_blade * w ** 3, "i_motor_A": i_m if w > 0.0 else 0.0, "i_bat_A": duty * i_m if w > 0.0 else 0.0,
+                "v_bus_V": v_nom_V - r_pack_ohm * duty * i_m if w > 0.0 else v_nom_V}
+
+    cmd = np.linspace(0.0, 1.0, THROTTLE_MAP_STEPS + 1)
+    rows = [state(float(c)) for c in cmd]
+    p = np.array([r["p_shaft_W"] for r in rows])
+    return {"p_max_W": float(p[-1]), "i_motor_max_A": rows[-1]["i_motor_A"], "i_bat_max_A": rows[-1]["i_bat_A"],
+            "v_bus_min_V": rows[-1]["v_bus_V"],
+            "table": {"columns": {"esc_command_norm": [float(c) for c in cmd],
+                                  "power_fraction": [float(v) for v in p / p[-1]]},
+                      "units": {"esc_command_norm": "nd", "power_fraction": "nd"}}}
 
 
 def _lift_table(ctx: Context, st: Dict[str, Any]):
@@ -859,6 +987,41 @@ def _lift_table(ctx: Context, st: Dict[str, Any]):
     units = {"omega_rad_s": "rad/s", "v_x_m_s": "m/s", "scale": "nd", "J": "nd", "CT": "nd", "CP": "nd", "T_N": "N",
              "Q_Nm": "N*m"}
     return {"lift_bemt": {"columns": cols, "units": units}}, path
+
+
+def _rotor_mesh(ctx: Context, design: str, source_aircraft: str, scale: float, system: str):
+    """(SourceRef of the rotor mesh, RotorMesh) of a Proptimiser design, or (None, why) when the mesh cannot be made.
+
+    Design decision: the mesh is the Proptimiser Creo solid (blade and hub, aerosandbox/blade.py), written as one binary STL to
+    work/aerosandbox/<aircraft>/visual/<system>_rotor.stl. It is a file asset named `visual.<system>_rotor`. It derives from the
+    design file and the state file of the design (their sha256 are the asset IDs). A part that names it gets the generator
+    `blade` (aeroplan.parts). A rotor that stays a disc is an error path: the caller says so in `changes`."""
+    import yaml
+
+    from aeroplan.visual import write_stl
+
+    from . import blade
+
+    try:
+        home = component.proptimiser_home(ctx.aircraft, [(design, source_aircraft)])
+        files = [home / "designs" / f"{design}.yaml", home / "propellers" / f"{design}.state.json"]
+        n = int((yaml.safe_load(files[0].read_text(encoding="utf-8")).get("blade") or {}).get("N", 2))
+        mesh = blade.rotor_mesh(home, design, scale, n)
+    except (RuntimeError, OSError, ValueError, KeyError) as err:
+        return None, str(err)
+    data = write_stl(mesh.tri, f"AeroPlan rotor mesh {design} scale {scale:.4f} {n} blades spin cw, m")
+    path = ctx.work / "visual" / f"{system}_rotor.stl"
+    if not path.is_file() or path.read_bytes() != data:
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(data)
+    kinds = ("Proptimiser design file", "Proptimiser state file")
+    ids = [ctx.source_ref(f, f"{k} of {design}")["asset"] for f, k in zip(files, kinds)]
+    aid = assets.register_file(ctx.acft.doc, path, ctx.root, tool=NAME, role=f"rotor mesh of {design} (blades and hub)",
+                               derived_from=ids, name=f"visual.{system}_rotor",
+                               note=f"Triangles of the Proptimiser blade solid (OpenCascade, linear deflection {mesh.linear_mm} mm, "
+                                    f"angular deflection {mesh.angular_rad} rad), {n} blades copied about the thrust axis, and the "
+                                    f"hub, times the scale {scale:.4f}. Spin cw (the design turns {mesh.design_spin}). A view mesh.")
+    return {"tool": NAME, "asset": aid, "role": "rotor mesh (blades and hub)"}, mesh
 
 
 def _blade_count(ctx: Context, st: Dict[str, Any]) -> int:
@@ -946,15 +1109,17 @@ AERO_METHODS = ("combined", "aerobuildup")
 
 
 def from_aerosandbox(polar_rows: List[Dict[str, float]], stab: Dict[str, Any], cda_m2: Dict[str, float], s_ref_m2: float,
-                     stall: Dict[str, Any], mass_kg: float, cog: List[float], run_name: str) -> AeroBuildUp:
+                     stall: Dict[str, Any], mass_kg: float, cog: List[float], run_name: str,
+                     wing_body_cd0: Optional[float] = None, wing_body_cd0_source: Optional[str] = None) -> AeroBuildUp:
     """The coefficients of the AeroBuildUp of contract C from the jobs of this spoke (the twin of flow5 `from_flow5`).
 
     `stab` is the `stability` block of the job (derivatives already in the signs of aeroplan.aero_buildup: no sign change here).
     CL0 = CL - CLa alpha - CLde de and Cm0 = Cm - Cma alpha - Cmde de, with alpha and de at the cruise trim (rad). CL and Cm are
     those of the method itself, so CL0 keeps the downwash of the method.
-    CD0 and K: least squares of CD on CL^2 over the rows of the AeroBuildup polar job with CL_min <= CL <= CL_max (the stall
-    values: the range where the CL table is linear, so no stall drag rise is in the rows). CD0 also holds the drag areas of the
-    parts that the tree airplane does not have (`cda_m2`: lift booms, nacelles, stopped lift propellers) over the reference area.
+    K: least squares of CD on CL^2 over the rows of the AeroBuildup polar job with CL_min <= CL <= CL_max (the stall values:
+    the range where the CL table is linear, so no stall drag rise is in the rows). CD0 uses `wing_body_cd0` when supplied
+    (the OpenVSP wings-and-body parasite-drag result from the VSPAERO sweep); otherwise it uses the polar fit. CD0 also holds the drag areas of the parts
+    that the tree airplane does not have (`cda_m2`: lift booms, nacelles, stopped lift propellers) over the reference area.
     `stall` has CL_max, CL_min and placeholder. `cog` is the mass CG (FRD). `run_name` names the results file."""
     d = stab["derivatives"]
     a0, de0 = math.radians(stab["alpha_deg"]), math.radians(stab["elevator_deg"])
@@ -979,7 +1144,11 @@ def from_aerosandbox(polar_rows: List[Dict[str, float]], stab: Dict[str, Any], c
     fit = (f"AeroSandbox {run_name} job polar, AeroBuildup, {len(pts)} rows with CL from {min(r['CL'] for r in pts):.3f} to "
            f"{max(r['CL'] for r in pts):.3f} (inside CL_min {lo:g} to CL_max {hi:g}), least squares CD on CL^2")
     areas = " + ".join(f"{k} {v:.6g}" for k, v in cda_m2.items())
-    add("CD0", cd_fit + d_cd, "nd", f"{fit}, plus {d_cd:.6f} = ({areas}) m^2 / {s_ref_m2:.6g} m^2 (the sizing drag areas of the "
+    cd0_base = cd_fit if wing_body_cd0 is None else float(wing_body_cd0)
+    if not math.isfinite(cd0_base) or cd0_base < 0:
+        raise ValueError(f"wing/body CD0 must be finite and non-negative, got {cd0_base!r}")
+    cd0_source = fit if wing_body_cd0 is None else (wing_body_cd0_source or "OpenVSP wings_body parasite-drag CD0")
+    add("CD0", cd0_base + d_cd, "nd", f"{cd0_source}, plus {d_cd:.6f} = ({areas}) m^2 / {s_ref_m2:.6g} m^2 (the sizing drag areas of the "
         "model file result, placeholder: the nacelle and stopped-propeller values are stand-ins)", True)
     add("K", k_fit, "nd", fit)
 
@@ -996,8 +1165,35 @@ def from_aerosandbox(polar_rows: List[Dict[str, float]], stab: Dict[str, Any], c
              f"{tc['elevator_deg']:.4f} deg. The difference is the gap between the two methods.",
              "Limits: no propeller slipstream. AeroBuildup gives the bodies no rate effect. The combined method has the inviscid "
              "lifting-surface CL0 of the vortex lattice (no viscous lift loss). Aileron and rudder are 0 at the trim.",
-             "CD0 and K come from the AeroBuildup polar, not from the method of the derivatives."]
+             f"CD0 comes from {('the AeroBuildup polar' if wing_body_cd0 is None else 'the OpenVSP wing/body parasite-drag result')} "
+             "plus the sizing drag areas; K comes from the AeroBuildup polar."]
     return AeroBuildUp(co, table, table_src, trim, notes)
+
+
+def _openvsp_cd0(ctx: Context) -> Tuple[Optional[Path], Optional[float], str]:
+    """Return the latest wings-and-body CD0 from a sweep of the current Rosella aircraft version."""
+    sweep_dir = ctx.root / "work" / "openvsp" / ctx.aircraft / "sweeps"
+    if not sweep_dir.is_dir():
+        return None, None, f"{sweep_dir.relative_to(ctx.root).as_posix()} is missing: run `aeroplan sweep OpenVSP {ctx.aircraft}`"
+    current_version = ctx.acft.version if ctx.acft is not None else None
+    candidates = []
+    for path in sweep_dir.glob("*/results.json"):
+        try:
+            res = json.loads(path.read_text(encoding="utf-8"))
+            raw = res["geometry"]["wings_body"]["parasite_drag"]["cd0"]
+            value = float(raw)
+        except (OSError, ValueError, TypeError, KeyError):
+            continue
+        if current_version is not None and res.get("aircraft_version") != current_version:
+            continue
+        if not math.isfinite(value) or value < 0:
+            continue
+        candidates.append((str(res.get("created_utc", "")), path, value))
+    if not candidates:
+        return None, None, (f"no valid OpenVSP wings_body CD0 for aircraft version {current_version}: "
+                            f"run `aeroplan sweep OpenVSP {ctx.aircraft}`")
+    _, path, value = max(candidates, key=lambda row: row[0])
+    return path, value, f"OpenVSP sweep {path.relative_to(ctx.root).as_posix()} geometry.wings_body.parasite_drag.cd0"
 
 
 def _aero_dataset(air: Dict[str, Any], doc: Dict[str, Any], ctx: Context, mf: ModelFile):
@@ -1032,11 +1228,15 @@ def _aero_dataset(air: Dict[str, Any], doc: Dict[str, Any], ctx: Context, mf: Mo
               float(np.linalg.norm(cg_job - np.array(am["reference"]["mrp"]["point"]["xyz"], float))))
     if gap > MRP_CG_TOL_M:
         return none(f"the job used a CG {1000 * gap:.1f} mm from the tree CG and MRP: run generate again")
+    vsp_path, vsp_cd0, vsp_source = _openvsp_cd0(ctx)
+    if vsp_cd0 is None:
+        return none(vsp_source)
     stab = res["stability"]["stability"]
     stall = {"CL_max": am["aero_settings"]["cl_max"], "CL_min": am["aero_settings"]["cl_min"],
              "placeholder": am["aero_settings"].get("placeholder", True)}
     bu = from_aerosandbox(res["polar"]["rows"], stab, mf.result["cda_m2"], adh_doc.reference(doc)["s_ref"]["value"], stall,
-                          mp["mass"]["value"], mp["cg"]["xyz"], f"{ctx.aircraft}/asb/results.json ({inp['date']})")
+                          mp["mass"]["value"], mp["cg"]["xyz"], f"{ctx.aircraft}/asb/results.json ({inp['date']})",
+                          wing_body_cd0=vsp_cd0, wing_body_cd0_source=f"{vsp_source} ({vsp_cd0:.6f})")
     xml = to_daveml(bu, name=f"{ctx.aircraft.capitalize()} aerodynamic model", author="AeroPlan AeroSandbox spoke", org="MUAS",
                     created=str(inp["date"]),
                     description=f"{ctx.aircraft} aero build-up from AeroSandbox ({stab['method']}). Moments about the MRP (the "
@@ -1045,9 +1245,10 @@ def _aero_dataset(air: Dict[str, Any], doc: Dict[str, Any], ctx: Context, mf: Mo
     if errors:
         raise ValueError(f"the aero model fails the DAVE-ML 2.0 DTD: {errors[:3]}")
     src = ctx.source_ref(path, "AeroSandbox jobs: stability derivatives, AeroBuildup polar and cruise trim")
+    vsp_src = ctx.source_ref(vsp_path, "OpenVSP sweep: wings-and-body parasite-drag CD0")
     ctx.add_dataset(
         air, f"aero.{ctx.aircraft}", from_xml(xml), role="aero model (DAVE-ML in ADH form)", dataset_role="aero",
-        derived_from=[src["asset"]],
+        derived_from=[src["asset"], vsp_src["asset"]],
         meta={"form": "daveml-adh", "fidelity": "L1", "units_system": "SI",
               "model_description": {"generation_tool": "AeroSandbox + AeroPlan aero build-up",
                                     "model_name": f"{ctx.aircraft} aero build-up",
@@ -1059,7 +1260,7 @@ def _aero_dataset(air: Dict[str, Any], doc: Dict[str, Any], ctx: Context, mf: Mo
                         "Placeholder: the stall values, the nacelle and stopped-propeller drag areas and the mass model are "
                         "stand-ins."] + list(bu.notes)})
     return (f"aero model: {len(bu.coefs)} coefficients ({stab['method']}), CL table of {len(bu.cl_table)} points, CL0 "
-            f"{bu.coefs['CL0'].value:.4f}, CLa {bu.coefs['CLa'].value:.3f} per rad"), src
+            f"{bu.coefs['CL0'].value:.4f}, CD0 {bu.coefs['CD0'].value:.5f}, CLa {bu.coefs['CLa'].value:.3f} per rad"), src
 
 
 def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
@@ -1068,10 +1269,11 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
     Writes: copies of the Currawong wing, ailerons and empennage (stabilizer, tail boom). The new fuselage 1.2.2.2 (body
     from the rule of component.Fuselage). Two lift booms as subcomponents of 1.2.2 (`muas.tube`). 1.2.2: three ground
     contacts (a skid at each lift boom station and a tail skid). 1.2.3.9: the cruise propeller and the lift rotors
-    (`muas.propeller` role lift, motor 5 and up). 1.2.3: the lift propulsion system and its BEMT table. 1.2: point masses,
+    (`muas.propeller` role lift, motor 1 and up). 1.2.3: the lift propulsion system, its BEMT table and its Aerolink tables (Ct/Cp
+    and throttle map). 1.2: point masses,
     mass properties (roll-up with the own inertia of the long parts), `reference` (kind quadplane, MRP = the sized CG),
     `aero_settings` (copy of the base), initial conditions and the `sizing` record. 1.2.5.10: the autopilot (surface outputs
-    of the base, motor outputs 5 and up). Every estimate has `placeholder: true` and names its source."""
+    of the base, motor n on output 4 + n). Every estimate has `placeholder: true` and names its source."""
     res_path, rep, case, mf = _quad_result(ctx)
     st = quad_settings(mf)
     base = source_tree.read(source_tree.aircraft_dir(st["base"], ctx.root))
@@ -1101,6 +1303,10 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
     tb = adh_doc.find(doc, "tail_boom")["muas"]["tube"]
     tb["source"] = f"Copy of aircraft/{st['base']} tail_boom. " + tb["source"]
     tb["placeholder"] = True
+    adh_doc.find(doc, "tail_boom")["muas"]["visual"] = [
+        {"part": "tail_boom", "generator": "body", "material": "boom",
+         "source": f"body lofted from the ADH cross sections of tail_boom (copied from aircraft/{st['base']})",
+         "placeholder": True}]
     changes.append(f"copied from {st['base']}: wing_main, ailerons, empennage (htail, fin, elevator, rudder, tail_boom)")
 
     # ---- the new fuselage
@@ -1191,14 +1397,32 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
     cm["fidelity"] = "L1"
     ps = copy.deepcopy(base_cruise["muas"]["propulsion_system"])
     ps.update({"source": copy_ref("prop_cruise"), "placeholder": True})
+    # The Currawong tree gives the cruise ESC no loss data: the model file adds it to the copy (schema 0.6.3).
+    ps["esc"] = {**(ps.get("esc") or {}), **_esc_loss(mf, "cruise_rotor", "esc_efficiency", "esc_standby_current_A")}
     ps["warnings"] = list(ps.get("warnings") or []) + [
         f"Copied from aircraft/{st['base']} prop_cruise: the Currawong nose motor and propeller. The hub x follows the sized CG."]
     cm["propulsion_system"] = ps
-    cm["visual"] = [{"part": "propeller_cruise", "generator": "disc", "material": "rotor",
+    # A quadplane names the propulsion system of each propeller (Aerolink: aerolink.model._quadplane_systems).
+    cm["propeller"]["system"] = ps["system_id"]
+    # The part name is `propeller`, as on the Currawong: Aerolink turns the part of that name about the thrust axis.
+    cm["visual"] = [{"part": "propeller", "generator": "disc", "material": "rotor",
                      "shape": {"centre": hub, "axis": list(cm["propeller"]["thrust_axis"]),
                                "radius_m": 0.5 * cm["propeller"]["diameter"]["value"],
                                "thickness_m": DISC_THICKNESS_M, "alpha": DISC_ALPHA},
                      "source": "Demo disc of the cruise propeller diameter (no CAD).", "placeholder": True}]
+    cruise_design = str(mf.v("cruise_rotor", "design"))
+    cruise_ref, cruise_mesh = _rotor_mesh(ctx, cruise_design, str(mf.v("cruise_rotor", "design_aircraft")), 1.0, "propeller_cruise")
+    if cruise_ref is None:
+        changes.append(f"cruise propeller stays a disc (no rotor mesh): {cruise_mesh}")
+    else:
+        d_mesh, d_pkg = 2.0 * cruise_mesh.tip_radius_m, float(cm["propeller"]["diameter"]["value"])
+        cm["visual"] = [{"part": "propeller", "generator": "blade", "material": "rotor", "mesh": cruise_ref,
+                         "shape": {"centre": hub, "axis": list(cm["propeller"]["thrust_axis"]), "spin": cm["propeller"]["spin"]},
+                         "source": f"Proptimiser {cruise_design} (scale 1, {cruise_mesh.n_blades} blades and hub). The blade "
+                                   f"solid has the tip diameter {d_mesh:.4f} m, the propeller diameter of the package is {d_pkg:.4f} m.",
+                         "placeholder": True}]
+        changes.append(f"cruise propeller mesh {cruise_design}: {len(cruise_mesh.tri)} triangles, tip diameter {d_mesh:.4f} m "
+                       f"(package diameter {d_pkg:.4f} m)")
     prop_node.clear()
     prop_node.update(cruise)
     bref = assets.item_dataset(base_cruise, "propulsion")
@@ -1211,6 +1435,13 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
         assets.set_item_dataset(prop_node, "propulsion", aid)
     rotors = _rotors(rep, st)
     D = 2.0 * rep["R_m"]
+    lift_ref, lift_mesh = _rotor_mesh(ctx, st["proptimiser_design"], str(mf.v("rotor", "design_aircraft")), float(d["scale"]),
+                                      LIFT_SYSTEM)
+    if lift_ref is None:
+        changes.append(f"lift rotors stay discs (no rotor mesh): {lift_mesh}")
+    else:
+        changes.append(f"lift rotor mesh {st['proptimiser_design']}: {len(lift_mesh.tri)} triangles, tip diameter "
+                       f"{2.0 * lift_mesh.tip_radius_m:.4f} m (rotor diameter {D:.4f} m)")
     for r in rotors:
         item = {"name": f"Lift rotor {r['motor']}",
                 "description": f"Lift rotor, ArduPilot motor {r['motor']}, {r['position'].replace('_', ' ')}"
@@ -1224,6 +1455,11 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
                                   "alpha": DISC_ALPHA},
                         "source": "Demo rotor disc of the sized diameter (no CAD). Turns about the thrust axis through the hub.",
                         "placeholder": True}]
+        if lift_ref is not None:
+            m["visual"] = [{"part": f"rotor_{r['motor']}", "generator": "blade", "material": "rotor", "mesh": lift_ref,
+                            "shape": {"centre": r["hub"], "axis": r["axis"], "spin": r["spin"]},
+                            "source": f"Proptimiser {st['proptimiser_design']} scaled to {D:.4f} m, {lift_mesh.n_blades} blades "
+                                      "and hub. Turns about the thrust axis through the hub.", "placeholder": True}]
         set_sources(item, NAME, [ref])
         adh_doc.put_subcomponent(prop_node, item)
     changes.append(f"rotors: cruise prop + {len(rotors)} lift ({cfg}), D {D:.4f} m ({1000 * D:.1f} mm), motors "
@@ -1243,10 +1479,10 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
             f"Blade count {blades}: from the Proptimiser design {st['proptimiser_design']}.",
             "Each lift rotor tilts about its radial axis (CG to hub) by the cant. The tilt sign follows the spin, so the tilts "
             "cancel in hover. the sizing gives the cant size only.",
-            ("H8: motors 5 to 8 are the upper rotors, 9 to 12 the lower rotors of each station, counter-rotating, spaced "
+            ("H8: motors 1 to 4 are the upper rotors, 5 to 8 the lower rotors of each station, counter-rotating, spaced "
              f"{st['rotors']['coaxial']['spacing_over_D']} D. The ArduPilot frame class and motor order are a stand-in: check them."
              if cfg == "H8" else
-             "H4: motors 5 to 8 follow the ArduPilot Quad X order (front right, rear left, front left, rear right).")]
+             "H4: motors 1 to 4 follow the ArduPilot Quad X order (front right, rear left, front left, rear right).")]
     parts = st.get("parts") or {}
     esc_peak_need = float(st["bershadsky"]["esc_peak_factor"]["value"]) * n["I_pk"]
     if parts.get("motor") or parts.get("esc"):
@@ -1260,21 +1496,55 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
         esc_imax = float(parts["esc_continuous_A"])
     else:
         esc_imax = esc_peak_need
+    # The contract B parts that Aerolink reads and the sizing does not give: the chain resistance, the ESC end points, the
+    # Ct/Cp table and the throttle map. r_tot is the motor, the ESC and the lead (contract B: the battery resistance stays out).
+    r_tot = float(n["rm"]) + float(mf.v("esc", "re_ohm")) + 0.5 * (float(n["R_w_f"]) + float(n["R_w_r"]))
+    cells_p = int(mf.v("battery", "strings"))
+    r_cell = mf.param("battery", "cell_resistance_mohm")
+    r_pack = rep["cells_s"] * float(r_cell["value"]) / 1000.0 / cells_p            # ohm: cells_s cell resistances over the strings
+    table, why = _lift_table(ctx, st)
+    system_tables = None
+    if table is not None:
+        ctcp = lift_ctcp(table["lift_bemt"]["columns"], float(d["scale"]), float(rep["rotors"]["H_TO_f"]["omega_rad_s"]))
+        duty_max = float(mf.v("esc", "duty_max"))
+        i_cap = float(n["i0"]) + float(d["q_cap"]) * float(n["kv_rad"])
+        v_nom = rep["cells_s"] * float(st["electrical"]["cell_nominal_V"]["value"])
+        tmap = lift_throttle_map(ctcp, D, {"kv_rad_s_V": float(n["kv_rad"]), "i0_A": float(n["i0"]), "r_tot_ohm": r_tot},
+                                 v_nom, r_pack, duty_max, i_cap)
+        system_tables = {"prop_ctcp": ctcp, "throttle_map": tmap["table"]}
+        warn.append(f"P_max {tmap['p_max_W']:.0f} W is the shaft power of the static chain at ESC command 1 "
+                    f"(motor current {tmap['i_motor_max_A']:.1f} A, battery current {tmap['i_bat_max_A']:.1f} A, bus "
+                    f"{tmap['v_bus_min_V']:.1f} V). The sizing peak is {p_max:.0f} W. The throttle map is the chain model, "
+                    "not a bench measurement.")
+        warn.append(f"Throttle map placeholders until bench data: duty_max {duty_max} (the ESC command 1 gives this duty, "
+                    f"model file esc.duty_max), R_pack {1000.0 * r_pack:.1f} mohm ({rep['cells_s']} cells in series, "
+                    f"{cells_p} strings, cell resistance model file battery.cell_resistance_mohm), and I_cap {i_cap:.1f} A "
+                    "(the motor peak current: I0 + q_cap Kv, maker rating). The motor current stays at I_cap above that point.")
+        p_max = tmap["p_max_W"]
     pm_["propulsion_system"] = {
         "system_id": LIFT_SYSTEM, "basis": "sizing estimate", "p_max": _q(p_max, "W"), "diameter": _q(D, "m"),
         "blades": blades, "ixx": _q(n["m_prop"] * D ** 2 / 12.0, "kg*m^2"),
         "model": f"Rosella lift rotor: {st['proptimiser_design']} scaled to {D:.4f} m (Proptimiser scale {d['scale']:.4f})",
         "motor": {"model": parts.get("motor") or "sized motor (not a maker part)", "kv": _q(d["kv"], "rpm/V"), "r": _q(n["rm"], "ohm"),
-                  "i0": _q(n["i0"], "A"), "mass": _q(n["m_motor"], "kg"), "imax_continuous": _q(n["I_pk"], "A")},
+                  "r_tot": _q(r_tot, "ohm"), "i0": _q(n["i0"], "A"), "mass": _q(n["m_motor"], "kg"),
+                  "imax_continuous": _q(n["I_pk"], "A")},
         "esc": {"model": parts.get("esc") or "sized ESC (not a maker part)",
-                "imax_continuous": _q(esc_imax, "A"),
-                "vmax": _q(rep["cells_s"] * 4.2, "V")},
-        "battery": {"model": "sized pack (not a maker part)", "cells_s": rep["cells_s"], "cells_p": 1,
+                "imax_continuous": _q(esc_imax, "A"), "pwm_low": _q(ESC_PWM_US[0], "us"), "pwm_high": _q(ESC_PWM_US[1], "us"),
+                "vmax": _q(mf.v("esc", "v_max_V"), "V"), **_esc_loss(mf, "esc", "efficiency", "standby_current_A")},
+        "battery": {"model": "sized pack (not a maker part)", "cells_s": rep["cells_s"], "cells_p": int(mf.v("battery", "strings")),
                     "capacity": _q(d["cap_Ah"], "A*h"),
                     "v_nominal": _q(rep["cells_s"] * float(st["electrical"]["cell_nominal_V"]["value"]), "V"),
-                    "mass": _q(n["m_batt"], "kg")},
+                    "mass": _q(n["m_batt"], "kg"),
+                    "resistance": _q(r_pack, "ohm")},
         "warnings": warn, "source": ref, "placeholder": True}
-    table, why = _lift_table(ctx, st)
+    pm_["propulsion_system"]["warnings"] += [
+        f"Battery resistance {1000.0 * r_pack:.1f} mohm = {rep['cells_s']} cells in series x {r_cell['value']} mohm per cell / "
+        f"{cells_p} strings. Placeholder: the cell value is a stand-in (model file battery.cell_resistance_mohm: "
+        f"{r_cell.get('source', 'no source')}).",
+        f"Motor r_tot {r_tot:.4f} ohm = motor resistance {n['rm']:.3f} + ESC resistance (model file esc.re_ohm, stand-in) + the "
+        "mean lead resistance of the front and rear runs (sizing). The motor is first order (kappa 1, no friction torque).",
+        f"ESC end points {ESC_PWM_US[0]} to {ESC_PWM_US[1]} us: the ArduPilot QuadPlane defaults (Q_M_PWM_MIN, Q_M_PWM_MAX). "
+        "They change when the maker ESC is calibrated."]
     if table is None:
         pm_["propulsion_system"]["warnings"].append("No BEMT table of the lift blade: " + str(why))
         changes.append("no lift BEMT table (open gap): " + str(why))
@@ -1286,11 +1556,25 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
                                                      "sizing table (hover and 2.5 m/s climb)"},
                 "notes": [f"Sea-level density {RHO0} kg/m3. CT = T/(rho n^2 D^4), CP = Q omega/(rho n^3 D^5), n in rev/s, "
                           "D = 2 R_ref scale. A scaled copy of a measured blade: a model value, not a measurement.",
-                          "Not the Aerolink propulsion table (no throttle map): the dataset role is other."]}
+                          "Not the Aerolink propulsion table (no throttle map): the dataset role is other. The role propulsion "
+                          "dataset of this node derives from it."]}
         aid = assets.register_dataset(ctx.acft, "propulsion.rosella_lift_bemt", table, tool=NAME,
                                       role="BEMT samples of the scaled lift blade", dataset_role="other", meta=meta,
                                       derived_from=[ref["asset"]], built_against=f"{ctx.aircraft}@{ctx.acft.version}")
         assets.set_item_dataset(prop, "other", aid)
+        ctcp_meta = {"form": "tables", "fidelity": "L1", "units_system": "SI", "placeholder": True,
+                     "model_description": {"generation_tool": "AeroPlan AeroSandbox spoke (lift_ctcp, lift_throttle_map)",
+                                           "model_name": LIFT_SYSTEM,
+                                           "description": "Ct/Cp table from the BEMT samples of the scaled lift blade, and a "
+                                                          "throttle map from the static electric chain (design phase: no bench data)"},
+                     "notes": [f"prop_ctcp: the BEMT samples at the table scale nearest to {d['scale']:.4f}.",
+                               "throttle_map: duty = ESC command x duty_max, pack voltage with the sag of R_pack, motor current "
+                               "capped at I_cap, first-order motor, static blade point (lift_throttle_map). duty_max, R_pack and "
+                               "I_cap are placeholders. A model value, not a measurement."]}
+        pid = assets.register_dataset(ctx.acft, f"propulsion.{LIFT_SYSTEM}", system_tables, tool=NAME,
+                                      role="Ct/Cp table and throttle map", dataset_role="propulsion", meta=ctcp_meta,
+                                      derived_from=[ref["asset"]], built_against=f"{ctx.aircraft}@{ctx.acft.version}")
+        assets.set_item_dataset(prop, "propulsion", pid)
         changes.append(f"lift system {LIFT_SYSTEM}: P_max {p_max:.0f} W, "
                        f"{len(table['lift_bemt']['columns']['J'])} BEMT samples (dataset)")
     set_sources(prop, NAME, [ref])
@@ -1323,8 +1607,7 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
         "mass": _q(roll["mass_kg"], "kg"), "cg": _pos(cg),
         "inertia": {"axes": "parallel_to_design", "products_convention": "+integral(xy dm)", "units": "kg*m^2", **roll["inertia"]},
         "source": "estimate", "placeholder": True,
-        "notes": [f"Roll-up of the {len(pms)} point masses of the {case} sizing result (mass_model.rollup). The sizing owns the "
-                  "mass model until a SpecSheet exists.",
+        "notes": [f"Roll-up of the {len(pms)} point masses of the {case} sizing result (mass_model.rollup).",
                   "Own inertia added for tail_boom, fuselage, battery and the two lift booms (the rules of model.QuadplaneModel). Every "
                   "other item is a point mass.",
                   f"The sizing result gives Ixx {rin['ixx']:.4f}, Iyy {rin['iyy']:.4f}, Izz {rin['izz']:.4f} kg m^2. Its Ixx is about "
@@ -1361,27 +1644,67 @@ def _ingest_quadplane(doc: Dict[str, Any], ctx: Context):
                    f"{rep['energy_total_Wh']:.0f} Wh, T/W {tw:.2f}")
 
     # ---- the limits of the model as requirements of node 1.2
-    reqs = [r for r in air.get("requirements") or [] if not str(r.get("name", "")).startswith("sizing:")] + _targets(mf)
+    kept = [r for r in air.get("requirements") or []
+            if not str(r.get("name", "")).startswith(("sizing:", "analysis:", "mission:"))]
+    missions = [mission_requirement(m) for m in rosella_missions(
+        {k: mf.v("mission", k) for k in MISSION_PARAMS}, rep["names"])]
+    reqs = kept + _targets(mf) + [_analysis_points(rep, case)] + missions
     air["requirements"] = reqs
-    changes.append(f"requirements: {len(reqs)} sizing targets (limits of the model file)")
+    changes.append(f"requirements: {len(reqs) - len(missions) - 1} sizing targets (limits of the model file), the analysis speeds "
+                   f"{reqs[-1 - len(missions)]['muas']['analysis_points']['speeds_mps']} m/s (placeholder) and "
+                   f"{len(missions)} missions: " + ", ".join(
+                       f"{m['muas']['mission']['name']} ({len(m['muas']['mission']['items'])} items)" for m in missions))
 
-    # ---- 1.2.5.10 autopilot: the surface outputs of the base, the motor outputs 5 and up
+    # ---- 1.2.5.10 autopilot: the surface outputs of the base, motor n on output 4 + n
     ap = adh_doc.node(doc, "1.2.5.10", create=True)
     apm = adh_doc.muas(ap, "autopilot")
     base_ap = adh_doc.node(base.doc, "1.2.5.10")["muas"]["autopilot"]
     outs = [copy.deepcopy(o) for o in base_ap["outputs"] if o["function"] in ("aileron", "elevator", "throttle", "rudder")]
     for r in rotors:
         k = r["motor"]
-        outs.append({"channel": k, "function": f"motor{k}", "targets": [f"prop_lift_{k}"], "placeholder": True,
-                     "source": f"ArduPlane quadplane (Q_ENABLE): output {k} drives lift motor {k} (SERVO{k}_FUNCTION "
-                               f"{MOTOR_FUNCTION[k]}). The ESC end points come with the maker part: the lift motors and ESCs "
-                               "are sized values."})
+        outs.append({"channel": motor_channel(k), "function": f"motor{k}", "targets": [f"prop_lift_{k}"], "placeholder": True,
+                     "pwm_min_us": ESC_PWM_US[0], "pwm_max_us": ESC_PWM_US[1],
+                     "source": f"ArduPlane quadplane (Q_ENABLE): output {motor_channel(k)} drives lift motor {k} "
+                               f"(SERVO{motor_channel(k)}_FUNCTION {MOTOR_FUNCTION[k]}). ESC end points {ESC_PWM_US[0]} to "
+                               f"{ESC_PWM_US[1]} us: ArduPilot defaults Q_M_PWM_MIN and Q_M_PWM_MAX (the lift ESCs are sized values)."})
     apm["autopilot"] = {"firmware": "ArduPlane", "outputs": outs,
                         "notes": [f"Quadplane {cfg}: outputs 1 to 4 are the Currawong surfaces and throttle (copied). Lift motors "
-                                  f"{rotors[0]['motor']} to {rotors[-1]['motor']} on the outputs of the same number. Frame class and "
+                                  f"{rotors[0]['motor']} to {rotors[-1]['motor']} on the outputs {motor_channel(rotors[0]['motor'])} to "
+                                  f"{motor_channel(rotors[-1]['motor'])}. Frame class and "
                                   "motor order: see the warnings of the lift propulsion system."]}
     changes.append(f"autopilot: ArduPlane, outputs 1 to 4 (copied) and motor{rotors[0]['motor']} to motor{rotors[-1]['motor']}")
+
+    # ---- 1.2.5 avionics: the electrical loads (schema 0.6.3)
+    loads = _avionics_loads(mf)
+    av = adh_doc.node(doc, "1.2.5", create=True)
+    adh_doc.muas(av, "avionics")["avionics_power"] = {"loads": loads}
+    changes.append(f"avionics power: {len(loads)} loads, {sum(x['power']['value'] for x in loads):.1f} W"
+                   + (" (placeholder)" if any(x["placeholder"] for x in loads) else ""))
     return changes
+
+
+def _esc_loss(mf: ModelFile, comp: str, eff_key: str, standby_key: str) -> Dict[str, Any]:
+    """The ESC loss fields of schema 0.6.3 (muas.aircraft.EscData) from two params of a model file component."""
+    eff, sb = mf.e(comp, eff_key), mf.e(comp, standby_key)
+    return {"efficiency": float(eff["value"]), "efficiency_source": eff["source"],
+            "standby_current": _q(float(sb["value"]), "A"), "standby_source": sb["source"],
+            "placeholder": eff["placeholder"] or sb["placeholder"]}
+
+
+def _avionics_loads(mf: ModelFile) -> List[Dict[str, Any]]:
+    """The avionics loads: each `power_<item>_W` param of the component avionics. The sizing reads their sum `power_W`,
+    so the sum must agree (0.01 W)."""
+    params = mf.c["avionics"]["params"]
+    loads = [{"name": k[len("power_"):-len("_W")].replace("_", " "), "part": p.get("part"), "power": _q(float(p["value"]), "W"),
+              "source": p["source"], "placeholder": bool(p.get("placeholder"))}
+             for k, p in params.items() if k.startswith("power_") and k.endswith("_W") and k != "power_W"]
+    if not loads:
+        raise ValueError(f"settings/{mf.path.name}: component avionics has no power_<item>_W params")
+    total = sum(x["power"]["value"] for x in loads)
+    if abs(total - float(mf.v("avionics", "power_W"))) > 0.01:
+        raise ValueError(f"settings/{mf.path.name}: avionics power_W {mf.v('avionics', 'power_W')} W is not the sum of the "
+                         f"power_<item>_W params ({total:.2f} W)")
+    return loads
 
 
 def _tube_placeholder(mf: ModelFile) -> bool:
@@ -1409,7 +1732,7 @@ def ingest(doc: Dict[str, Any], ctx: Context):
         return _ingest_multirotor(doc, ctx, st)
     path = ctx.work / FILE
     if not path.is_file():
-        return None
+        return _ingest_fixed_wing_aero(doc, ctx, st)
     values = parse(path.read_text(encoding="utf-8"))
     unknown = sorted(set(values) - set(UNITS))
     if unknown:
@@ -1427,7 +1750,28 @@ def ingest(doc: Dict[str, Any], ctx: Context):
     perf = [d for d in air.get("performance") or [] if d.get("name") != "sizing"]
     air["performance"] = [sizing] + perf
     set_sources(air, NAME, [ctx.source_ref(path, "initial sizing outputs (Athena)")])
-    return [f"sizing: {len(outputs)} outputs, {sum(u[1] == 'unknown' for u in UNITS.values())} without a known unit"]
+    changes = [f"sizing: {len(outputs)} outputs, {sum(u[1] == 'unknown' for u in UNITS.values())} without a known unit"]
+    return changes + (_ingest_fixed_wing_aero(doc, ctx, st) or [])
+
+
+def _ingest_fixed_wing_aero(doc: Dict[str, Any], ctx: Context, st: Dict[str, Any]) -> Optional[List[str]]:
+    """The settings key `aero_dataset` ({method, panels}) makes the aero dataset of a fixed wing from this tool: the
+    vortex lattice of the surfaces and AeroBuildup of the bodies at the cruise trim (aeroplan.aerosandbox.design). The
+    dataset gets the role aero, so the packages carry it. The flow5 spoke then keeps its dataset as a comparison
+    (flow5 settings `aero_dataset_role: other`). Gives None without the key. The run takes about 90 s at 16 x 12 panels.
+    The model reads the geometry and mass model that the tree holds now: the spokes after this one change them
+    only in the next build."""
+    cfg = st.get("aero_dataset")
+    if not cfg:
+        return None
+    from . import design
+
+    panels = tuple(int(n) for n in cfg.get("panels", design.FULL_PANELS))
+    method = cfg.get("method", "combined")
+    model = design.fixed_wing_model(ctx.acft, st)
+    res = design.write_aero_dataset(ctx.acft, model, panels=panels, method=method, session=False)
+    return [f"aero model: AeroSandbox {method}, {panels[0]} x {panels[1]} panels, static margin "
+            f"{res['static_margin']:.3f}, Cma {res['stability']['derivatives']['Cma']:.3f} per rad"]
 
 
 def _sha(path: Path) -> str:

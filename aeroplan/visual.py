@@ -19,6 +19,7 @@ from __future__ import annotations
 
 import math
 import struct
+from dataclasses import dataclass
 from typing import Dict, Optional, Tuple
 
 import numpy as np
@@ -30,6 +31,75 @@ from .frame import flip_array
 UNIT_SCALE = {"m": 1.0, "mm": 1e-3, "cm": 1e-2, "in": INCH_M}
 MOVABLE = ("elevator", "rudder", "aileron_l", "aileron_r")
 PIVOT = 0.25                       # flow5 sections twist about the quarter chord
+
+
+@dataclass(frozen=True)
+class Detail:
+    """The mesh density of the generated shapes (a view setting, not aircraft data).
+
+    n_chord: foil points along the chord (cosine spacing) on each side. n_span: the fewest span stations of a panel.
+    span_step: the largest step between span stations, as a fraction of the root chord (0: n_span only). A planform
+    changes little along the span, so the span needs fewer points than the chord.
+    ring: the points of each body frame after a smooth resample (0: the frames as they are).
+    station_factor: the body stations between two frames, plus one (1: the frames only).
+    """
+
+    n_chord: int = 24
+    n_span: int = 8
+    span_step: float = 0.0
+    ring: int = 0
+    station_factor: int = 1
+
+
+COARSE = Detail()
+FINE = Detail(n_chord=48, n_span=4, span_step=0.5, ring=48, station_factor=3)
+DETAILS = {"coarse": COARSE, "fine": FINE}
+
+
+def detail_of(name: str) -> Detail:
+    """The Detail of a name ("coarse" or "fine")."""
+    if name not in DETAILS:
+        raise ValueError(f"unknown mesh detail {name!r} (known: {sorted(DETAILS)})")
+    return DETAILS[name]
+
+
+def catmull_rom(points: np.ndarray, factor: int, closed: bool) -> np.ndarray:
+    """Points of a uniform Catmull-Rom curve through `points` (n, ...), with `factor` points for each span.
+
+    The curve goes through every input point. A closed curve also joins the last point to the first one.
+    """
+    p = np.asarray(points, float)
+    if factor <= 1 or len(p) < 2:
+        return p
+    n = len(p)
+    idx = np.arange(n)
+    if closed:
+        prev, nxt, nxt2 = (idx - 1) % n, (idx + 1) % n, (idx + 2) % n
+        spans = n
+    else:
+        prev, nxt, nxt2 = np.maximum(idx - 1, 0), np.minimum(idx + 1, n - 1), np.minimum(idx + 2, n - 1)
+        spans = n - 1
+    t = np.arange(factor) / factor
+    t2, t3 = t * t, t * t * t
+    w = np.stack([-0.5 * t3 + t2 - 0.5 * t, 1.5 * t3 - 2.5 * t2 + 1, -1.5 * t3 + 2 * t2 + 0.5 * t, 0.5 * t3 - 0.5 * t2])
+    i = np.arange(spans)
+    ctrl = np.stack([p[prev[i]], p[i], p[nxt[i]], p[nxt2[i]]], axis=1)         # (spans, 4, ...)
+    out = np.tensordot(w.T, ctrl, axes=([1], [1]))                             # (factor, spans, ...)
+    out = np.moveaxis(out, 0, 1).reshape((spans * factor,) + p.shape[1:])
+    return np.concatenate([out, p[-1:]]) if not closed else out
+
+
+def resample_ring(ring: np.ndarray, count: int) -> np.ndarray:
+    """A closed ring (n, 3) resampled to `count` points at even arc length along a Catmull-Rom curve. The first point
+    stays the first point. A ring of one repeated point stays that point."""
+    fine = catmull_rom(ring, 8, closed=True)
+    loop = np.vstack([fine, fine[:1]])
+    seg = np.linalg.norm(np.diff(loop, axis=0), axis=1)
+    s = np.concatenate([[0.0], np.cumsum(seg)])
+    if s[-1] < 1e-12:
+        return np.repeat(ring[:1], count, axis=0)
+    target = np.arange(count) / count * s[-1]
+    return np.column_stack([np.interp(target, s, loop[:, k]) for k in range(3)])
 _STL = np.dtype([("n", "<f4", (3,)), ("v", "<f4", (3, 3)), ("a", "<u2")])
 
 
@@ -106,19 +176,26 @@ def _wing_to_design(points: np.ndarray, wing: Wing) -> np.ndarray:
     return flip_array(p) + np.array(wing.position)
 
 
-def lifting_surface(wing: Wing, foils: Dict[str, np.ndarray], x_over_c_max=1.0, n_chord: int = 24,
-                    n_span: int = 8, x_over_c_min: float = 0.0, y_range=None) -> np.ndarray:
+def lifting_surface(wing: Wing, foils: Dict[str, np.ndarray], x_over_c_max=1.0, x_over_c_min: float = 0.0,
+                    y_range=None, detail: Detail = COARSE) -> np.ndarray:
     """A closed solid of the right half of a flow5 wing, from `x_over_c_min` to `x_over_c_max` of the chord.
 
     `x_over_c_max` is a number, or a function f(y, le_x, chord) of the local span station, the design-frame x of the
     leading edge and the chord (a cut along a hinge line). `y_range` (lo, hi) limits the span (a control surface).
+    `detail` sets the mesh density.
     """
-    xs1 = (1 - np.cos(np.linspace(0, np.pi, n_chord))) / 2
+    xs1 = (1 - np.cos(np.linspace(0, np.pi, detail.n_chord))) / 2
     secs = wing.sections
     sy = np.array([s.y for s in secs])
     zd = np.array(wing.section_z())
     lo, hi = y_range if y_range is not None else (sy[0], sy[-1])
-    ys = np.unique(np.concatenate([np.linspace(max(a, lo), min(b, hi), n_span)
+    step = detail.span_step * secs[0].chord
+
+    def stations(a: float, b: float) -> int:
+        """The span stations of one panel from a to b."""
+        return max(detail.n_span, math.ceil((b - a) / step) + 1) if step > 0 else detail.n_span
+
+    ys = np.unique(np.concatenate([np.linspace(max(a, lo), min(b, hi), stations(max(a, lo), min(b, hi)))
                                    for a, b in zip(sy[:-1], sy[1:]) if min(b, hi) > max(a, lo)]))
     rings = []
     for y in ys:
@@ -150,7 +227,12 @@ def mirror_y(tri: np.ndarray) -> np.ndarray:
 
 
 def _loft(rings: np.ndarray) -> np.ndarray:
-    """Triangles of a closed solid through rings (stations, points, 3), with flat end caps."""
+    """Triangles of a closed solid through rings (stations, points, 3), with flat end caps. The normals point out.
+
+    Design decision (2026-11-30): the winding of the loft follows the ring direction and the station order of the caller.
+    The tube rings gave outward normals, the wing and body rings gave inward normals (a negative signed volume), so a
+    glTF viewer drew the wing, the tails and the fuselage dark. The loft now reverses every triangle when the signed
+    volume is negative. The caller does not need to know the direction of its rings."""
     n_st, n_pt = rings.shape[:2]
     tri = []
     for i in range(n_st - 1):
@@ -163,7 +245,14 @@ def _loft(rings: np.ndarray) -> np.ndarray:
         for j in range(n_pt):
             a, b = ring[j], ring[(j + 1) % n_pt]
             tri.append((c, b, a) if flip else (c, a, b))
-    return np.array(tri)
+    tri = np.array(tri)
+    return tri[:, ::-1] if signed_volume(tri) < 0.0 else tri
+
+
+def signed_volume(tri: np.ndarray) -> float:
+    """The signed volume (m^3) of a closed triangle mesh (T, 3, 3): positive when the normals point out."""
+    t = np.asarray(tri, float)
+    return float(np.einsum("ij,ij->i", t[:, 0], np.cross(t[:, 1], t[:, 2])).sum() / 6.0)
 
 
 def tube(p0: np.ndarray, p1: np.ndarray, radius: float, sides: int = 16) -> np.ndarray:

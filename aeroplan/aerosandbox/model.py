@@ -588,6 +588,9 @@ CONTROL_SIGNS = {"elevator": 1.0, "aileron": -1.0, "rudder": -1.0}
 METHODS = ("combined", "aerobuildup")
 #: panels of the vortex lattice: spanwise for each section of the wing, chordwise (both with equal spacing: see `vlm`)
 VLM_PANELS = (16, 12)
+#: the grid of FixedWingModel.trim: angles of attack and elevator angles (deg)
+TRIM_ALPHA_DEG = tuple(float(a) for a in range(-10, 19))
+TRIM_DE_DEG = (-20.0, -12.0, -6.0, -3.0, 0.0, 3.0, 6.0, 12.0, 20.0)
 #: core radius (m) of the vortex filaments of the vortex lattice. The library default of 1e-8 m leaves a point that is 1e-4 m from a
 #: filament with a 1/d velocity: see `vlm`.
 VLM_CORE_M = 1e-4
@@ -815,6 +818,74 @@ class FixedWingModel(AircraftModel):
                   "endurance_min": (energy_J / c["p_bat_W"] / 60.0) if energy_J else None,
                   "motor_current_limit_A": spec["propulsion"]["motor"].get("imax_A")}
         return {"cruise_trim": result}
+
+    def trim(self, conditions, alpha_grid_deg: Tuple[float, ...] = TRIM_ALPHA_DEG,
+             de_grid_deg: Tuple[float, ...] = TRIM_DE_DEG) -> List[Dict[str, Any]]:
+        """The longitudinal trim of every flight condition (aeroplan.conditions.FlightCondition) at the mass of the spec,
+        with the thrust as an unknown. No propulsion model: the caller checks the thrust. The equations are in wind axes:
+
+            T cos(a) = D + W sin(g)      L + T sin(a) = n W cos(g)      Cm moment + T (z_cg - z_hub) = 0
+
+        with the pitch rate q = g0 (n - 1/n) / V of a level turn. AeroBuildup runs once for each elevator angle of
+        `de_grid_deg`, vectorized over every condition and every angle of attack of `alpha_grid_deg`. The solve then uses
+        a spline of those runs, so the cost does not grow much with the number of conditions. `converged` is False when
+        the trim is outside the grid. `alpha_stall_deg` is the angle of the largest lift on the grid (None: no peak)."""
+        import aerosandbox as asb
+        from scipy.interpolate import RectBivariateSpline
+        from scipy.optimize import least_squares
+
+        spec = self.spec
+        plane = self.with_ref(spec["mass"]["cg"])
+        W = float(spec["flight"]["weight_N"])
+        arm_z = spec["mass"]["cg"][2] - spec["propulsion"]["hub"][2]
+        al = np.asarray(alpha_grid_deg, float)
+        des = np.asarray(de_grid_deg, float)
+        n_a, n_c = len(al), len(conditions)
+        if not n_c:
+            return []
+        rep = lambda f: np.repeat([f(c) for c in conditions], n_a)
+        op = asb.OperatingPoint(atmosphere=asb.Atmosphere(altitude=rep(lambda c: c.altitude_m)),
+                                velocity=rep(lambda c: c.speed_m_s), alpha=np.tile(al, n_c),
+                                q=rep(lambda c: G0 * (c.load_factor - 1.0 / c.load_factor) / c.speed_m_s))
+        grid = {k: np.empty((n_c, n_a, len(des))) for k in ("L", "D", "M")}
+        coef = {k: np.empty((n_c, n_a, len(des))) for k in ("CL", "CD")}
+        for j, de in enumerate(des):
+            r = asb.AeroBuildup(airplane=plane.with_control_deflections({"elevator": float(de)}), op_point=op).run()
+            for k, v in (("L", -r["F_w"][2]), ("D", -r["F_w"][0]), ("M", r["M_b"][1])):
+                grid[k][:, :, j] = np.reshape(v * np.ones(n_a * n_c), (n_c, n_a))
+            for k in coef:
+                coef[k][:, :, j] = np.reshape(r[k] * np.ones(n_a * n_c), (n_c, n_a))
+        out = []
+        for i, c in enumerate(conditions):
+            f = {k: RectBivariateSpline(al, des, grid[k][i], kx=3, ky=min(3, len(des) - 1)) for k in grid}
+            g = {k: RectBivariateSpline(al, des, coef[k][i], kx=3, ky=min(3, len(des) - 1)) for k in coef}
+            lift_n, sin_g = c.load_factor * W * math.cos(c.gamma_rad), math.sin(c.gamma_rad)
+
+            def thrust(a, de, f=f, sin_g=sin_g):
+                return (f["D"](a, de)[0, 0] + W * sin_g) / math.cos(math.radians(a))
+
+            def residual(x, f=f, lift_n=lift_n, thrust=thrust):
+                a, de = float(x[0]), float(x[1])
+                t = thrust(a, de)
+                return [(f["L"](a, de)[0, 0] + t * math.sin(math.radians(a)) - lift_n) / W,
+                        (f["M"](a, de)[0, 0] + t * arm_z) / (W * spec["reference"]["c_m"])]
+
+            # start: the first angle of attack whose lift at zero elevator carries the load
+            lift0 = f["L"](al, 0.0)[:, 0]
+            above = np.nonzero(lift0 >= lift_n)[0]
+            a0 = float(al[above[0]]) if len(above) else float(al[int(np.argmax(lift0))])
+            sol = least_squares(residual, [a0, 0.0], bounds=([al[0], des[0]], [al[-1], des[-1]]), xtol=1e-12, ftol=1e-12)
+            a, de = float(sol.x[0]), float(sol.x[1])
+            peak = int(np.argmax(grid["L"][i, :, int(np.argmin(np.abs(des - de)))]))
+            t = float(thrust(a, de))
+            lift, drag = float(f["L"](a, de)[0, 0]), float(f["D"](a, de)[0, 0])
+            out.append({"name": c.name, "converged": bool(np.max(np.abs(sol.fun)) < 1e-6), "alpha_deg": a,
+                        "elevator_deg": de, "thrust_N": t, "lift_N": lift, "drag_N": drag,
+                        "L_over_D": lift / drag, "CL": float(g["CL"](a, de)[0, 0]), "CD": float(g["CD"](a, de)[0, 0]),
+                        "power_W": t * c.speed_m_s, "speed_m_s": c.speed_m_s, "altitude_m": c.altitude_m,
+                        "load_factor": c.load_factor, "gamma_rad": c.gamma_rad, "weight": c.weight,
+                        "alpha_stall_deg": float(al[peak]) if 0 < peak < n_a - 1 else None})
+        return out
 
     def stability(self, alpha_deg: float, elevator_deg: float, method: str = "combined", step_deg: float = 2.0,
                   spanwise: int = VLM_PANELS[0], chordwise: int = VLM_PANELS[1]) -> Dict[str, Any]:

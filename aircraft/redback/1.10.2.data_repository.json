@@ -2,9 +2,39 @@
   "wbs_no": "1.10.2",
   "name": "DataRepository",
   "muas": {
-    "ext_version": "0.6.0",
+    "ext_version": "0.6.2",
     "instance": "data_repository",
     "assets": [
+      {
+        "id": "asset:sha256:00f942535debf2cf53c6057041aa4390c4387d304a6af16ae5d7499aab506137",
+        "kind": "file",
+        "name": "AeroSandbox.MAD_FLUXER_22x6_6_jung.state.json",
+        "role": "Proptimiser state file of MAD_FLUXER_22x6_6_jung",
+        "tool": "AeroSandbox",
+        "media_type": "application/json",
+        "size": 3681,
+        "locations": [
+          {
+            "repo": "work/aerosandbox/redback/proptimiser/propellers/MAD_FLUXER_22x6_6_jung.state.json"
+          }
+        ],
+        "derived_from": []
+      },
+      {
+        "id": "asset:sha256:91a5e66fc99c6e59934c1db931f5a4da24d42321a950022b6dd2df6e7306a69e",
+        "kind": "file",
+        "name": "AeroSandbox.MAD_FLUXER_22x6_6_jung.yaml",
+        "role": "Proptimiser design file of MAD_FLUXER_22x6_6_jung",
+        "tool": "AeroSandbox",
+        "media_type": "application/octet-stream",
+        "size": 3781,
+        "locations": [
+          {
+            "repo": "work/aerosandbox/redback/proptimiser/designs/MAD_FLUXER_22x6_6_jung.yaml"
+          }
+        ],
+        "derived_from": []
+      },
       {
         "id": "asset:sha256:fafb6736cf71fcc776630d60526120e797998a2c4934a04184fe0a880569b96e",
         "kind": "file",
@@ -127,7 +157,7 @@
         "derived_from": [
           "asset:sha256:fafb6736cf71fcc776630d60526120e797998a2c4934a04184fe0a880569b96e"
         ],
-        "built_against": "redback@0.2.1",
+        "built_against": "redback@0.2.4",
         "dataset": {
           "form": "daveml-adh",
           "model_description": {
@@ -204,7 +234,7 @@
         "derived_from": [
           "asset:sha256:a484d212d4bd0302027bf498e96984af67c951388378da6981127f24722577e2"
         ],
-        "built_against": "redback@0.2.1",
+        "built_against": "redback@0.2.4",
         "dataset": {
           "form": "parameters",
           "model_description": {
@@ -234,7 +264,7 @@
         "derived_from": [
           "asset:sha256:3592de49e0fa3bedf37e3baac96ad93658b6368cd131ed73b0e359bcdaee3e13"
         ],
-        "built_against": "redback@0.2.1",
+        "built_against": "redback@0.2.4",
         "dataset": {
           "form": "parameters",
           "model_description": {
@@ -264,7 +294,7 @@
         "derived_from": [
           "asset:sha256:096c9704c18b123ce40c1d34d89c771f1472b1d418f80c24aef0734d4d7779d4"
         ],
-        "built_against": "redback@0.2.1",
+        "built_against": "redback@0.2.4",
         "dataset": {
           "form": "tables",
           "model_description": {
@@ -280,6 +310,25 @@
           ]
         },
         "dataset_role": "propulsion"
+      },
+      {
+        "id": "asset:sha256:d5d187c3d2e46327276b37510afa877845f06b79d190f4c8b12788b5763c3d78",
+        "kind": "file",
+        "name": "visual.lift_rotor",
+        "role": "rotor mesh of MAD_FLUXER_22x6_6_jung (blades and hub)",
+        "tool": "AeroSandbox",
+        "media_type": "application/octet-stream",
+        "size": 117684,
+        "locations": [
+          {
+            "repo": "work/aerosandbox/redback/visual/lift_rotor.stl"
+          }
+        ],
+        "derived_from": [
+          "asset:sha256:00f942535debf2cf53c6057041aa4390c4387d304a6af16ae5d7499aab506137",
+          "asset:sha256:91a5e66fc99c6e59934c1db931f5a4da24d42321a950022b6dd2df6e7306a69e"
+        ],
+        "note": "Triangles of the Proptimiser blade solid (OpenCascade, linear deflection 1.0 mm, angular deflection 0.5 rad), 2 blades copied about the thrust axis, and the hub, times the scale 1.0000. Spin cw (the design turns cw). A view mesh."
       }
     ]
   }

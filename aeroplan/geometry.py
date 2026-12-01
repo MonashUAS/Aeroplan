@@ -19,7 +19,7 @@ from typing import Any, Dict, List, Tuple
 import numpy as np
 
 from .frame import flip_array
-from .visual import PIVOT, _wing_to_design, lifting_surface
+from .visual import COARSE, PIVOT, Detail, _wing_to_design, catmull_rom, lifting_surface, resample_ring
 from .wing import Section, Wing
 
 
@@ -166,9 +166,9 @@ def planform_reference(planform: Dict[str, Any]) -> Dict[str, float]:
     return {"area_m2": 2 * half, "span_m": 2 * float(y[-1]), "mac_m": c2 / half}
 
 
-def surface_mesh(item: Dict[str, Any], x_over_c_max=1.0) -> np.ndarray:
+def surface_mesh(item: Dict[str, Any], x_over_c_max=1.0, detail: Detail = COARSE) -> np.ndarray:
     """Triangles of the right half of a lifting surface item (planform + foils)."""
-    return lifting_surface(planform_wing(planform_of(item)), foils_of(item), x_over_c_max)
+    return lifting_surface(planform_wing(planform_of(item)), foils_of(item), x_over_c_max, detail=detail)
 
 
 # ---------------------------------------------------------------------------------------------------------- bodies
@@ -194,18 +194,25 @@ def body_frames(body: Dict[str, Any]) -> List[np.ndarray]:
             for s in body["cross_sections"]]
 
 
-def body_mesh(body: Dict[str, Any]) -> np.ndarray:
-    """A closed mesh of a body: each frame mirrored to a full ring, lofted from nose to tail."""
+def body_mesh(body: Dict[str, Any], detail: Detail = COARSE) -> np.ndarray:
+    """A closed mesh of a body: each frame mirrored to a full ring, lofted from nose to tail.
+
+    With `detail.ring` each ring is resampled along a smooth curve, and `detail.station_factor` adds smooth stations
+    between the frames (Catmull-Rom through the frames, so the frames stay on the surface)."""
     from .visual import _loft
 
     rings = []
     for f in body_frames(body):
         mirror = f[::-1][1:-1] * np.array([1.0, -1.0, 1.0])
-        rings.append(np.vstack([f, mirror]))
+        ring = np.vstack([f, mirror])
+        rings.append(resample_ring(ring, detail.ring) if detail.ring else ring)
     n = {len(r) for r in rings}
     if len(n) != 1:
         raise ValueError("body frames need the same number of points to loft")
-    return _loft(np.array(rings))
+    stack = np.array(rings)
+    if detail.station_factor > 1:
+        stack = catmull_rom(stack, detail.station_factor, closed=False)
+    return _loft(stack)
 
 
 def distance_to_mesh(points: np.ndarray, tri: np.ndarray) -> np.ndarray:

@@ -29,7 +29,9 @@ multirotor:
     3: {position: front_left, spin_ardupilot: cw}
     4: {position: rear_right, spin_ardupilot: cw}
   # MAD FLUXER PRO 22x6.6 MATT: 22 in = 0.5588 m (user fact). The disc thickness and opacity are for the demo view only.
-  rotor: {diameter_m: 0.5588, disc_thickness_m: 0.002, disc_alpha: 0.35}
+  # mesh_design: the Proptimiser design (committed copy in aeroplan/aerosandbox/data/proptimiser/redback/) whose blade and hub
+  # make the view mesh of each rotor at scale 1 (R_tip 0.2794 m). Without the files the rotors stay discs.
+  rotor: {diameter_m: 0.5588, disc_thickness_m: 0.002, disc_alpha: 0.35, mesh_design: MAD_FLUXER_22x6_6_jung}
   # Demo shapes (no CAD): stand-ins, measure the frame. The size of the box also gives s_ref (its y times z).
   body_box: {size_m: [0.30, 0.30, 0.20], centre_m: [0.0, 0.0, 0.0]}
   arm_tube: {radius_m: 0.0125}

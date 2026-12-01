@@ -892,6 +892,10 @@ def test_the_quadplane_cant_is_a_tangential_tilt_with_the_sign_of_the_spin():
            "items": [{"name": "lift_front", "z": 0.0}, {"name": "lift_rear", "z": 0.0}], "airframe": {"x_cg_m": x_cg}}
     rotors = asb_spoke._rotors(rep, {})
     assert len(rotors) == 4
+    assert [r["motor"] for r in rotors] == [1, 2, 3, 4]                                  # no gap: Aerolink needs motor 1 to N
+    assert [asb_spoke.motor_channel(r["motor"]) for r in rotors] == [5, 6, 7, 8]          # outputs 1 to 4 stay with the plane
+    h8 = asb_spoke._rotors({**rep, "config": "H8"}, {"rotors": {"coaxial": {"spacing_over_D": 0.25}}})
+    assert [r["motor"] for r in h8] == list(range(1, 9))
     hover_moment = 0.0
     for r in rotors:
         ax = np.asarray(r["axis"])

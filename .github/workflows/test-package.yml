@@ -78,11 +78,10 @@ jobs:
           python-version: '3.12'
       - name: The install of INSTALL.md
         run: |
-          python -m venv .venv
-          source .venv/bin/activate
-          pip install -e ".[all]"
-          python -m aeroplan doctor
-          python -m aeroplan check currawong
+          python tools/setup_env.py --full
+          .venv/bin/python -m pytest tests/test_setup_env.py -q
+          .venv/bin/python -m aeroplan doctor
+          .venv/bin/python -m aeroplan check currawong
 
   notebook:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.modified, ' '), 'aeroplan/aerosandbox/')

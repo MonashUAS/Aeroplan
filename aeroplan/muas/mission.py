@@ -5,6 +5,9 @@ requirement's `muas.mission` key. The item set is the one the Aerolink mission c
 
 Positions: `ahead_m` along the take-off heading of the site, `right_m` to its right, `alt_agl_m` above ground.
 The site itself (GPS point, heading) is operational data and stays in the Aerolink config.
+
+Schema 0.6.2 adds the VTOL items `vtol_takeoff`, `transition`, `vtol_land` and `loiter_time`. Each item names its MAVLink
+command (MAVLink common.xml). A mission starts with `takeoff` or `vtol_takeoff`. It ends with `land` or `vtol_land`.
 """
 from __future__ import annotations
 
@@ -67,7 +70,37 @@ class Land(_Item):
     right_m: float
 
 
-MissionItem = Annotated[Union[Takeoff, Speed, Waypoint, Jump, LoiterTurns, LoiterToAlt, Land], Field(discriminator="type")]
+class VtolTakeoff(_Item):
+    """MAV_CMD_NAV_VTOL_TAKEOFF (84): a vertical climb at the home position to `alt_agl_m`."""
+    type: Literal["vtol_takeoff"]
+    alt_agl_m: float = Field(gt=0)
+
+
+class Transition(_Item):
+    """MAV_CMD_DO_VTOL_TRANSITION (3000). `fixed_wing` is param 1 = 4 (MAV_VTOL_STATE_FW). `multicopter` is param 1 = 3
+    (MAV_VTOL_STATE_MC)."""
+    type: Literal["transition"]
+    to: Literal["fixed_wing", "multicopter"]
+
+
+class VtolLand(_Item):
+    """MAV_CMD_NAV_VTOL_LAND (85): a vertical landing at the position."""
+    type: Literal["vtol_land"]
+    ahead_m: float
+    right_m: float
+
+
+class LoiterTime(_Item):
+    """MAV_CMD_NAV_LOITER_TIME (19): hold the position for `time_s`. A multicopter hovers. A plane circles."""
+    type: Literal["loiter_time"]
+    time_s: float = Field(gt=0)
+    ahead_m: float
+    right_m: float
+    alt_agl_m: float
+
+
+MissionItem = Annotated[Union[Takeoff, Speed, Waypoint, Jump, LoiterTurns, LoiterToAlt, Land, VtolTakeoff, Transition,
+                              VtolLand, LoiterTime], Field(discriminator="type")]
 
 
 class Mission(MuasModel):
@@ -79,10 +112,10 @@ class Mission(MuasModel):
 
     @model_validator(mode="after")
     def _check(self):
-        if self.items[0].type != "takeoff":
-            raise ValueError("a mission starts with takeoff")
-        if self.items[-1].type != "land":
-            raise ValueError("a mission ends with land (an RTL ending circles for ever)")
+        if self.items[0].type not in ("takeoff", "vtol_takeoff"):
+            raise ValueError("a mission starts with takeoff or vtol_takeoff")
+        if self.items[-1].type not in ("land", "vtol_land"):
+            raise ValueError("a mission ends with land or vtol_land (an RTL ending circles for ever)")
         labels = [i.label for i in self.items if i.label]
         if len(labels) != len(set(labels)):
             raise ValueError("item labels must be unique")
@@ -94,6 +127,29 @@ class Mission(MuasModel):
                 if target >= i:
                     raise ValueError("a jump must go back to an earlier item")
         return self
+
+    def route(self) -> List[tuple]:
+        """The points (ahead_m, right_m, alt_agl_m) that the aircraft flies, in order. A jump repeats the items from its
+        target. A takeoff is at the home position (0, 0). A land item has the height 0. The result is the polyline of the
+        waypoints (the loiter and turn circles are not in it)."""
+        out: List[tuple] = []
+        left = {i: it.repeat for i, it in enumerate(self.items) if it.type == "jump"}
+        labels = {it.label: k for k, it in enumerate(self.items) if it.label}
+        i = 0
+        while i < len(self.items):
+            it = self.items[i]
+            if it.type == "jump" and left[i] > 0:
+                left[i] -= 1
+                i = labels[it.to]
+                continue
+            if it.type in ("takeoff", "vtol_takeoff"):
+                out.append((0.0, 0.0, it.alt_agl_m))
+            elif it.type in ("land", "vtol_land"):
+                out.append((it.ahead_m, it.right_m, 0.0))
+            elif hasattr(it, "ahead_m"):
+                out.append((it.ahead_m, it.right_m, it.alt_agl_m))
+            i += 1
+        return out
 
 
 def mission_requirement(m: Mission, priority: str = "medium", status: str = "draft") -> dict:

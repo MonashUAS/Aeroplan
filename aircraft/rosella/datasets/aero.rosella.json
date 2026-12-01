@@ -8,13 +8,13 @@
       }
     ],
     "creation_date": {
-      "date": "2026-11-27"
+      "date": "2026-12-01"
     },
     "file_version": {
       "value": "1"
     },
     "description": {
-      "value": "rosella aero build-up from AeroSandbox (combined). Moments about the MRP (the mass CG). Method combined. Trim point of the cruise_trim job (AeroBuildup of the tree): V 18.8445 m/s, alpha 0.0526 deg, elevator 2.1999 deg. Trim check: the method has the CL and Cm of that trim at alpha 1.4373 deg and elevator 6.7144 deg. The difference is the gap between the two methods. Limits: no propeller slipstream. AeroBuildup gives the bodies no rate effect. The combined method has the inviscid lifting-surface CL0 of the vortex lattice (no viscous lift loss). Aileron and rudder are 0 at the trim. CD0 and K come from the AeroBuildup polar, not from the method of the derivatives."
+      "value": "rosella aero build-up from AeroSandbox (combined). Moments about the MRP (the mass CG). Method combined. Trim point of the cruise_trim job (AeroBuildup of the tree): V 18.6693 m/s, alpha 0.2010 deg, elevator 2.1249 deg. Trim check: the method has the CL and Cm of that trim at alpha 1.5836 deg and elevator 6.6575 deg. The difference is the gap between the two methods. Limits: no propeller slipstream. AeroBuildup gives the bodies no rate effect. The combined method has the inviscid lifting-surface CL0 of the vortex lattice (no viscous lift loss). Aileron and rudder are 0 at the trim. CD0 comes from the OpenVSP wing/body parasite-drag result plus the sizing drag areas; K comes from the AeroBuildup polar."
     }
   },
   "variable_def": [
@@ -94,225 +94,225 @@
       "name": "CD0",
       "var_id": "CD0",
       "units": "nd",
-      "initial_value": "0.022000003689061701",
+      "initial_value": "0.028129123564588861",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job polar, AeroBuildup, 6 rows with CL from 0.298 to 1.240 (inside CL_min -0.6 to CL_max 1.3), least squares CD on CL^2, plus 0.008826 = (boom 0.00113758 + nacelles 0.004 + stopped_props 0.00436128) m^2 / 1.0762 m^2 (the sizing drag areas of the model file result, placeholder: the nacelle and stopped-propeller values are stand-ins); placeholder: true"
+        "value": "source: OpenVSP sweep work/openvsp/rosella/sweeps/rosella_visual_update/results.json geometry.wings_body.parasite_drag.cd0 (0.019303), plus 0.008826 = (boom 0.00113758 + nacelles 0.004 + stopped_props 0.00436128) m^2 / 1.0762 m^2 (the sizing drag areas of the model file result, placeholder: the nacelle and stopped-propeller values are stand-ins); placeholder: true"
       }
     },
     {
       "name": "CDde",
       "var_id": "CDde",
       "units": "1_per_rad",
-      "initial_value": "0.0017859228317472782",
+      "initial_value": "0.0017776919242118989",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (CDde); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (CDde); placeholder: false"
       }
     },
     {
       "name": "CL0",
       "var_id": "CL0",
       "units": "nd",
-      "initial_value": "0.5346215779862824",
+      "initial_value": "0.53479937741989303",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (CL - CLa alpha - CLde de); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (CL - CLa alpha - CLde de); placeholder: false"
       }
     },
     {
       "name": "CLa",
       "var_id": "CLa",
       "units": "1_per_rad",
-      "initial_value": "5.3987055011217082",
+      "initial_value": "5.3972793931083372",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (CLa); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (CLa); placeholder: false"
       }
     },
     {
       "name": "CLde",
       "var_id": "CLde",
       "units": "1_per_rad",
-      "initial_value": "0.42489288283534737",
+      "initial_value": "0.42482466988881307",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (CLde); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (CLde); placeholder: false"
       }
     },
     {
       "name": "CLq",
       "var_id": "CLq",
       "units": "1_per_rad",
-      "initial_value": "8.1354883596778116",
+      "initial_value": "8.1325249213386464",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (CLq); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (CLq); placeholder: false"
       }
     },
     {
       "name": "CYb",
       "var_id": "CYb",
       "units": "1_per_rad",
-      "initial_value": "-0.24998718557723487",
+      "initial_value": "-0.25041959748968246",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (CYb); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (CYb); placeholder: false"
       }
     },
     {
       "name": "CYdr",
       "var_id": "CYdr",
       "units": "1_per_rad",
-      "initial_value": "0.17691533273816856",
+      "initial_value": "0.17694496537425344",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (CYdr); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (CYdr); placeholder: false"
       }
     },
     {
       "name": "CYp",
       "var_id": "CYp",
       "units": "1_per_rad",
-      "initial_value": "-0.046311855469826135",
+      "initial_value": "-0.046311775436891869",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (CYp); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (CYp); placeholder: false"
       }
     },
     {
       "name": "CYr",
       "var_id": "CYr",
       "units": "1_per_rad",
-      "initial_value": "0.23454646800999471",
+      "initial_value": "0.23477735624267476",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (CYr); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (CYr); placeholder: false"
       }
     },
     {
       "name": "Clb",
       "var_id": "Clb",
       "units": "1_per_rad",
-      "initial_value": "-0.040391523382796508",
+      "initial_value": "-0.040125391508953528",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Clb); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Clb); placeholder: false"
       }
     },
     {
       "name": "Clda",
       "var_id": "Clda",
       "units": "1_per_rad",
-      "initial_value": "0.31325526467348802",
+      "initial_value": "0.31320743316897259",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Clda); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Clda); placeholder: false"
       }
     },
     {
       "name": "Cldr",
       "var_id": "Cldr",
       "units": "1_per_rad",
-      "initial_value": "0.012165176451991474",
+      "initial_value": "0.011962810719136886",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Cldr); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Cldr); placeholder: false"
       }
     },
     {
       "name": "Clp",
       "var_id": "Clp",
       "units": "1_per_rad",
-      "initial_value": "-0.57374744015653967",
+      "initial_value": "-0.57386740737306585",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Clp); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Clp); placeholder: false"
       }
     },
     {
       "name": "Clr",
       "var_id": "Clr",
       "units": "1_per_rad",
-      "initial_value": "0.13463351610395954",
+      "initial_value": "0.1361402422361096",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Clr); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Clr); placeholder: false"
       }
     },
     {
       "name": "Cm0",
       "var_id": "Cm0",
       "units": "nd",
-      "initial_value": "0.21057139710851702",
+      "initial_value": "0.21006645921228884",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Cm - Cma alpha - Cmde de); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Cm - Cma alpha - Cmde de); placeholder: false"
       }
     },
     {
       "name": "Cma",
       "var_id": "Cma",
       "units": "1_per_rad",
-      "initial_value": "-0.50683833164030878",
+      "initial_value": "-0.50993050931847705",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Cma); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Cma); placeholder: false"
       }
     },
     {
       "name": "Cmde",
       "var_id": "Cmde",
       "units": "1_per_rad",
-      "initial_value": "-1.7224162572230191",
+      "initial_value": "-1.7220972844862836",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Cmde); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Cmde); placeholder: false"
       }
     },
     {
       "name": "Cmq",
       "var_id": "Cmq",
       "units": "1_per_rad",
-      "initial_value": "-19.381022062960803",
+      "initial_value": "-19.383213835329066",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Cmq); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Cmq); placeholder: false"
       }
     },
     {
       "name": "Cnb",
       "var_id": "Cnb",
       "units": "1_per_rad",
-      "initial_value": "0.08134954054932747",
+      "initial_value": "0.081349696775973687",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Cnb); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Cnb); placeholder: false"
       }
     },
     {
       "name": "Cnda",
       "var_id": "Cnda",
       "units": "1_per_rad",
-      "initial_value": "-0.00885028296248783",
+      "initial_value": "-0.0092537189362586654",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Cnda); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Cnda); placeholder: false"
       }
     },
     {
       "name": "Cndr",
       "var_id": "Cndr",
       "units": "1_per_rad",
-      "initial_value": "-0.076875988624609995",
+      "initial_value": "-0.076921984007467525",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Cndr); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Cndr); placeholder: false"
       }
     },
     {
       "name": "Cnp",
       "var_id": "Cnp",
       "units": "1_per_rad",
-      "initial_value": "-0.045787393864411927",
+      "initial_value": "-0.046757922783803869",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Cnp); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Cnp); placeholder: false"
       }
     },
     {
       "name": "Cnr",
       "var_id": "Cnr",
       "units": "1_per_rad",
-      "initial_value": "-0.093972317636411423",
+      "initial_value": "-0.094277262663480077",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job stability, method combined, alpha 0.0526 deg, elevator 2.1999 deg, 18.8445 m/s (Cnr); placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job stability, method combined, alpha 0.2010 deg, elevator 2.1249 deg, 18.6693 m/s (Cnr); placeholder: false"
       }
     },
     {
       "name": "K",
       "var_id": "K",
       "units": "nd",
-      "initial_value": "0.040995122118859431",
+      "initial_value": "0.040989414589864021",
       "description": {
-        "value": "source: AeroSandbox rosella/asb/results.json (2026-11-27) job polar, AeroBuildup, 6 rows with CL from 0.298 to 1.240 (inside CL_min -0.6 to CL_max 1.3), least squares CD on CL^2; placeholder: false"
+        "value": "source: AeroSandbox rosella/asb/results.json (2026-12-01) job polar, AeroBuildup, 6 rows with CL from 0.297 to 1.240 (inside CL_min -0.6 to CL_max 1.3), least squares CD on CL^2; placeholder: false"
       }
     },
     {
@@ -395,7 +395,7 @@
       "name": "alpha breakpoints",
       "bp_id": "BP_ALPHA",
       "units": "rad",
-      "bp_vals": "-1.5707963267948966, -0.55923133872760289, -0.21016548832873697, 0.14177073038243931, 0.31630365558187223, 0.78539816339744828, 1.5707963267948966"
+      "bp_vals": "-1.5707963267948966, -0.55931981258375707, -0.21025396218489123, 0.14177524764739327, 0.31630817284682622, 0.78539816339744828, 1.5707963267948966"
     }
   ],
   "gridded_table_def": [
@@ -449,7 +449,7 @@
           "signal": [
             {
               "var_id": "alpha",
-              "signal_value": "0.00091738920727822855"
+              "signal_value": "0.003508716499203572"
             },
             {
               "var_id": "beta",
@@ -485,12 +485,12 @@
           "signal": [
             {
               "var_id": "CL",
-              "signal_value": "0.53957429214628505",
+              "signal_value": "0.55373690067730374",
               "tol": "1e-09"
             },
             {
               "var_id": "CD",
-              "signal_value": "0.033935340627265345",
+              "signal_value": "0.040697484579954563",
               "tol": "1e-09"
             },
             {
@@ -505,7 +505,7 @@
             },
             {
               "var_id": "Cm",
-              "signal_value": "0.21010642909323529",
+              "signal_value": "0.20827725762079582",
               "tol": "1e-09"
             },
             {
@@ -558,12 +558,12 @@
           "signal": [
             {
               "var_id": "CL",
-              "signal_value": "1.0096325422176156",
+              "signal_value": "1.0096727577919531",
               "tol": "1e-09"
             },
             {
               "var_id": "CD",
-              "signal_value": "0.063949437119884961",
+              "signal_value": "0.070075326847936034",
               "tol": "1e-09"
             },
             {
@@ -578,7 +578,7 @@
             },
             {
               "var_id": "Cm",
-              "signal_value": "0.13123157309775599",
+              "signal_value": "0.13042863571728552",
               "tol": "1e-09"
             },
             {
@@ -631,32 +631,32 @@
           "signal": [
             {
               "var_id": "CL",
-              "signal_value": "0.80455685304236779",
+              "signal_value": "0.80466334707530984",
               "tol": "1e-09"
             },
             {
               "var_id": "CD",
-              "signal_value": "0.048536627100257926",
+              "signal_value": "0.054669076877580811",
               "tol": "1e-09"
             },
             {
               "var_id": "CY",
-              "signal_value": "-0.0054238440500794446",
+              "signal_value": "-0.0054560690730201811",
               "tol": "1e-09"
             },
             {
               "var_id": "Cl",
-              "signal_value": "-9.1004430733091445e-05",
+              "signal_value": "-5.1083640744043054e-05",
               "tol": "1e-09"
             },
             {
               "var_id": "Cm",
-              "signal_value": "0.18522948052650157",
+              "signal_value": "0.18456993374636499",
               "tol": "1e-09"
             },
             {
               "var_id": "Cn",
-              "signal_value": "6.0693092988543633e-05",
+              "signal_value": "5.1388576045302906e-05",
               "tol": "1e-09"
             }
           ]
@@ -704,32 +704,32 @@
           "signal": [
             {
               "var_id": "CL",
-              "signal_value": "0.85854390805358494",
+              "signal_value": "0.85863614100639329",
               "tol": "1e-09"
             },
             {
               "var_id": "CD",
-              "signal_value": "0.052217411538667574",
+              "signal_value": "0.058348816335550349",
               "tol": "1e-09"
             },
             {
               "var_id": "CY",
-              "signal_value": "-0.001389355664094784",
+              "signal_value": "-0.0013893532631067561",
               "tol": "1e-09"
             },
             {
               "var_id": "Cl",
-              "signal_value": "0.020378208556122372",
+              "signal_value": "0.020368869759084734",
               "tol": "1e-09"
             },
             {
               "var_id": "Cm",
-              "signal_value": "0.18016109721009849",
+              "signal_value": "0.17947062865318023",
               "tol": "1e-09"
             },
             {
               "var_id": "Cn",
-              "signal_value": "-0.0024356557714308976",
+              "signal_value": "-0.0025131839558651557",
               "tol": "1e-09"
             }
           ]

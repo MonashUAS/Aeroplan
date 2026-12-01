@@ -302,6 +302,28 @@ def test_the_converter_fits_cd_inside_the_stall_range_and_adds_the_drag_areas():
     assert bu.coefs["CD0"].units == bu.coefs["K"].units == bu.coefs["CL0"].units == "nd"
 
 
+def test_the_converter_uses_the_vspaero_wing_body_cd0_when_supplied():
+    bu = asb_spoke.from_aerosandbox(_synthetic_polar(), _synthetic_stability(), SYN_CDA, SYN_S, SYN_STALL, 10.0,
+                                    [0.1, 0.0, 0.0], "test/asb/results.json", wing_body_cd0=0.0194,
+                                    wing_body_cd0_source="test VSPAERO wings_body CD0")
+    assert bu.coefs["CD0"].value == pytest.approx(0.0194 + sum(SYN_CDA.values()) / SYN_S, abs=1e-12)
+    assert "test VSPAERO wings_body CD0" in bu.coefs["CD0"].source
+
+
+def test_vspaero_cd0_comes_from_the_latest_sweep_for_the_current_aircraft_version(tmp_path):
+    ctx = _fake_context(tmp_path)
+    sweep_dir = tmp_path / "work" / "openvsp" / "rosella" / "sweeps"
+    for folder, version, date, cd0 in (("current", "0.0.0", "2026-11-29T00:00:00Z", 0.0194),
+                                       ("stale", "0.0.1", "2026-11-30T00:00:00Z", 0.025)):
+        path = sweep_dir / folder / "results.json"
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_text(json.dumps({"aircraft_version": version, "created_utc": date,
+                                    "geometry": {"wings_body": {"parasite_drag": {"cd0": cd0}}}}), encoding="utf-8")
+    path, cd0, source = asb_spoke._openvsp_cd0(ctx)
+    assert path == sweep_dir / "current" / "results.json" and cd0 == pytest.approx(0.0194)
+    assert "geometry.wings_body.parasite_drag.cd0" in source
+
+
 def test_every_converted_coefficient_names_its_run_and_method():
     bu = _synthetic_buildup()
     assert len(bu.coefs) == 25
@@ -397,3 +419,88 @@ def test_the_quadplane_view_draws_the_control_surfaces_with_their_hinges(quadpla
     got = parts.part_meshes(doc, REPO_ROOT).parts
     for name in ("aileron_l", "aileron_r", "elevator", "rudder"):
         assert len(got[name].tri) > 0 and got[name].hinge is not None, name
+    for name in ("wing", "htail"):                   # a mirrored surface has both halves in the package view too
+        y = got[name].tri[..., 1]
+        assert y.min() == pytest.approx(-y.max(), rel=1e-9) and y.max() > 0, name
+    from aeroplan.visual import signed_volume
+
+    inward = [n for n, p in got.items() if signed_volume(p.tri) <= 0.0]
+    assert not inward, f"parts with inward normals (glTF draws them dark): {inward}"
+
+
+def test_the_quadplane_view_draws_the_tail_boom_from_its_body(quadplane):
+    from aeroplan import parts
+
+    doc, _ = quadplane
+    boom = adh_doc.find(doc, "tail_boom")
+    triangles = parts.part_meshes(doc, REPO_ROOT).parts["tail_boom"].tri
+    frames = np.concatenate(body_frames(boom["geometry"]["body"]))
+    assert len(triangles) > 0
+    assert triangles[..., 0].min() == pytest.approx(frames[:, 0].min())
+    assert triangles[..., 0].max() == pytest.approx(frames[:, 0].max())
+    assert np.ptp(triangles[..., 1]) > 0 and np.ptp(triangles[..., 2]) > 0
+
+
+def test_the_quadplane_has_analysis_speeds_from_the_sizing_result(quadplane):
+    """Aerolink needs the requirement `analysis:speeds`. The speeds are the stall, lap and map speeds of the sizing result."""
+    doc, _ = quadplane
+    req = {r["name"]: r for r in adh_doc.node(doc, "1.2")["requirements"]}["analysis:speeds"]
+    pts = req["muas"]["analysis_points"]
+    names = asb_spoke._quad_result(Context("rosella", REPO_ROOT, "AeroSandbox", None))[1]["names"]
+    assert pts["speeds_mps"] == sorted({round(names[k], 3) for k in ("Vs", "V_lap", "V_map")})
+    assert pts["speeds_mps"][0] == pytest.approx(names["Vs"], abs=1e-3)
+    assert pts["placeholder"] is True and pts["source"] and req["category"] == "analysis"
+
+
+def test_the_lift_system_has_the_tables_and_end_points_that_aerolink_reads(quadplane):
+    """The lift rotors are motor 1 to 4 on the outputs 5 to 8, each output has the ESC end points, and the lift system has the
+    chain resistance, the ESC end points and a role propulsion dataset (Ct/Cp table and throttle map). The numbers come from the
+    model file: the test types none of them."""
+    doc, _ = quadplane
+    ps = adh_doc.node(doc, "1.2.3")["muas"]["propulsion_system"]
+    assert ps["motor"]["r_tot"]["value"] > ps["motor"]["r"]["value"] and ps["esc"]["pwm_low"]["value"] < ps["esc"]["pwm_high"]["value"]
+    if (REPO_ROOT / "work" / "aerosandbox" / "rosella" / "tables" / "lift_samples.json").is_file():
+        assert any(d["role"] == "propulsion" for d in adh_doc.node(doc, "1.2.3")["muas"]["datasets"])
+    else:                                            # a clean checkout (CI): no sizing run, so the build names the gap
+        assert any(w.startswith("No BEMT table of the lift blade") for w in ps["warnings"])
+    outs = adh_doc.node(doc, "1.2.5.10")["muas"]["autopilot"]["outputs"]
+    motors = [o for o in outs if o["function"].startswith("motor")]
+    assert [(o["function"], o["channel"]) for o in motors] == [(f"motor{n}", 4 + n) for n in (1, 2, 3, 4)]
+    assert all(o["pwm_min_us"] < o["pwm_max_us"] for o in motors)
+
+
+_TEST_CTCP = {"columns": {"J": [0.0, 0.1], "CT": [0.06, 0.05], "CP": [0.02, 0.019]},
+              "units": {"J": "nd", "CT": "nd", "CP": "nd"}}
+_TEST_MOTOR = {"kv_rad_s_V": 2.0, "i0_A": 1.0, "r_tot_ohm": 0.1}
+
+
+def _map(**kw):
+    """The throttle map of a synthetic chain. kw replaces v_nom_V, r_pack_ohm, duty_max or i_cap_A (synthetic numbers)."""
+    a = {"v_nom_V": 40.0, "r_pack_ohm": 0.05, "duty_max": 0.95, "i_cap_A": 1.0e6}
+    a.update(kw)
+    return asb_spoke.lift_throttle_map(_TEST_CTCP, 0.5, _TEST_MOTOR, a["v_nom_V"], a["r_pack_ohm"], a["duty_max"], a["i_cap_A"])
+
+
+def test_the_lift_throttle_map_rises_from_zero_to_one():
+    """The static chain gives a rising power fraction. Synthetic numbers (a test chain, no aircraft)."""
+    r = _map()
+    pf = r["table"]["columns"]["power_fraction"]
+    assert r["p_max_W"] > 0.0 and pf[0] == 0.0 and pf[-1] == pytest.approx(1.0) and all(b >= a for a, b in zip(pf, pf[1:]))
+
+
+def test_the_lift_throttle_map_is_flat_at_the_top_when_the_current_cap_binds():
+    free = _map()
+    cap = 0.5 * (free["i_motor_max_A"] + _TEST_MOTOR["i0_A"])          # a cap below the free current at command 1
+    r = _map(i_cap_A=cap)
+    pf = r["table"]["columns"]["power_fraction"]
+    assert r["i_motor_max_A"] == pytest.approx(cap) and r["p_max_W"] < free["p_max_W"]
+    assert pf[-1] == pytest.approx(1.0) and pf[-2] == pytest.approx(1.0) and pf[0] == 0.0
+    assert all(b >= a - 1e-12 for a, b in zip(pf, pf[1:]))
+    assert free["table"]["columns"]["power_fraction"][-2] < 1.0           # no cap: the map still rises at the top
+
+
+def test_a_higher_pack_resistance_or_a_lower_duty_limit_lowers_p_max():
+    base = _map()["p_max_W"]
+    assert _map(r_pack_ohm=0.2)["p_max_W"] < base
+    assert _map(duty_max=0.8)["p_max_W"] < base
+    assert _map(r_pack_ohm=0.2)["v_bus_min_V"] < _map()["v_bus_min_V"]
