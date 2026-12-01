@@ -6,7 +6,8 @@ from pathlib import Path
 
 import pytest
 
-ROOT = Path(__file__).resolve().parents[1]
+from aeroplan import REPO_ROOT as ROOT
+
 pytestmark = pytest.mark.skipif(sys.version_info < (3, 12), reason="the setup commands need Python 3.12 or newer")
 
 

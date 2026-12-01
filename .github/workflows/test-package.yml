@@ -1,7 +1,8 @@
-# The CI of AeroPlan. Five jobs:
+# The CI of AeroPlan. Six jobs:
 #   lint         ruff and the architecture rules (tests/architecture): fast, and the first to fail on a broken rule
 #   test         the full test run in the one-.venv install (pip install -e ".[all]"), Linux and Windows
-#   fresh-clone  the install of INSTALL.md on Linux, exactly as a new user runs it
+#   fresh-clone  the full install of INSTALL.md on Linux, macOS and Windows, exactly as a new user runs it
+#   suite        the one-command core setup of all three projects on Linux, macOS and Windows
 #   notebook     runs the Rosella sizing notebook (weekly, by hand, and on a change of aeroplan/aerosandbox/)
 #   duplicates   the duplicate-code report of pylint (report only)
 # The ADH steps mirror Boeing/aircraft-data-hierarchy: build the patched ADH, run the upstream ADH tests on it.
@@ -70,7 +71,16 @@ jobs:
 
   fresh-clone:
     needs: lint
-    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    env:
+      VENV_PY: ${{ matrix.os == 'windows-latest' && '.venv/Scripts/python.exe' || '.venv/bin/python' }}
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -79,9 +89,29 @@ jobs:
       - name: The install of INSTALL.md
         run: |
           python tools/setup_env.py --full
-          .venv/bin/python -m pytest tests/test_setup_env.py -q
-          .venv/bin/python -m aeroplan doctor
-          .venv/bin/python -m aeroplan check currawong
+          $VENV_PY -m pytest tests/test_setup_env.py -q
+          $VENV_PY -m aeroplan doctor
+          $VENV_PY -m aeroplan check currawong
+
+  suite:
+    needs: lint
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: Aeroplan
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: The one-command suite setup (core), with the other projects cloned from their default branches
+        run: python Aeroplan/tools/setup_suite.py
 
   notebook:
     if: github.event_name == 'schedule' || github.event_name == 'workflow_dispatch' || contains(join(github.event.commits.*.modified, ' '), 'aeroplan/aerosandbox/')

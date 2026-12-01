@@ -1,4 +1,4 @@
-"""Obtain and set up Aeroplan, Aerolink and Proptimiser on Linux or WSL."""
+"""Obtain and set up Aeroplan, Aerolink and Proptimiser on Linux, macOS or Windows."""
 
 import argparse
 import subprocess
@@ -35,8 +35,8 @@ def main():
     parser.add_argument("--full", action="store_true", help="enable full setup in each checkout")
     parser.add_argument("--parent", type=Path, default=AEROPLAN.parent, help="directory for the other project checkouts")
     args = parser.parse_args()
-    if sys.platform != "linux" or sys.version_info < (3, 12):
-        raise RuntimeError("Suite setup needs Python 3.12 or newer on Linux or WSL.")
+    if sys.platform not in ("linux", "darwin", "win32") or sys.version_info < (3, 12):
+        raise RuntimeError("Suite setup needs Python 3.12 or newer on Linux, macOS or Windows.")
     parent = args.parent.resolve()
     if not parent.is_dir():
         raise RuntimeError(f"Suite parent {parent} is not a directory; create it first")

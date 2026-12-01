@@ -5,7 +5,7 @@ into the source tree with `aeroplan build`. `aeroplan sweep` runs the OpenVSP an
 
 | Item | Place |
 |---|---|
-| Runtime | `aeroplan/openvsp/.venv`, made by `python -m aeroplan setup OpenVSP` ([INSTALL.md](../../INSTALL.md#openvsp-only-for-the-openvsp-spoke-about-5-minutes)) |
+| Runtime | `aeroplan/openvsp/.venv`, made by `python -m aeroplan setup OpenVSP` ([INSTALL.md](../../INSTALL.md#full-suite)) |
 | Generate | `aeroplan generate OpenVSP <aircraft>` writes `work/<aircraft>/generated/<aircraft>.vsp3` and the CAD skin STL |
 | Input | `work/<aircraft>/<model>`: your changed copy of the generated model |
 | Settings | `settings/<aircraft>.yaml`: the OpenVSP version, the model file name, the wings, the body, the skin, `analysis`, `rotors` |

@@ -1,4 +1,4 @@
-"""Set up the AeroPlan checkout on Linux or WSL."""
+"""Set up the AeroPlan checkout on Linux, macOS or Windows."""
 
 import argparse
 import json
@@ -10,6 +10,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 VENV = ROOT / ".venv"
+SUPPORTED = ("linux", "darwin", "win32")
 
 
 def run(*args):
@@ -19,7 +20,7 @@ def run(*args):
 def python_in_venv():
     if VENV.is_symlink():
         raise RuntimeError(f"{VENV} is a symlink; use a checkout with its own .venv")
-    python = VENV / "bin" / "python"
+    python = VENV / ("Scripts/python.exe" if sys.platform == "win32" else "bin/python")
     if VENV.exists():
         if not (VENV / "pyvenv.cfg").is_file() or not python.is_file():
             raise RuntimeError(f"{VENV} is not a usable virtual environment; inspect it before removing or replacing it")
@@ -81,8 +82,8 @@ def main():
     if args.configure_openvsp:
         configure_openvsp()
         return
-    if sys.platform != "linux" or sys.version_info < (3, 12):
-        raise RuntimeError("This setup command needs Python 3.12 or newer on Linux or WSL.")
+    if sys.platform not in SUPPORTED or sys.version_info < (3, 12):
+        raise RuntimeError("This setup command needs Python 3.12 or newer on Linux, macOS or Windows.")
     if not (ROOT / "standards" / "adh" / "build_adh.py").is_file():
         raise RuntimeError("The AeroPlan checkout is incomplete: standards/adh/build_adh.py is missing.")
     python = python_in_venv()
