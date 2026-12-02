@@ -3,8 +3,8 @@
 For each entry:
   - a CAD mesh (`mesh`, an asset of the register): read the raw file when it is on this machine with the
     registered hash. Else the part has no CAD mesh here (`missing`).
-  - generator "planform": the lifting surface of the item (planform and foils). On the fin it stops at the rudder
-    hinge, so the CAD rudder fits behind it.
+  - generator "planform": the lifting surface of the item (planform and foils), cut at the hinge of each of its control
+    surfaces, so the control surface part fits behind it. On the fin it stops at the rudder hinge.
   - generator "tube" with `tube`: the boom, from the aft end of the fuselage to the root quarter chord of the
     horizontal tail. Rule of Aerolink 6f7edb7 visual/airframe.py.
   - generator "body": the lofted ADH `geometry.body` of the item (a fuselage with no CAD, for example the Rosella fuselage).
@@ -94,9 +94,9 @@ def skin_mesh(doc: Dict[str, Any], item: Dict[str, Any], root: Path) -> Optional
 
 
 def part_meshes(doc: Dict[str, Any], root: Path, generated_only: bool = False, detail: Detail = COARSE) -> PartSet:
-    """The parts of the aircraft. With `generated_only` no CAD mesh is read (a changed design does not match the CAD):
-    every part comes from the ADH shapes, a wing is cut at the hinge of its control surfaces, and the propeller is a
-    bar of the propeller diameter. `detail` sets the mesh density of the generated shapes (a CAD mesh stays as it is)."""
+    """The parts of the aircraft. A generated wing is always cut at the hinge of its control surfaces. With
+    `generated_only` no CAD mesh is read (a changed design does not match the CAD): every part comes from the ADH shapes
+    and the propeller is a bar of the propeller diameter. `detail` sets the mesh density of the generated shapes (a CAD mesh stays as it is)."""
     out = PartSet()
     entries = []
     for _, item, _ in adh_doc.iter_nodes(doc):
@@ -137,7 +137,8 @@ def part_meshes(doc: Dict[str, Any], root: Path, generated_only: bool = False, d
             out.parts[v["part"]] = Part(v["part"], inst, tri, hinge, v.get("material"), v["source"], v.get("placeholder", False))
             continue
         if v["generator"] == "planform":
-            tri = _planform_part(item, out, _cuts(doc, item) if generated_only else None, detail)
+            # always cut at the hinges: the control surface parts are drawn too, so a full chord holds them inside it
+            tri = _planform_part(item, out, _cuts(doc, item), detail)
         elif v["generator"] == "body":
             tri = body_mesh(item["geometry"]["body"], detail)
         elif v.get("shape") is not None:
@@ -156,11 +157,10 @@ def _fallback(doc: Dict[str, Any], item: Dict[str, Any], generated_only: bool = 
     if cs:
         return _control_surface(doc, cs, detail)
     if has_planform(item):
-        if generated_only:
-            cuts = _cuts(doc, item)
-            tri = _cut_surface(item, cuts, detail) if cuts else surface_mesh(item, detail=detail)
-            return _both_halves(item, tri), "lifting surface from the ADH planform, cut at the control surface hinges", None
-        return surface_mesh(item, detail=detail), "full lifting surface from the ADH planform (no control surface cut)", None
+        # cut at the hinges: every control surface has a part of its own (CAD or generated), so a full chord holds it
+        cuts = _cuts(doc, item)
+        tri = _cut_surface(item, cuts, detail) if cuts else surface_mesh(item, detail=detail)
+        return _both_halves(item, tri), "lifting surface from the ADH planform, cut at the control surface hinges", None
     if generated_only and (item.get("muas") or {}).get("propeller"):
         prop = item["muas"]["propeller"]
         d = float(prop["diameter"]["value"])
